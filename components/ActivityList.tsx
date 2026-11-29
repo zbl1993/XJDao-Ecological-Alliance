@@ -77,7 +77,7 @@ export default function ActivityList({
   return (
     <section className="eco-card mt-4 p-4">
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-[20px] font-semibold text-[#23272E]">{heading}</h2>
+        <h2 className="border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">{heading}</h2>
         <span className="text-xs text-[#767C85]">活动可同步发布到乡建DAO · 幂等，重复发布不产生新帖</span>
       </div>
       <div className="space-y-3">

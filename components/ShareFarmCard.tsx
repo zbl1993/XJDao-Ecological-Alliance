@@ -82,7 +82,7 @@ export default function ShareFarmCard({
           setOpen(true);
           setMessage(null);
         }}
-        className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10"
+        className="eco-btn border border-white/70 bg-white/15 text-white backdrop-blur hover:bg-white/25"
         title="生成联盟分享主图：生态联盟 Logo/名称 + 农场名 + 天下为公 + 农场 banner 缩略图"
       >
         分享Ta的农场

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CheckoutSteps from "@/components/CheckoutSteps";
 import ProductArt from "@/components/ProductArt";
 import { getCart, riceOf, yuan, type CartLine } from "@/lib/cart";
 import type { ProductData } from "@/components/types";
@@ -124,7 +125,8 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6">
-      <h1 className="mb-4 text-[32px] font-semibold text-[#23272E]">结算</h1>
+      <h1 className="mb-2 text-[32px] font-semibold text-[#23272E]">结算</h1>
+      <CheckoutSteps current={2} />
       {rows.length === 0 ? (
         <div className="eco-card py-16 text-center">
           <p className="text-sm text-[#5F6672]">购物车为空，无法结算</p>
@@ -147,7 +149,7 @@ export default function CheckoutPage() {
               <h2 className="mb-2 text-sm font-semibold">商品清单</h2>
               {rows.map(({ line, product }) => (
                 <div key={line.productId} className="flex items-center gap-3 border-b border-[#f5f0e6] py-2 last:border-b-0">
-                  <ProductArt id={product.id} name={product.title} size={44} />
+                  <ProductArt id={product.id} name={product.title} cat3={product.cat3} size={44} />
                   <div className="min-w-0 flex-1">
                     <div className="text-sm">{product.title}</div>
                     <div className="text-xs text-[#767C85]">{product.farmName} · {product.unit}</div>

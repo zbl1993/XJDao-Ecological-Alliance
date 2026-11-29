@@ -83,7 +83,7 @@ export default async function SearchPage({
         <div className="space-y-4">
           {result.current.products.length > 0 ? (
             <section className="eco-card p-4">
-              <h2 className="mb-3 text-[20px] font-semibold text-[#23272E]">商品（{result.current.products.length}）</h2>
+              <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">商品（{result.current.products.length}）</h2>
               <div className="grid grid-cols-4 gap-3">
                 {result.current.products.map((p) => (
                   <ProductCard key={p.id} product={p} />
@@ -94,7 +94,7 @@ export default async function SearchPage({
 
           {result.current.farms.length > 0 ? (
             <section className="eco-card p-4">
-              <h2 className="mb-3 text-[20px] font-semibold text-[#23272E]">店铺（{result.current.farms.length}）</h2>
+              <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">店铺（{result.current.farms.length}）</h2>
               <div className="grid grid-cols-3 gap-3">
                 {result.current.farms.map((f) => (
                   <FarmCard key={f.id} farm={f} compact />
@@ -105,7 +105,7 @@ export default async function SearchPage({
 
           {result.current.categories.length > 0 ? (
             <section className="eco-card p-4">
-              <h2 className="mb-3 text-[20px] font-semibold text-[#23272E]">目录（{result.current.categories.length}）</h2>
+              <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">目录（{result.current.categories.length}）</h2>
               <div className="flex flex-wrap gap-2">
                 {result.current.categories.map((c) => (
                   <Link

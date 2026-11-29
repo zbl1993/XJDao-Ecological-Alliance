@@ -76,7 +76,7 @@ export default function CategorySections({
                     className="group flex flex-col items-center gap-1"
                   >
                     <div className={"transition group-hover:scale-105 " + (soldOut ? "opacity-40 grayscale" : "")}>
-                      <ProductArt id={item.name} name={item.name} size={72} />
+                      <ProductArt id={item.name} name={item.name} cat3={item.name} size={72} />
                     </div>
                     <span className={"text-[12.5px] leading-tight " + (soldOut ? "text-[#767C85]" : "text-[#23272E]")}>
                       {item.name}

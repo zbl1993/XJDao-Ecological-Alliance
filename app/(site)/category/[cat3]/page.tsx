@@ -2,7 +2,7 @@ import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
 import ProductCard from "@/components/ProductCard";
 import SortBar from "@/components/SortBar";
-import { findCat3, nearbyFarms, productsByCat3, sortProducts, toFarmData, type SortKey } from "@/lib/catalog";
+import { CATEGORIES, findCat3, nearbyFarms, productCounts, productsByCat3, sortProducts, toFarmData, type SortKey } from "@/lib/catalog";
 import { marketLabel, resolveMarket } from "@/lib/market";
 import { withQuota } from "@/lib/quota";
 import type { ProductData } from "@/components/types";
@@ -32,6 +32,9 @@ export default async function CategoryPage({
   const name = safeDecode(cat3);
   const found = findCat3(name);
   const farms = nearbyFarms(5, market).map(toFarmData);
+  const counts = productCounts(market);
+  const cat2Group = found ? CATEGORIES.find((c1) => c1.name === found.cat1.name)?.children.find((c2) => c2.name === found.cat2.name) : undefined;
+  const siblings = (cat2Group?.items ?? []).filter((item) => item.name !== found?.cat3.name);
 
   if (!found) {
     return (
@@ -100,11 +103,46 @@ export default async function CategoryPage({
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-4 gap-4">
-              {items.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-4 gap-4">
+                {items.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+              {siblings.length > 0 ? (
+                <div className="eco-card mt-4 p-4">
+                  <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[18px] font-semibold text-[#23272E]">同目录推荐</h2>
+                  <div className="flex flex-wrap gap-2">
+                    {siblings.map((item) => (
+                      <Link
+                        key={item.name}
+                        href={"/category/" + encodeURIComponent(item.name) + (market === "rural" ? "?market=rural" : "")}
+                        className="rounded-full border border-[#e5dfd2] bg-white px-3 py-1.5 text-sm text-[#5F6672] transition hover:border-[#2F7D4F] hover:text-[#2F7D4F]"
+                      >
+                        {item.name}
+                        <span className={"ml-1.5 text-xs " + ((counts[item.name] ?? 0) > 0 ? "text-[#2F7D4F]" : "text-[#9a938a]")}>
+                          {counts[item.name] ?? 0} 件
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <div className="relative mt-4 overflow-hidden rounded-xl bg-[#2F7D4F] px-6 py-5 text-white">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-25"
+                  style={{ backgroundImage: "radial-gradient(circle at 85% 20%, rgba(255,255,255,0.6) 0, rgba(255,255,255,0) 45%), repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 22px)" }}
+                />
+                <div className="relative flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-lg font-semibold">想按周吃当季菜？</div>
+                    <div className="mt-1 text-sm text-white/80">CSA 份额农园每周配送，先付费后种菜；持认证农场专供。</div>
+                  </div>
+                  <Link href="/csa" className="eco-btn bg-white text-[#2F7D4F] hover:bg-[#EAF3EE]">逛逛份额农园</Link>
+                </div>
+              </div>
+            </>
           )}
         </div>
         <aside className="w-[240px] shrink-0">

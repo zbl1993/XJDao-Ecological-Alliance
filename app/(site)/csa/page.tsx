@@ -59,14 +59,28 @@ export default async function CsaPage({
             {rows.map(({ farm, shares }) => (
               <div key={farm.id} className="eco-card overflow-hidden">
                 <div
-                  className="px-4 py-3 text-white"
-                  style={{ background: "linear-gradient(120deg, hsl(" + farm.hue + " 34% 32%), hsl(" + ((farm.hue + 30) % 360) + " 30% 48%))" }}
+                  className="relative overflow-hidden px-5 py-4 text-white"
+                  style={{ background: "linear-gradient(120deg, hsl(" + farm.hue + " 34% 28%), hsl(" + ((farm.hue + 30) % 360) + " 30% 45%))" }}
                 >
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-lg font-semibold">{farm.name}</h2>
-                    <span className="rounded bg-white/20 px-1.5 py-0.5 text-[11px]">{farm.cert}</span>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 opacity-25"
+                    style={{ backgroundImage: "radial-gradient(circle at 88% 20%, rgba(255,255,255,0.6) 0, rgba(255,255,255,0) 45%), repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 20px)" }}
+                  />
+                  <div className="relative flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-base font-semibold">
+                      {farm.name.slice(0, 1)}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-xl font-semibold leading-none">{farm.name}</h2>
+                        <span className="rounded-full bg-white/20 px-2 py-0.5 text-[11px]">{farm.cert}</span>
+                        <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px]">信用 {farm.creditRating}</span>
+                      </div>
+                      <div className="mt-1 text-xs text-white/85">{farm.slogan} · {farm.city}·{farm.district} · {farm.distanceKm} km · 好评 {farm.rating.toFixed(1)}</div>
+                    </div>
+                    <span className="hidden text-lg text-white/70 sm:block">›</span>
                   </div>
-                  <div className="mt-1 text-xs text-white/85">{farm.slogan} · {farm.city}·{farm.district} · {farm.distanceKm} km</div>
                 </div>
                 <div className="p-4">
                   <p className="mb-3 text-xs leading-5 text-[#5F6672]">{farm.description}</p>
@@ -98,7 +112,7 @@ export default async function CsaPage({
         </div>
         <aside className="w-[240px] shrink-0">
           <div className="eco-card p-3">
-            <h2 className="mb-2 text-sm font-semibold text-[#23272E]">CSA 明星农场</h2>
+            <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold text-[#23272E]">CSA 明星农场</h2>
             <div className="space-y-2">
               {stars.map((farm) => (
                 <FarmCard key={farm.id} farm={farm} compact />
@@ -106,6 +120,22 @@ export default async function CsaPage({
             </div>
           </div>
         </aside>
+      </div>
+
+      <div className="mt-6 grid grid-cols-3 gap-4">
+        {[
+          { title: "怎么配送", desc: "按份额周期每周配送，配送范围与日期以份额详情页的配送日历为准；同城支持自提。" },
+          { title: "怎么退款", desc: "未配送期数可按比例退款；已发生成本（种苗、人工）在份额协议中写明，审核通过后原路退回。" },
+          { title: "怎么认证", desc: "只需持有效联盟参与式认证或国家认可认证的生态农场才能提供份额；认证规则全站公示。" },
+        ].map((card) => (
+          <div key={card.title} className="eco-card p-4">
+            <div className="mb-1.5 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#2F7D4F]" />
+              <h3 className="text-sm font-semibold text-[#23272E]">{card.title}</h3>
+            </div>
+            <p className="text-xs leading-6 text-[#5F6672]">{card.desc}</p>
+          </div>
+        ))}
       </div>
     </div>
   );

@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import CheckoutSteps from "@/components/CheckoutSteps";
 import ProductArt from "@/components/ProductArt";
+import ProductCard from "@/components/ProductCard";
 import {
   clearCart,
   getCart,
@@ -58,7 +60,8 @@ export default function CartPage() {
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6">
-      <h1 className="mb-4 text-[32px] font-semibold text-[#23272E]">购物车</h1>
+      <h1 className="mb-2 text-[32px] font-semibold text-[#23272E]">购物车</h1>
+      <CheckoutSteps current={1} />
       {!loaded ? (
         <div className="eco-card py-16 text-center text-sm text-[#767C85]">加载中…</div>
       ) : rows.length === 0 ? (
@@ -79,7 +82,7 @@ export default function CartPage() {
             </div>
             {rows.map(({ line, product }) => (
               <div key={line.productId} className="grid grid-cols-[auto_1fr_100px_140px_100px_80px] items-center gap-3 border-b border-[#f5f0e6] px-4 py-3 last:border-b-0">
-                <ProductArt id={product.id} name={product.title} size={56} />
+                <ProductArt id={product.id} name={product.title} cat3={product.cat3} size={56} />
                 <div className="min-w-0">
                   <Link href={product.kind === "share" ? "/shares/" + product.id : "/shop/" + product.farmId} className="line-clamp-1 text-sm text-[#23272E] hover:text-[#2F7D4F]">
                     {product.title}
@@ -127,6 +130,19 @@ export default function CartPage() {
           </aside>
         </div>
       )}
+      {loaded && products.length > 0 ? (
+        <div className="mt-6">
+          <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">你可能还需要</h2>
+          <div className="grid grid-cols-4 gap-4">
+            {products
+              .filter((p) => !rows.some((row) => row.product.id === p.id) && p.kind !== "share")
+              .slice(0, 4)
+              .map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

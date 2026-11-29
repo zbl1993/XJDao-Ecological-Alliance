@@ -38,24 +38,43 @@ export default function ShopContent({
   return (
     <div className="space-y-4">
       <div
-        className="relative overflow-hidden rounded-lg p-6 text-white shadow-card"
-        style={{ background: "linear-gradient(120deg, hsl(" + farm.hue + " 34% 30%) 0%, hsl(" + farm.hue + " 30% 45%) 60%, hsl(" + ((farm.hue + 30) % 360) + " 32% 60%) 100%)" }}
+        className="relative overflow-hidden rounded-2xl p-7 text-white shadow-[0_14px_36px_rgba(35,60,40,0.18)]"
+        style={{ background: "linear-gradient(120deg, hsl(" + farm.hue + " 34% 26%) 0%, hsl(" + farm.hue + " 30% 40%) 55%, hsl(" + ((farm.hue + 35) % 360) + " 34% 56%) 100%)" }}
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-[32px] font-semibold leading-none">{farm.name}</h1>
-          <span className={"rounded px-2 py-0.5 text-xs " + (farm.market === "eco" ? "bg-white/20" : "bg-[#E08A2E] text-white")}>
-            {farm.market === "eco" ? "生态市场" : "农家市场 · 未经认证"}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{ backgroundImage: "radial-gradient(circle at 82% 18%, rgba(255,255,255,0.55) 0, rgba(255,255,255,0) 42%), repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px)" }}
+        />
+        <div className="relative flex flex-wrap items-start gap-4">
+          <span
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 text-2xl font-semibold backdrop-blur"
+            style={{ textShadow: "0 2px 6px rgba(0,0,0,0.25)" }}
+          >
+            {farm.name.slice(0, 1)}
           </span>
-          <span className="rounded bg-white/20 px-2 py-0.5 text-xs">{farm.cert}</span>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[34px] font-semibold leading-none tracking-wide">{farm.name}</h1>
+              <span className={"rounded-full px-2.5 py-0.5 text-xs " + (farm.market === "eco" ? "bg-white/25" : "bg-[#E08A2E]")}>
+                {farm.market === "eco" ? "生态市场" : "农家市场 · 未经认证"}
+              </span>
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">{farm.cert}</span>
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs">信用 {farm.creditRating}</span>
+            </div>
+            <p className="mt-2 text-[15px] text-white/90">{farm.slogan}</p>
+            <p className="mt-1 text-xs text-white/70">
+              {farm.province}{farm.city}{farm.district} · 距您 {farm.distanceKm} km · 好评 {farm.rating.toFixed(1)} · 已售 {farm.csa ? "CSA 份额" : "当季商品"}
+            </p>
+          </div>
         </div>
-        <p className="mt-2 text-sm text-white/85">{farm.slogan} · {farm.province}{farm.city}{farm.district} · 距您 {farm.distanceKm} km · 好评 {farm.rating.toFixed(1)}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link href={primaryShareId ? "/shares/" + primaryShareId : "/csa"} className="eco-btn bg-white text-[#2F7D4F] hover:bg-[#EAF3EE]">购买CSA份额</Link>
+        <div className="relative mt-5 flex flex-wrap gap-2">
+          <Link href={primaryShareId ? "/shares/" + primaryShareId : "/csa"} className="eco-btn bg-white text-[#2F7D4F] shadow-sm hover:bg-[#EAF3EE]">购买CSA份额</Link>
           <ShareFarmCard farmName={farm.name} city={farm.city} slogan={farm.slogan} hue={farm.hue} cert={farm.cert} />
-          <Link href="/csa" className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
+          <Link href="/csa" className="eco-btn border border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white/20">
             去其他份额农园
           </Link>
-          <Link href="/" className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
+          <Link href="/" className="eco-btn border border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white/20">
             返回联盟主页
           </Link>
         </div>
@@ -85,7 +104,7 @@ export default function ShopContent({
 
       {shares.length > 0 ? (
         <div className="eco-card p-4">
-          <h2 className="mb-3 text-[20px] font-semibold">本店 CSA 份额</h2>
+          <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold">本店 CSA 份额</h2>
           <div className="grid grid-cols-3 gap-3">
             {shares.map((s) => (
               <div key={s.id} className="rounded border border-[#f0ece2] p-3">
@@ -104,7 +123,7 @@ export default function ShopContent({
 
       <div className="eco-card p-4">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[20px] font-semibold">配送与运费</h2>
+          <h2 className="border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold">配送与运费</h2>
           <Link href="/legal/trade" className="text-xs text-[#8C6A48] hover:underline">交易规则 ›</Link>
         </div>
         <div className="grid grid-cols-3 gap-3 text-sm">
@@ -132,7 +151,7 @@ export default function ShopContent({
       </div>
 
       <div className="eco-card p-4">
-        <h2 className="mb-3 text-[20px] font-semibold">门店告示</h2>
+        <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold">门店告示</h2>
         <div className="hide-scrollbar flex gap-3 overflow-x-auto pb-1">
           {farm.notices.map((n) => (
             <div key={n} className="min-w-[240px] rounded border border-[#f0ece2] bg-[#FBF8F2] px-3 py-2 text-xs text-[#5F6672]">
@@ -144,7 +163,7 @@ export default function ShopContent({
 
       <div className="eco-card p-4">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-[20px] font-semibold">用户评价（只读）</h2>
+          <h2 className="border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold">用户评价（只读）</h2>
           <span className="text-xs text-[#767C85]">仅已购用户可评 · 演示数据</span>
         </div>
         {(reviews ?? []).length === 0 ? (

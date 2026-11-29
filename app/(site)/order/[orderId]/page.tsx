@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { riceOf, yuan } from "@/lib/cart";
+import CheckoutSteps from "@/components/CheckoutSteps";
 import ReviewOrderForm from "@/components/ReviewOrderForm";
 
 type OrderData = {
@@ -165,6 +166,7 @@ export default function OrderPage() {
 
   return (
     <div className="mx-auto max-w-[900px] px-6 py-6">
+      <CheckoutSteps current={data.status === "paid" ? 4 : 3} />
       <div className={"eco-card mb-4 p-6 " + view.bg}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -191,7 +193,7 @@ export default function OrderPage() {
       </div>
 
       <div className="eco-card mb-4 p-4">
-        <h2 className="mb-2 text-sm font-semibold">五项核验</h2>
+        <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">五项核验</h2>
         <div className="grid grid-cols-5 gap-2 text-xs">
           {CHECK_LABELS.map(([key, label]) => {
             const ok = checks ? Boolean(checks[key]) : null;
@@ -206,7 +208,7 @@ export default function OrderPage() {
       </div>
 
       <div className="eco-card mb-4 p-4">
-        <h2 className="mb-2 text-sm font-semibold">商品清单</h2>
+        <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">商品清单</h2>
         {data.order.items.map((item) => (
           <div key={item.productId} className="flex justify-between border-b border-[#f5f0e6] py-2 text-sm last:border-b-0">
             <span>{item.title} <span className="text-xs text-[#767C85]">({item.farmName} · {item.unit})</span></span>
@@ -227,7 +229,7 @@ export default function OrderPage() {
         </div>
       ) : null}
       <div className="eco-card mb-4 p-4">
-        <h2 className="mb-2 text-sm font-semibold">运费与配送</h2>
+        <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">运费与配送</h2>
         {(data.shipping ?? []).length === 0 ? (
           <div className="text-xs text-[#767C85]">该订单为份额订单，配送费含在份额价格内。</div>
         ) : (
@@ -254,7 +256,7 @@ export default function OrderPage() {
       ) : null}
 
       <div className="eco-card mb-4 p-4">
-        <h2 className="mb-2 text-sm font-semibold">物流状态</h2>
+        <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">物流状态</h2>
         {(() => {
           const f = data.fulfillment ?? { status: "pending" };
           const labels: Record<string, string> = { pending: "待发货", delayed: "延迟发货", shipped: "已发货", delivered: "已签收", refunding: "退款处理中" };
@@ -281,7 +283,7 @@ export default function OrderPage() {
       </div>
 
       <div className="eco-card mb-4 p-4">
-        <h2 className="mb-2 text-sm font-semibold">售后</h2>
+        <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">售后</h2>
         {(data.afterSales ?? []).length > 0 ? (
           <div className="mb-3 space-y-2">
             {(data.afterSales ?? []).map((r) => (
