@@ -68,20 +68,20 @@
 
 ## 7. 收尾（30s）
 
-「演示线是为了今天的演示冻结的；开发线按 ROADMAP M1~M8 推进，验收脚本 70 PASS，三演示回归 7/7。是否把开发线内容合入演示线，由你决定。」
+「演示线是为了今天的演示冻结的；开发线按 ROADMAP M1~M8 推进，验收脚本 83 PASS，三演示回归 7/7，浏览器 E2E 8/8。是否把开发线内容合入演示线，由你决定。」
 
-## 演示截图（本地缓存，01:56 抓取）
+## 演示截图（最新归档：.qa/final/，UI 完善 15 轮后）
 
-- `.qa/evo-home-sketch.png` 生态市场首页（按 P1 草图对齐：插画横幅 + CSA 竖卡 + 省级生态联盟列表 + 蔬果图标）
-- `.qa/evo-home-eco.png` 生态市场首页（对齐前，仅作对比）
-- `.qa/evo-home-rural.png` 农家市场首页（无供给分类置灰）
-- `.qa/evo-search.png` 搜索「番茄」：商品/目录分组 + 另一市场命中
-- `.qa/evo-share.png` 份额详情 + 12 期配送日历
-- `.qa/evo-rules.png` 五因子指标公示
-- `.qa/evo-apple-rural.png` 农家市场商品页（彝乡苹果）
-- `.qa/evo-share-detail.png` 份额详情（勾选协议后）
-- `.qa/e2e-home.png` / `e2e-order.png` / `e2e-me.png`（浏览器 E2E 截图）
-- `.qa/evo-admin-commission.png` 佣金台账（法币 3% / 稻米 0%，含 CSV 导出）
-- `.qa/evo-admin-orders.png` 运营发货台
-- `.qa/evo-admin-after-sales.png` 售后处理台
-- `.qa/evo-admin-cert.png` 资质审核台
+- `.qa/final/00-gallery.png` UI 视觉验收总表（一图看全站）
+- `.qa/final/01-home.png` 首页（插画横幅 + CSA 竖栏 + 省级生态联盟 + 蔬果图标）
+- `.qa/final/02-category.png` 分类页（Hero + 商品卡 + 同目录推荐）
+- `.qa/final/03-shop-top.png` / `03b-shop-bottom.png` 店铺页（Banner/份额/告示/评价）
+- `.qa/final/04-csa.png` CSA 份额农园（Hero + 农场卡）
+- `.qa/final/05-share.png` 份额详情（Hero + 配送日历）
+- `.qa/final/06-cart.png` / `07-checkout.png` / `08-order.png` 交易链路（步骤条/时间线）
+- `.qa/final/09-me.png` / `09b-me-cert.png` 我的 / 农场资质
+- `.qa/final/10-messages.png` / `11-search.png` / `12-support.png` / `13-feedback.png` / `14-rules.png`
+- `.qa/final/15-mock-authorize.png` / `16-mock-cashier.png` / `17-mock-feed.png`
+- `.qa/final/18-admin-cert-empty.png` / `19-admin-orders.png` / `20-admin-after-sales.png` / `21-admin-commission.png`
+- `.qa/final/22-404.png` / `23-home-1366x768.png` / `24-header-dropdown.png`
+- `.qa/final/25-demo-sync-home-3002.png` / `26-demo-sync-category-3002.png`（演示线同步分支预览）

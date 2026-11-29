@@ -47,3 +47,4 @@
 - 第 13 轮：同步分支扩展：富商品卡/FarmCard（stars 分区、价格层级、徽章）、分类页 Hero + CSA 推广条、页头搜索中文占位；3002 预热后 demo 7/7 + E2E 8/8；master 未动。截图 `.qa/ui16-sync-category.png`。
 - 第 14 轮：后台空态统一 AdminEmpty（资质/发货/售后：插图+标题+说明），干净数据下不再是一行灰字；截图 `.qa/ui18-admin-cert-empty.png`。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 15 轮：店铺页下半区打磨——份额卡（周期徽章/价格/查看按钮 hover）、门店告示彩色图标卡、用户评价头像+星级卡片；截图 `.qa/ui19-shop-bottom.png`。验证 83 PASS / 7/7 / E2E 8/8。
+- 第 16 轮：演示前归档——`.qa/final/` 28 张最新页面截图 + 验收总表；新增 `DEMO-CHECKLIST.md`（5 分钟检查清单）；更新 MORNING-REPORT / DEMO-EVO 的 UI 状态与截图索引。
