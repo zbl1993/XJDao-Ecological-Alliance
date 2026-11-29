@@ -36,16 +36,29 @@ export default async function MeCertPage() {
 
   return (
     <div className="mx-auto max-w-[1100px] px-6 py-6">
-      <div className="mb-4 flex items-end justify-between">
-        <div>
-          <h1 className="text-[32px] font-semibold text-[#23272E]">我的农场资质</h1>
-          <p className="mt-1 text-sm text-[#5F6672]">
-            当前账号：{auth.user.handle}（sub: {auth.user.sub}） · 联盟审核通过后可切换上架市场。
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/me" className="eco-btn eco-btn-ghost !py-1.5 text-xs">返回我的</Link>
-          <Link href="/admin/cert" className="eco-btn eco-btn-ghost !py-1.5 text-xs">运营审核台（演示）</Link>
+      <div className="relative mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#2F7D4F] to-[#6f9a5f] px-7 py-6 text-white shadow-[0_14px_36px_rgba(35,60,40,0.18)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{ backgroundImage: "radial-gradient(circle at 88% 15%, rgba(255,255,255,0.55) 0, rgba(255,255,255,0) 42%), repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0 2px, transparent 2px 22px)" }}
+        />
+        <div className="relative flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="text-xs tracking-widest text-white/70">商户中心</div>
+            <h1 className="mt-1 text-[28px] font-semibold">我的农场资质</h1>
+            <p className="mt-1 text-xs leading-6 text-white/80">
+              当前账号：{auth.user.handle}（sub: {auth.user.sub}） · 上传证件 → 联盟审核 → 通过后可切换上架市场。
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5">名下农场 {farms.length} 个</span>
+              <span className="rounded-full bg-white/20 px-2.5 py-0.5">已认证 {farms.filter((f) => f.canEco).length} 个</span>
+              <span className="rounded-full bg-white/15 px-2.5 py-0.5">演示环境 · 审核即时生效</span>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/me" className="rounded-lg bg-white/15 px-3 py-1.5 text-xs text-white transition hover:bg-white/25">返回我的</Link>
+            <Link href="/admin/cert" className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#2F7D4F] transition hover:bg-[#EAF3EE]">运营审核台</Link>
+          </div>
         </div>
       </div>
 

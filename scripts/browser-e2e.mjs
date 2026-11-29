@@ -191,7 +191,7 @@ async function loginD1() {
   await waitText("aaron.dali", "页头 handle", 30000);
   const homeUrl = await evalJs("location.pathname");
   if (homeUrl !== "/") throw new Error("登录后未回到站点首页，实际 " + homeUrl);
-  await navigate(APP + "/me", ["aaron.dali"]);
+  await navigate(APP + "/me", ["身份信息"]);
   const meText = await bodyText();
   if (!meText.includes("sub")) throw new Error("/me 未显示 sub");
   if (!meText.includes("乡建DAO")) throw new Error("/me 未显示登录方式");

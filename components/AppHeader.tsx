@@ -93,7 +93,7 @@ export default function AppHeader() {
             <input type="hidden" name="market" value={market} />
             <input
               name="q"
-              placeholder="Search here..."
+              placeholder="搜索商品 / 店铺 / 目录…"
               className="eco-input w-full !pl-10"
               aria-label="全局搜索"
             />
