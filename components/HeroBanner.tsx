@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import FieldIllustration from "@/components/FieldIllustration";
 
 const SLIDES = [
   {
@@ -37,7 +38,7 @@ export default function HeroBanner({ onTip }: { onTip: (message: string) => void
 
   return (
     <div
-      className="relative h-[300px] w-full cursor-pointer overflow-hidden rounded-lg text-white shadow-card"
+      className="relative h-[330px] w-full cursor-pointer overflow-hidden rounded-lg text-white shadow-card"
       style={{ background: slide.bg }}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -48,11 +49,18 @@ export default function HeroBanner({ onTip }: { onTip: (message: string) => void
         if (e.key === "Enter") onTip("联盟宣传主页筹备中，演示环境先看首页内容");
       }}
     >
-      <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #fff 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
+      {index === 0 ? (
+        <>
+          <FieldIllustration />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/10" />
+        </>
+      ) : (
+        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #fff 1px, transparent 1px)", backgroundSize: "26px 26px" }} />
+      )}
       <div className="relative flex h-full flex-col justify-center gap-3 px-10">
-        <div className="text-[44px] font-semibold leading-none tracking-widest">{slide.title}</div>
-        <div className="text-lg text-white/90">{slide.sub}</div>
-        <div className="max-w-[520px] text-sm leading-6 text-white/80">{slide.desc}</div>
+        <div className="text-[46px] font-semibold leading-none tracking-widest drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">{slide.title}</div>
+        <div className="text-lg text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">{slide.sub}</div>
+        <div className="max-w-[520px] text-sm leading-6 text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">{slide.desc}</div>
       </div>
       <div className="absolute bottom-4 right-6 flex items-center gap-2">
         {SLIDES.map((s, i) => (

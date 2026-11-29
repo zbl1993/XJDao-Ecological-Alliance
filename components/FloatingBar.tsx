@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Toast from "@/components/Toast";
+import { cartCount, onCartChanged } from "@/lib/cart";
 
 const ITEMS = [
   { key: "cart", label: "购物车", icon: "🛒", href: "/cart" },
@@ -14,6 +15,12 @@ const ITEMS = [
 export default function FloatingBar() {
   const [toast, setToast] = useState<string | null>(null);
   const [unread, setUnread] = useState(0);
+  const [cartItems, setCartItems] = useState(0);
+
+  useEffect(() => {
+    setCartItems(cartCount());
+    return onCartChanged(() => setCartItems(cartCount()));
+  }, []);
 
   useEffect(() => {
     fetch("/api/me", { cache: "no-store" })
@@ -39,6 +46,9 @@ export default function FloatingBar() {
                 {item.icon}
                 {item.key === "message" && unread > 0 ? (
                   <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-[#E08A2E]" title={unread + " 条未读消息"} />
+                ) : null}
+                {item.key === "cart" && cartItems > 0 ? (
+                  <span className="absolute -right-2 -top-1 rounded-full bg-[#E08A2E] px-1 text-[10px] leading-4 text-white">{cartItems}</span>
                 ) : null}
               </span>
               <span>{item.label}</span>

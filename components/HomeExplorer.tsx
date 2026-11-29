@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ActivityList from "@/components/ActivityList";
+import CSACard from "@/components/CSACard";
 import CategorySidebar from "@/components/CategorySidebar";
 import CategorySections from "@/components/CategorySections";
 import HeroBanner from "@/components/HeroBanner";
@@ -32,6 +33,11 @@ export default function HomeExplorer({
         <HeroBanner onTip={setToast} />
         {active ? <CategorySections cat1={active} onTip={setToast} /> : null}
         <ActivityList activities={activities} heading="联盟动态" />
+      </div>
+      <div className="w-[128px] shrink-0">
+        <div className="sticky top-4">
+          <CSACard />
+        </div>
       </div>
       <Toast message={toast} onDone={() => setToast(null)} />
     </div>

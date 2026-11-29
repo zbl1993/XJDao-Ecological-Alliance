@@ -1,5 +1,4 @@
 import ActivityList from "@/components/ActivityList";
-import CSACard from "@/components/CSACard";
 import HomeExplorer from "@/components/HomeExplorer";
 import ProvincePanel from "@/components/ProvincePanel";
 import Link from "next/link";
@@ -43,7 +42,6 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <div className="mx-auto flex max-w-[1600px] items-start gap-4 px-6 py-4 pr-[92px]">
       <HomeExplorer categories={categories} activities={activities} market={market} />
       <aside className="w-[240px] shrink-0 space-y-4">
-        <CSACard />
         <ProvincePanel provinces={PROVINCES} cities={PROVINCE_CITIES} farms={farms} market={market} />
         <div className="eco-card p-3 text-xs">
           <div className="mb-2 text-sm font-semibold text-[#23272E]">联盟公示</div>

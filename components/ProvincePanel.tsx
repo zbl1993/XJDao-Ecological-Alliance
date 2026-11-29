@@ -4,6 +4,25 @@ import { useState } from "react";
 import FarmCard from "@/components/FarmCard";
 import type { FarmData } from "@/components/types";
 
+const PROVINCE_SUFFIX: Record<string, string> = {
+  北京: "市",
+  天津: "市",
+  上海: "市",
+  重庆: "市",
+  内蒙古: "自治区",
+  广西: "壮族自治区",
+  西藏: "自治区",
+  宁夏: "回族自治区",
+  新疆: "维吾尔自治区",
+  香港: "特别行政区",
+  澳门: "特别行政区",
+  台湾: "省",
+};
+
+function provinceLabel(name: string): string {
+  return name + (PROVINCE_SUFFIX[name] ?? "省") + "生态联盟";
+}
+
 export default function ProvincePanel({
   provinces,
   cities,
@@ -20,6 +39,8 @@ export default function ProvincePanel({
   const [county, setCounty] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
 
+  const CURRENT_PROVINCE = "云南";
+  const orderedProvinces = [CURRENT_PROVINCE, ...provinces.filter((item) => item !== CURRENT_PROVINCE)];
   const cityList = openProvince ? (cities[openProvince] ?? []) : [];
   const countyList = city ? (cityList.find((c) => c.name === city)?.counties ?? []) : [];
   const resultFarms =
@@ -66,7 +87,7 @@ export default function ProvincePanel({
         {market === "eco" ? "生态市场 · 仅展示持有效认证的农场" : "农家市场 · 仅展示未认证的持照农家"}
       </div>
       <div className="eco-scroll-thin max-h-[420px] overflow-y-auto pr-1">
-        {provinces.map((p) => {
+        {orderedProvinces.map((p) => {
           const open = openProvince === p;
           const citiesOfProvince = cities[p] ?? [];
           return (
@@ -76,7 +97,12 @@ export default function ProvincePanel({
                 onClick={() => selectProvince(p)}
                 className={"flex w-full items-center justify-between px-1 py-1.5 text-sm hover:bg-[#EAF3EE] " + (open ? "bg-[#EAF3EE] font-medium text-[#2F7D4F]" : "text-[#23272E]")}
               >
-                <span>📍 {p}</span>
+                <span className="flex min-w-0 items-center gap-1">
+                  <span className="truncate">📍 {provinceLabel(p)}</span>
+                  {p === CURRENT_PROVINCE ? (
+                    <span className="shrink-0 rounded bg-[#EAF3EE] px-1 text-[10px] text-[#2F7D4F]">当前定位</span>
+                  ) : null}
+                </span>
                 <span className="text-xs text-[#767C85]">{open ? "▾" : "›"}</span>
               </button>
 
@@ -129,7 +155,7 @@ export default function ProvincePanel({
 
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-[#767C85]">
-                      {p}
+                      {provinceLabel(p)}
                       {city ? " · " + city : ""}
                       {county ? " · " + county : ""}
                     </span>

@@ -72,7 +72,8 @@
 
 ## 演示截图（本地缓存，01:56 抓取）
 
-- `.qa/evo-home-eco.png` 生态市场首页（市场条 + 公示栏）
+- `.qa/evo-home-sketch.png` 生态市场首页（按 P1 草图对齐：插画横幅 + CSA 竖卡 + 省级生态联盟列表 + 蔬果图标）
+- `.qa/evo-home-eco.png` 生态市场首页（对齐前，仅作对比）
 - `.qa/evo-home-rural.png` 农家市场首页（无供给分类置灰）
 - `.qa/evo-search.png` 搜索「番茄」：商品/目录分组 + 另一市场命中
 - `.qa/evo-share.png` 份额详情 + 12 期配送日历

@@ -3,13 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { cartCount, onCartChanged } from "@/lib/cart";
+
 
 type Me = { handle: string; sub: string; scopes: string[] } | null;
 
 export default function AppHeader() {
   const [me, setMe] = useState<Me>(null);
-  const [count, setCount] = useState(0);
   const [market, setMarket] = useState<"eco" | "rural">("eco");
   const pathname = usePathname();
 
@@ -18,9 +17,6 @@ export default function AppHeader() {
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => setMe(j?.data ?? null))
       .catch(() => setMe(null));
-    setCount(cartCount());
-    const off = onCartChanged(() => setCount(cartCount()));
-    return off;
   }, []);
 
   useEffect(() => {
@@ -61,11 +57,8 @@ export default function AppHeader() {
             <span>我的CSA份额</span>
             <span className="text-[10px]">▾</span>
           </Link>
-          <Link href="/cart" className="flex items-center gap-1 text-[#5F6672] hover:text-[#2F7D4F]">
-            <span>🛒 购物车</span>
-            {count > 0 ? (
-              <span className="rounded-full bg-[#E08A2E] px-1.5 text-[11px] leading-4 text-white">{count}</span>
-            ) : null}
+          <Link href="/messages" className="flex items-center text-[#5F6672] hover:text-[#2F7D4F]" title="消息（站内信）">
+            <span className="text-base">🔔</span>
           </Link>
           {me ? (
             <Link
