@@ -44,6 +44,7 @@ type OrderData = {
     history?: { status: string; at: number; actorSub?: string; reply?: string }[];
   }[];
   events?: { id: string; type: string; at: number; actorSub?: string; meta?: Record<string, unknown> }[];
+  deliverySchedules?: { id: string; shareId: string; periodIndex: number; plannedDate: string; status: string; note?: string }[];
 };
 
 const VERIFY_LABEL: Record<string, string> = {
@@ -337,6 +338,43 @@ export default function OrderPage() {
           {payError ? <div className="mt-2 text-xs text-[#c0392b]">{payError}</div> : null}
         </div>
       ) : null}
+      {data.deliverySchedules && data.deliverySchedules.length > 0 ? (
+        <div className="eco-card mb-4 p-4">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">配送计划（{data.deliverySchedules.length} 期）</h2>
+            <span className="text-xs text-[#7a746a]">
+              已配送 {data.deliverySchedules.filter((s) => s.status === "delivered").length} / {data.deliverySchedules.length}
+              <span className="mx-2 text-[#e5dfd2]">|</span>
+              由 deliverySchedules 结构生成
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-2">
+            {data.deliverySchedules.map((s) => (
+              <div
+                key={s.id}
+                className={
+                  "rounded-xl border px-3 py-2 text-xs " +
+                  (s.status === "delivered"
+                    ? "border-[#ece6da] bg-[#FBF8F2] text-[#7a746a]"
+                    : s.status === "skipped"
+                      ? "border-[#fdecea] bg-[#FDF2F1] text-[#c0392b]"
+                      : "border-[#2F7D4F]/30 bg-[#F3F8F4] text-[#2F7D4F]")
+                }
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-medium">第 {s.periodIndex} 期</span>
+                  <span className={"rounded-full px-1.5 py-0.5 text-[10px] " + (s.status === "delivered" ? "bg-[#EFEBE0] text-[#7a746a]" : s.status === "skipped" ? "bg-[#fdecea] text-[#c0392b]" : "bg-[#2F7D4F] text-white")}>
+                    {s.status === "planned" ? "待配送" : s.status === "delivered" ? "已配送" : s.status === "skipped" ? "已跳过" : "已改期"}
+                  </span>
+                </div>
+                <div className="mt-1 font-mono text-[11px]">{s.plannedDate}</div>
+                {s.note ? <div className="mt-0.5 text-[10px]">{s.note}</div> : null}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
       <div className="eco-card mb-4 p-4">
         <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">运费与配送</h2>
         {(data.shipping ?? []).length === 0 ? (

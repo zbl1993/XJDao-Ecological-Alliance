@@ -30,6 +30,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderId: st
   const checks = reconciled.checks ?? order.lastVerification?.checks ?? null;
   const afterSales = db.afterSales.filter((r) => r.orderId === orderId).sort((a, b) => b.createdAt - a.createdAt);
   const events = db.orderEvents.filter((e) => e.orderId === orderId).sort((a, b) => a.at - b.at);
+  const deliverySchedules = db.deliverySchedules.filter((s) => s.orderId === orderId).sort((a, b) => a.periodIndex - b.periodIndex);
 
   return NextResponse.json({
     ok: true,
@@ -46,6 +47,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderId: st
       fulfillment: order.fulfillment ?? { status: "pending" },
       afterSales,
       events,
+      deliverySchedules,
       amountRice: attempt?.amountRice ?? null,
       riceAmount: attempt?.amountRice ?? null,
       deliveryCount,

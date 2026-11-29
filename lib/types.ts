@@ -312,6 +312,23 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type DeliveryScheduleStatus = "planned" | "delivered" | "skipped" | "rescheduled";
+
+export type DeliverySchedule = {
+  id: string;
+  userId: string;
+  orderId: string;
+  shareId: string;
+  farmId: string;
+  periodIndex: number;
+  plannedDate: string;
+  plannedAt: number;
+  actualAt?: number;
+  status: DeliveryScheduleStatus;
+  note?: string;
+  createdAt: number;
+};
+
 export type CertificationHistoryAction = "submitted" | "approved" | "rejected" | "expired" | "market_switched";
 
 export type CertificationSnapshot = {
@@ -465,6 +482,7 @@ export type Db = {
   commissionSettlements: CommissionSettlement[];
   certificationHistory: CertificationHistoryEntry[];
   notificationPreferences: NotificationPreference[];
+  deliverySchedules: DeliverySchedule[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

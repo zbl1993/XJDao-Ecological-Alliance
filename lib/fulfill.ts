@@ -5,6 +5,7 @@ import type { VerifyChecks } from "@/lib/types";
 import { appendNotification } from "@/lib/notifications";
 import { appendOrderEvent } from "@/lib/order-events";
 import { recordQuotaUsage } from "@/lib/quota";
+import { recordDeliverySchedules } from "@/lib/delivery-schedule";
 
 export type ReconcileStatus = "paid" | "pending" | "expired" | "verify_failed" | "unknown";
 
@@ -144,6 +145,7 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
     d.deliveries.push({ id: newId("dlv_"), orderId, attemptId: a.id, transactionId: tx, at: Date.now() });
     appendOrderEvent(d, { orderId, type: "paid", at: o.paidAt ?? Date.now(), meta: { channel: "rice", transactionId: tx } });
     recordQuotaUsage(d, o.items, o.paidAt ?? Date.now());
+    recordDeliverySchedules(d, o, o.paidAt ?? Date.now());
     const buyer = d.users.find((u) => u.id === o.userId);
     if (buyer) {
       appendNotification(d, {
