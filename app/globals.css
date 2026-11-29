@@ -1,0 +1,144 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --eco-green: #2f7d4f;
+  --eco-brown: #8c6a48;
+  --eco-amber: #e08a2e;
+  --eco-bg: #fbf8f2;
+  --eco-ink: #23272e;
+  --eco-muted: #5f6672;
+}
+
+html,
+body {
+  background: var(--eco-bg);
+  color: var(--eco-ink);
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.eco-card {
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+}
+
+.eco-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  line-height: 1.2;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.15s ease;
+}
+
+.eco-btn-primary {
+  background: var(--eco-green);
+  color: #fff;
+}
+
+.eco-btn-primary:hover {
+  background: #266742;
+}
+
+.eco-btn-amber {
+  background: var(--eco-amber);
+  color: #fff;
+}
+
+.eco-btn-amber:hover {
+  background: #c97a22;
+}
+
+.eco-btn-ghost {
+  background: #fff;
+  border-color: #d8d2c6;
+  color: var(--eco-ink);
+}
+
+.eco-btn-ghost:hover {
+  border-color: var(--eco-green);
+  color: var(--eco-green);
+}
+
+.eco-btn[disabled] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.eco-input {
+  border: 1px solid #d8d2c6;
+  border-radius: 6px;
+  background: #fff;
+  padding: 8px 12px;
+  font-size: 14px;
+  outline: none;
+  color: var(--eco-ink);
+}
+
+.eco-input:focus {
+  border-color: var(--eco-green);
+}
+
+.eco-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.eco-divider {
+  height: 1px;
+  background: #ece6da;
+}
+
+.eco-scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.eco-scroll-thin::-webkit-scrollbar-thumb {
+  background: #d8d2c6;
+  border-radius: 3px;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+@keyframes eco-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.eco-fade-in {
+  animation: eco-fade-in 0.2s ease-out;
+}

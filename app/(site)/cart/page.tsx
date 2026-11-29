@@ -1,0 +1,105 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import ProductArt from "@/components/ProductArt";
+import {
+  clearCart,
+  getCart,
+  onCartChanged,
+  removeFromCart,
+  riceOf,
+  updateQty,
+  yuan,
+  type CartLine,
+} from "@/lib/cart";
+import type { ProductData } from "@/components/types";
+
+export default function CartPage() {
+  const [products, setProducts] = useState<ProductData[]>([]);
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLines(getCart());
+    fetch("/api/products", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setProducts(j?.data?.items ?? []))
+      .catch(() => setProducts([]))
+      .finally(() => setLoaded(true));
+    return onCartChanged(() => setLines(getCart()));
+  }, []);
+
+  const rows = lines
+    .map((line) => ({ line, product: products.find((p) => p.id === line.productId) }))
+    .filter((row): row is { line: CartLine; product: ProductData } => Boolean(row.product));
+  const totalCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-6 py-6">
+      <h1 className="mb-4 text-[32px] font-semibold text-[#23272E]">购物车</h1>
+      {!loaded ? (
+        <div className="eco-card py-16 text-center text-sm text-[#767C85]">加载中…</div>
+      ) : rows.length === 0 ? (
+        <div className="eco-card py-16 text-center">
+          <p className="text-sm text-[#5F6672]">购物车还是空的</p>
+          <Link href="/" className="eco-btn eco-btn-primary mt-4">去首页逛逛</Link>
+        </div>
+      ) : (
+        <div className="flex items-start gap-4">
+          <div className="eco-card min-w-0 flex-1">
+            <div className="grid grid-cols-[auto_1fr_100px_140px_100px_80px] items-center gap-3 border-b border-[#f0ece2] px-4 py-2 text-xs text-[#767C85]">
+              <span>商品</span>
+              <span />
+              <span className="text-right">单价</span>
+              <span className="text-center">数量</span>
+              <span className="text-right">小计</span>
+              <span className="text-right">操作</span>
+            </div>
+            {rows.map(({ line, product }) => (
+              <div key={line.productId} className="grid grid-cols-[auto_1fr_100px_140px_100px_80px] items-center gap-3 border-b border-[#f5f0e6] px-4 py-3 last:border-b-0">
+                <ProductArt id={product.id} name={product.title} size={56} />
+                <div className="min-w-0">
+                  <Link href={"/shop/" + product.farmId} className="line-clamp-1 text-sm text-[#23272E] hover:text-[#2F7D4F]">
+                    {product.title}
+                  </Link>
+                  <div className="text-xs text-[#767C85]">{product.farmName} · {product.unit}</div>
+                </div>
+                <div className="text-right text-sm">¥{yuan(product.priceCents)}</div>
+                <div className="flex items-center justify-center gap-1">
+                  <button type="button" className="h-6 w-6 rounded border border-[#d8d2c6]" onClick={() => updateQty(line.productId, line.qty - 1)}>-</button>
+                  <span className="w-8 text-center text-sm">{line.qty}</span>
+                  <button type="button" className="h-6 w-6 rounded border border-[#d8d2c6]" onClick={() => updateQty(line.productId, line.qty + 1)}>+</button>
+                </div>
+                <div className="text-right text-sm font-medium text-[#2F7D4F]">¥{yuan(product.priceCents * line.qty)}</div>
+                <div className="text-right">
+                  <button type="button" className="text-xs text-[#767C85] hover:text-[#c0392b]" onClick={() => removeFromCart(line.productId)}>删除</button>
+                </div>
+              </div>
+            ))}
+            <div className="flex justify-between px-4 py-3">
+              <button type="button" className="text-xs text-[#767C85] hover:text-[#c0392b]" onClick={() => clearCart()}>清空购物车</button>
+              <Link href="/" className="text-xs text-[#2F7D4F] hover:underline">继续选购 ›</Link>
+            </div>
+          </div>
+
+          <aside className="eco-card w-[280px] shrink-0 p-4">
+            <div className="mb-3 text-sm font-semibold">结算信息</div>
+            <div className="space-y-2 text-sm">
+              <div className="flex justify-between"><span className="text-[#5F6672]">商品件数</span><span>{rows.reduce((s, r) => s + r.line.qty, 0)}</span></div>
+              <div className="flex justify-between"><span className="text-[#5F6672]">商品金额</span><span>¥{yuan(totalCents)}</span></div>
+              <div className="flex justify-between"><span className="text-[#5F6672]">运费</span><span>¥0.00</span></div>
+              <div className="eco-divider my-2" />
+              <div className="flex items-baseline justify-between">
+                <span className="text-[#5F6672]">应付</span>
+                <span className="text-xl font-semibold text-[#2F7D4F]">¥{yuan(totalCents)}</span>
+              </div>
+              <div className="flex justify-between text-xs text-[#8C6A48]"><span>应付稻米（1 元 = 10 稻米）</span><span>{riceOf(totalCents)} 稻米</span></div>
+            </div>
+            <Link href="/checkout" className="eco-btn eco-btn-primary mt-4 w-full">去结算</Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

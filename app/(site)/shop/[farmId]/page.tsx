@@ -1,0 +1,56 @@
+import Link from "next/link";
+import ShopContent from "@/components/ShopContent";
+import { farmsWithShares, getFarm, productsOfFarm, sharesOfFarm, sortProductsSeasonalFirst } from "@/lib/catalog";
+import { readDb } from "@/lib/db";
+import type { ActivityData, FarmData, ProductData } from "@/components/types";
+
+export const dynamic = "force-dynamic";
+
+export default async function ShopPage({ params }: { params: Promise<{ farmId: string }> }) {
+  const { farmId } = await params;
+  const farm = getFarm(farmId);
+  if (!farm) {
+    return (
+      <div className="mx-auto max-w-[1000px] px-6 py-16 text-center">
+        <h1 className="text-2xl font-semibold text-[#23272E]">未找到该农场</h1>
+        <p className="mt-2 text-sm text-[#5F6672]">请从首页目录或 CSA 农园列表进入。</p>
+        <Link href="/" className="eco-btn eco-btn-primary mt-6">返回首页</Link>
+      </div>
+    );
+  }
+
+  const db = readDb();
+  const products = sortProductsSeasonalFirst(productsOfFarm(farm.id)) as ProductData[];
+  const activities: ActivityData[] = db.activities
+    .filter((a) => a.scope === "farm" && a.farmId === farm.id)
+    .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
+    .map((a) => ({
+      id: a.id,
+      scope: a.scope,
+      farmId: a.farmId,
+      title: a.title,
+      summary: a.summary,
+      startsAt: a.startsAt,
+      publish: { status: a.publish?.status ?? "idle", uri: a.publish?.uri, postUrl: a.publish?.postUrl, error: a.publish?.error },
+    }));
+  const shares = sharesOfFarm(farm.id).map((s) => ({
+    id: s.id,
+    name: s.name,
+    priceCents: s.priceCents,
+    periodLabel: s.periodLabel,
+    includes: s.includes,
+  }));
+
+  return (
+    <div className="mx-auto max-w-[1400px] px-6 py-6">
+      <div className="mb-3 text-xs text-[#767C85]">
+        <Link href="/" className="hover:text-[#2F7D4F]">首页</Link>
+        <span> / </span>
+        <Link href="/csa" className="hover:text-[#2F7D4F]">CSA 份额农园</Link>
+        <span> / </span>
+        <span className="text-[#23272E]">{farm.name}</span>
+      </div>
+      <ShopContent farm={farm as FarmData} products={products} activities={activities} shares={shares} />
+    </div>
+  );
+}

@@ -1,0 +1,124 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import ActivityList from "@/components/ActivityList";
+import ProductCard from "@/components/ProductCard";
+import Toast from "@/components/Toast";
+import type { ActivityData, FarmData, ProductData } from "@/components/types";
+
+type ShareData = { id: string; name: string; priceCents: number; periodLabel: string; includes: string[] };
+
+export default function ShopContent({
+  farm,
+  products,
+  activities,
+  shares,
+}: {
+  farm: FarmData;
+  products: ProductData[];
+  activities: ActivityData[];
+  shares: ShareData[];
+}) {
+  const [query, setQuery] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim();
+    if (!q) return products;
+    return products.filter((p) => p.title.includes(q) || p.cat3.includes(q));
+  }, [products, query]);
+
+  async function share() {
+    const url = typeof window === "undefined" ? "" : window.location.href;
+    try {
+      await navigator.clipboard.writeText(url);
+      setToast("农场链接已复制：" + url);
+    } catch {
+      setToast("请手动复制地址栏链接：" + url);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <div
+        className="relative overflow-hidden rounded-lg p-6 text-white shadow-card"
+        style={{ background: "linear-gradient(120deg, hsl(" + farm.hue + " 34% 30%) 0%, hsl(" + farm.hue + " 30% 45%) 60%, hsl(" + ((farm.hue + 30) % 360) + " 32% 60%) 100%)" }}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-[32px] font-semibold leading-none">{farm.name}</h1>
+          <span className="rounded bg-white/20 px-2 py-0.5 text-xs">生态市场</span>
+          <span className="rounded bg-white/20 px-2 py-0.5 text-xs">{farm.cert}</span>
+        </div>
+        <p className="mt-2 text-sm text-white/85">{farm.slogan} · {farm.province}{farm.city}{farm.district} · 距您 {farm.distanceKm} km · 好评 {farm.rating.toFixed(1)}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/csa" className="eco-btn bg-white text-[#2F7D4F] hover:bg-[#EAF3EE]">购买CSA份额</Link>
+          <button type="button" onClick={share} className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
+            分享Ta的农场
+          </button>
+          <Link href="/csa" className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
+            去其他份额农园
+          </Link>
+          <Link href="/" className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
+            返回联盟主页
+          </Link>
+        </div>
+      </div>
+
+      <div className="eco-card p-4">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <h2 className="text-[20px] font-semibold">店内商品</h2>
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="店内搜索：如 西红柿 / 菠菜"
+            className="eco-input ml-auto w-[280px]"
+          />
+          <span className="text-xs text-[#767C85]">{filtered.length} / {products.length} 件</span>
+        </div>
+        {filtered.length === 0 ? (
+          <div className="rounded bg-[#FBF8F2] py-10 text-center text-sm text-[#767C85]">没有匹配的商品</div>
+        ) : (
+          <div className="grid grid-cols-4 gap-3">
+            {filtered.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {shares.length > 0 ? (
+        <div className="eco-card p-4">
+          <h2 className="mb-3 text-[20px] font-semibold">本店 CSA 份额</h2>
+          <div className="grid grid-cols-3 gap-3">
+            {shares.map((s) => (
+              <div key={s.id} className="rounded border border-[#f0ece2] p-3">
+                <div className="text-sm font-medium">{s.name}</div>
+                <div className="mt-1 text-xs text-[#5F6672]">{s.periodLabel}</div>
+                <div className="mt-1 text-xs text-[#767C85]">{s.includes.join(" · ")}</div>
+                <div className="mt-2 flex items-center justify-between">
+                  <span className="text-base font-semibold text-[#2F7D4F]">¥{(s.priceCents / 100).toFixed(0)}</span>
+                  <Link href="/csa" className="eco-btn eco-btn-ghost !py-1 text-xs">查看份额</Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
+
+      <div className="eco-card p-4">
+        <h2 className="mb-3 text-[20px] font-semibold">门店告示</h2>
+        <div className="hide-scrollbar flex gap-3 overflow-x-auto pb-1">
+          {farm.notices.map((n) => (
+            <div key={n} className="min-w-[240px] rounded border border-[#f0ece2] bg-[#FBF8F2] px-3 py-2 text-xs text-[#5F6672]">
+              {n}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ActivityList activities={activities} heading="农场活动" farmName={farm.name} />
+      <Toast message={toast} onDone={() => setToast(null)} />
+    </div>
+  );
+}

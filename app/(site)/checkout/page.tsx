@@ -1,0 +1,146 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import ProductArt from "@/components/ProductArt";
+import { getCart, riceOf, yuan, type CartLine } from "@/lib/cart";
+import type { ProductData } from "@/components/types";
+
+type MeData = { handle: string; sub: string } | null;
+
+export default function CheckoutPage() {
+  const [me, setMe] = useState<MeData>(null);
+  const [anon, setAnon] = useState(false);
+  const [products, setProducts] = useState<ProductData[]>([]);
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLines(getCart());
+    fetch("/api/me", { cache: "no-store" }).then(async (r) => {
+      if (r.ok) {
+        const j = await r.json();
+        setMe(j?.data ?? null);
+      } else {
+        setAnon(true);
+      }
+    }).catch(() => setAnon(true));
+    fetch("/api/products", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => setProducts(j?.data?.items ?? []))
+      .catch(() => setProducts([]));
+  }, []);
+
+  const rows = lines
+    .map((line) => ({ line, product: products.find((p) => p.id === line.productId) }))
+    .filter((row): row is { line: CartLine; product: ProductData } => Boolean(row.product));
+  const totalCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
+
+  async function submit() {
+    if (submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })), payWith: "rice" }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.status === 401) {
+        setAnon(true);
+        return;
+      }
+      if (json?.ok && json.data?.redirectUrl) {
+        window.location.href = json.data.redirectUrl;
+        return;
+      }
+      setError(json?.error?.message || "下单失败，请重试");
+    } catch {
+      setError("网络异常，请重试");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (anon) {
+    return (
+      <div className="mx-auto max-w-[800px] px-6 py-16">
+        <div className="eco-card p-8 text-center">
+          <h1 className="text-2xl font-semibold text-[#23272E]">请先登录再结算</h1>
+          <p className="mt-2 text-sm text-[#5F6672]">未登录时直接去结算会被引导到乡建DAO 登录，这是演示的登录态边界（D2 第 1 步）。</p>
+          <a href="/api/auth/start?next=%2Fcheckout" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
+          <Link href="/cart" className="eco-btn eco-btn-ghost ml-2 mt-6">返回购物车</Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-6 py-6">
+      <h1 className="mb-4 text-[32px] font-semibold text-[#23272E]">结算</h1>
+      {rows.length === 0 ? (
+        <div className="eco-card py-16 text-center">
+          <p className="text-sm text-[#5F6672]">购物车为空，无法结算</p>
+          <Link href="/" className="eco-btn eco-btn-primary mt-4">去首页选购</Link>
+        </div>
+      ) : (
+        <div className="flex items-start gap-4">
+          <div className="min-w-0 flex-1 space-y-4">
+            <div className="eco-card p-4">
+              <h2 className="mb-2 text-sm font-semibold">收货信息（演示假数据）</h2>
+              <div className="grid grid-cols-3 gap-3 text-sm text-[#5F6672]">
+                <div>收货人：阿荣</div>
+                <div>手机号：138****0000</div>
+                <div>地区：云南省 大理市</div>
+                <div className="col-span-3">详细地址：大理市古城区人民路 88 号（演示地址，不会真实发货）</div>
+              </div>
+            </div>
+
+            <div className="eco-card p-4">
+              <h2 className="mb-2 text-sm font-semibold">商品清单</h2>
+              {rows.map(({ line, product }) => (
+                <div key={line.productId} className="flex items-center gap-3 border-b border-[#f5f0e6] py-2 last:border-b-0">
+                  <ProductArt id={product.id} name={product.title} size={44} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm">{product.title}</div>
+                    <div className="text-xs text-[#767C85]">{product.farmName} · {product.unit}</div>
+                  </div>
+                  <div className="text-sm text-[#5F6672]">×{line.qty}</div>
+                  <div className="w-24 text-right text-sm">¥{yuan(product.priceCents * line.qty)}</div>
+                </div>
+              ))}
+              <div className="mt-2 space-y-1 text-sm">
+                <div className="flex justify-between"><span className="text-[#5F6672]">商品金额</span><span>¥{yuan(totalCents)}</span></div>
+                <div className="flex justify-between"><span className="text-[#5F6672]">运费</span><span>¥0.00</span></div>
+                <div className="flex justify-between font-medium"><span>应付</span><span className="text-[#2F7D4F]">¥{yuan(totalCents)}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <aside className="eco-card w-[320px] shrink-0 p-4">
+            <h2 className="mb-3 text-sm font-semibold">支付方式</h2>
+            <div className="rounded-md border border-[#2F7D4F] bg-[#EAF3EE] p-3">
+              <div className="text-sm font-medium text-[#2F7D4F]">稻米支付（1 元 = 10 稻米）</div>
+              <div className="mt-1 text-xs text-[#5F6672]">稻米为乡建DAO 积分，演示环境不涉及真实资金。</div>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between">
+              <span className="text-sm text-[#5F6672]">应付稻米</span>
+              <span className="text-xl font-semibold text-[#2F7D4F]">{riceOf(totalCents)} 稻米</span>
+            </div>
+            <div className="mt-1 flex justify-between text-xs text-[#8C6A48]">
+              <span>应付金额</span><span>¥{yuan(totalCents)}</span>
+            </div>
+            {error ? <div className="mt-3 rounded bg-[#fdecea] px-3 py-2 text-xs text-[#c0392b]">{error}</div> : null}
+            <button type="button" disabled={submitting} className="eco-btn eco-btn-primary mt-4 w-full" onClick={submit}>
+              {submitting ? "正在创建支付单…" : "稻米支付"}
+            </button>
+            <div className="mt-2 text-center text-[11px] text-[#767C85]">登录账号：{me?.handle ?? "…"}</div>
+            <Link href="/cart" className="mt-2 block text-center text-xs text-[#767C85] hover:text-[#2F7D4F]">返回购物车</Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

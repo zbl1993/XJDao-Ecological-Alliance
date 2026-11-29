@@ -1,0 +1,23 @@
+# PROGRESS · 夜间施工
+
+> 格式：时间 | 冲刺 | 结果 | 降级 | 下一步。施工期间每 30 分钟追加一行。
+> 说明：本次施工由 DSH agent 连续完成，S0~S7 在一个会话内推进；提交按施工阶段汇总，详见文末。
+
+- 2026-11-29 23:53 | S0 | 开工自检通过：三条演示、08:00 硬截止、mock/真实只差 env、收银台根路径、amount 字符串、http 不发 article 均已确认 | 无 | 脚手架 + /api/health
+- 2026-11-29 23:56 | S0 | Next.js 15.5.7 + React 19.1.0 + TS 5.9.3 + Tailwind 3.4.18 手工锁定版本；app/layout + /api/health + lib/db（原子写 + 进程内互斥）就绪 | 降级：create-next-app 交互脚手架因 registry 下载极慢未使用，按指南 §2.2 失败处理走手工 package.json | pnpm install
+- 2026-11-30 00:04 | S1 | 目录种子 16/12/79（蔬菜菌菇 12 组全量照抄）、5 农场 / 30 商品 / 3 份额 / 6 活动；P1~P4 + 购物车 + 8 组件 + 视觉令牌落盘 | 无 | 联调页面
+- 2026-11-30 00:07 | S2 | mock 乡建DAO 全套（authorize / approve / token / userinfo / posts / feed / faucet）+ PKCE S256 + state 一次性 + cookie 会话；D1 登录、/me 自检面板可用 | 无 | 登录链路回归
+- 2026-11-30 00:10 | S3 | 结算 / 建单 / mock 收银台 / 回跳 / 五项核验 / 幂等交付 / 金额篡改不交付 / 过期重新支付；外链校验 origin+pathname | 无 | 支付链路回归
+- 2026-11-30 00:13 | S4 | 活动列表 + 发布接口 + mock posts（Idempotency-Key）+ feed 页；重复发布同 uri；need_scope 返回授权链接 | 无 | 发帖链路回归
+- 2026-11-30 00:16 | S5 | 视觉打磨：统一页头/页脚/悬浮条、目录售空置灰后移、空态/加载态、模拟环境标识、文案红线检查（无「有机/绿色食品/无公害」） | 无 | 截图走查
+- 2026-11-30 00:19 | S6 | `node scripts/verify-demo.mjs` → **7/7 PASS，退出码 0**；新增 Edge headless + CDP 浏览器 E2E → **8/8 PASS，控制台 0 异常**；tsc --noEmit 0 error | 降级：next build 未执行（保护 3000 demo dev 进程；指南称 build 仅加分项）；sharp 可选构建脚本忽略 | 冻结
+- 2026-11-30 00:22 | S6 | 修复浏览器实测发现的跨 host 回跳丢 cookie 缺陷（回跳改用请求 Host，不再用 Next dev 的 localhost origin）；修正商品-三级目录映射后重跑全绿 | 无 | 冻结
+- 2026-11-30 00:26 | S7 | 冻结：git commit + tag `demo-freeze`；创建 evolution 分支与 `..\生态联盟-evo` worktree（3001，data/db.evo.json）；DEMO/README/ROADMAP/ACCEPTANCE 交付 | 无 | 08:00 演示
+
+## 与指南的差异（均已在 ACCEPTANCE.md 记录）
+
+1. create-next-app 未用，手工锁定版本（网络原因）。
+2. next build 未跑（演示用 dev；typecheck 通过；build 属 S6 加分项）。
+3. P5a~P5e、P6、P7 按 §1 降级为占位/提示；/search 给占位页避免 404。
+4. 真实 xjdao / 真实稻米未接（需外部资质与 HTTPS 域名），切换只改 .env.local。
+5. 商品覆盖 6 个二级目录（指南 §3.4 允许），蔬菜菌菇目录全量 16/12/79。

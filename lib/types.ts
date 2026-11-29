@@ -1,0 +1,217 @@
+// 全局类型定义
+export type User = {
+  id: string;
+  sub: string;
+  handle: string;
+  displayName: string;
+  avatarHue: number;
+  createdAt: number;
+};
+
+export type Session = {
+  id: string;
+  userId: string | null;
+  accessToken: string | null;
+  scopes: string[];
+  tokenExpiresAt: number | null;
+  pendingState: string | null;
+  pendingVerifier: string | null;
+  pendingNext: string | null;
+  pendingScopes: string | null;
+  createdAt: number;
+  expiresAt: number;
+};
+
+export type Farm = {
+  id: string;
+  name: string;
+  province: string;
+  city: string;
+  district: string;
+  distanceKm: number;
+  rating: number;
+  hue: number;
+  csa: boolean;
+  market: "eco" | "rural";
+  cert: string;
+  slogan: string;
+  description: string;
+  notices: string[];
+};
+
+export type Product = {
+  id: string;
+  title: string;
+  cat3: string;
+  priceCents: number;
+  unit: string;
+  rating: number;
+  sales: number;
+  farmId: string;
+};
+
+export type Share = {
+  id: string;
+  farmId: string;
+  name: string;
+  priceCents: number;
+  periodLabel: string;
+  includes: string[];
+};
+
+export type SeedActivity = {
+  id: string;
+  scope: "alliance" | "farm";
+  farmId: string | null;
+  title: string;
+  summary: string;
+  startsAt: string;
+};
+
+export type PublishState = {
+  status: "idle" | "synced" | "failed";
+  key?: string;
+  uri?: string;
+  cid?: string;
+  postUrl?: string;
+  at?: number;
+  error?: string;
+};
+
+export type Activity = SeedActivity & { publish: PublishState };
+
+export type OrderItem = {
+  productId: string;
+  title: string;
+  priceCents: number;
+  qty: number;
+  unit: string;
+  farmId: string;
+  farmName: string;
+  cat3: string;
+};
+
+export type VerifyChecks = {
+  id: boolean;
+  external: boolean;
+  point: boolean;
+  amount: boolean;
+  status: boolean;
+};
+
+export type Order = {
+  id: string;
+  userId: string;
+  items: OrderItem[];
+  amountCents: number;
+  status: "unpaid" | "paid" | "expired";
+  ricePaymentId: string | null;
+  transactionId: string | null;
+  fulfillmentStatus: "pending" | "done";
+  createdAt: number;
+  paidAt?: number;
+  lastVerification?: { ok: boolean; checks: VerifyChecks; at: number };
+};
+
+export type PaymentAttempt = {
+  id: string;
+  orderId: string;
+  externalOrderId: string;
+  ricePaymentId: string | null;
+  pointId: string | null;
+  amountRice: string;
+  status: "pending" | "succeeded" | "expired" | "failed";
+  transactionId: string | null;
+  expiresAt: number;
+  createdAt: number;
+};
+
+export type PublishRecord = {
+  id: string;
+  activityId: string;
+  uri: string;
+  cid: string;
+  postUrl: string;
+  at: number;
+  key: string;
+};
+
+export type Delivery = {
+  id: string;
+  orderId: string;
+  attemptId: string;
+  transactionId: string;
+  at: number;
+};
+
+export type MockUser = {
+  sub: string;
+  handle: string;
+  name: string;
+  riceBalance: number;
+};
+
+export type MockWallet = {
+  sub: string;
+  balance: number;
+  updatedAt: number;
+};
+
+export type MockToken = {
+  token: string;
+  sub: string;
+  scopes: string[];
+  expiresAt: number;
+};
+
+export type MockCode = {
+  code: string;
+  sub: string;
+  challenge: string;
+  clientId: string;
+  redirectUri: string;
+  scopes: string[];
+  used: boolean;
+  expiresAt: number;
+};
+
+export type MockIntent = {
+  id: string;
+  externalOrderId: string;
+  amount: string;
+  pointId: string;
+  status: "pending" | "succeeded" | "expired" | "cancelled";
+  transactionId: string | null;
+  expiresAt: number;
+  token: string;
+  createdAt: number;
+  paidAt?: number;
+};
+
+export type MockPost = {
+  uri: string;
+  cid: string;
+  text: string;
+  article: Record<string, unknown> | null;
+  sub: string;
+  createdAt: number;
+  idemKey: string;
+};
+
+export type Db = {
+  users: User[];
+  sessions: Session[];
+  orders: Order[];
+  paymentAttempts: PaymentAttempt[];
+  activities: Activity[];
+  publishRecords: PublishRecord[];
+  deliveries: Delivery[];
+  mock: {
+    users: MockUser[];
+    tokens: MockToken[];
+    codes: MockCode[];
+    intents: MockIntent[];
+    posts: MockPost[];
+    wallets: MockWallet[];
+  };
+};

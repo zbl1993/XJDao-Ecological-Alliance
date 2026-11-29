@@ -1,0 +1,107 @@
+import { NextRequest, NextResponse } from "next/server";
+import { mutate } from "@/lib/db";
+import { currentSession } from "@/lib/session";
+import { amountRiceFor, buildOrderItems } from "@/lib/orders";
+import { assertCheckoutUrl, createIntent } from "@/lib/rice";
+import { newId } from "@/lib/util";
+
+export const dynamic = "force-dynamic";
+
+export async function POST(req: NextRequest) {
+  const session = await currentSession();
+  if (!session?.userId) {
+    return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });
+  }
+  const body = (await req.json().catch(() => null)) as { items?: unknown; payWith?: string } | null;
+  if (!body) {
+    return NextResponse.json({ ok: false, error: { code: "bad_request", message: "请求体不合法" } }, { status: 400 });
+  }
+  if (body.payWith && body.payWith !== "rice") {
+    return NextResponse.json({ ok: false, error: { code: "unsupported_channel", message: "演示环境仅支持稻米支付" } }, { status: 422 });
+  }
+  const built = buildOrderItems(body.items);
+  if (!built.ok) {
+    return NextResponse.json({ ok: false, error: { code: built.code, message: "商品或数量不合法" } }, { status: 422 });
+  }
+  const amountRice = amountRiceFor(built.amountCents);
+  if (!/^\d+$/.test(amountRice) || Number(amountRice) <= 0) {
+    return NextResponse.json({ ok: false, error: { code: "amount_too_small", message: "金额过小" } }, { status: 422 });
+  }
+
+  const orderId = newId("ord_");
+  const attemptId = newId("att_");
+  const externalOrderId = "eco-" + orderId + "-1";
+  const now = Date.now();
+
+  await mutate((db) => {
+    db.orders.push({
+      id: orderId,
+      userId: session.userId as string,
+      items: built.items,
+      amountCents: built.amountCents,
+      status: "unpaid",
+      ricePaymentId: null,
+      transactionId: null,
+      fulfillmentStatus: "pending",
+      createdAt: now,
+    });
+    db.paymentAttempts.push({
+      id: attemptId,
+      orderId,
+      externalOrderId,
+      ricePaymentId: null,
+      pointId: null,
+      amountRice,
+      status: "pending",
+      transactionId: null,
+      expiresAt: now + 30 * 60 * 1000,
+      createdAt: now,
+    });
+  });
+
+  let intent;
+  try {
+    intent = await createIntent(externalOrderId, amountRice);
+  } catch (e) {
+    await mutate((db) => {
+      const a = db.paymentAttempts.find((x) => x.id === attemptId);
+      if (a) a.status = "failed";
+    });
+    return NextResponse.json(
+      { ok: false, error: { code: "rice_create_failed", message: e instanceof Error ? e.message : String(e) } },
+      { status: 502 },
+    );
+  }
+
+  let checkoutUrl: string;
+  try {
+    checkoutUrl = assertCheckoutUrl(String(intent.checkout_url || ""));
+  } catch (e) {
+    await mutate((db) => {
+      const a = db.paymentAttempts.find((x) => x.id === attemptId);
+      if (a) a.status = "failed";
+    });
+    return NextResponse.json(
+      { ok: false, error: { code: "bad_checkout_url", message: e instanceof Error ? e.message : String(e) } },
+      { status: 502 },
+    );
+  }
+
+  const expiresAt = intent.expires_at ? new Date(intent.expires_at).getTime() : now + 30 * 60 * 1000;
+  await mutate((db) => {
+    const a = db.paymentAttempts.find((x) => x.id === attemptId);
+    if (a) {
+      a.ricePaymentId = intent.id;
+      a.pointId = intent.point_id;
+      a.amountRice = String(intent.amount);
+      a.expiresAt = Number.isFinite(expiresAt) ? expiresAt : a.expiresAt;
+    }
+    const o = db.orders.find((x) => x.id === orderId);
+    if (o) o.ricePaymentId = intent.id;
+  });
+
+  return NextResponse.json({
+    ok: true,
+    data: { orderId, redirectUrl: checkoutUrl, amountCents: built.amountCents, amountRice },
+  });
+}
