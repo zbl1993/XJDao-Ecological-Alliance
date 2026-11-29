@@ -7,6 +7,7 @@
 
 | # | 数据域 | 结构 | 状态 | 合并 | 证据 |
 | --- | --- | --- | --- | --- | --- |
+| 7 | 通知偏好 | `NotificationPreference`（userId/channel/type/enabled/updatedAt）+ `Db.notificationPreferences` | ✅ | 待合并 | 3 渠道 × 5 类型矩阵；消息页开关 UI；`GET/POST /api/notifications/preferences`；appendNotification 写入前读取偏好（类型优先于 all，默认开启）。实测关闭 payment/inbox 后下单，通知数不变 118→118。截图 `.qa/data-notification-prefs.png` |
 | 6 | 认证历史 | `CertificationHistoryEntry`（farmId/requestId/action/at/actorSub/snapshot/note/meta）+ `Db.certificationHistory` | ✅ | 已合并 master `6d72f32` | 提交认证/审核通过/驳回/市场切换自动留痕；后台审核台「认证变更历史」与我的资质页展示；旧库从 certRequests 迁移回填。截图 `.qa/data-cert-history.png` |
 | 5 | 佣金结算 | `CommissionSettlement`（month/generatedAt/generatedBy/rows/totals/exportedAt/exportCount）+ `Db.commissionSettlements` | ✅ | 已合并 master `4186fb7` | POST/ GET /api/admin/commission/settlement；导出 CSV 前生成/刷新快照并记录导出次数；后台增加月结快照卡与最近快照列表；刷新快照覆盖同月并保留导出记录。截图 `.qa/data-commission-settlement.png` |
 | 4 | 额度/限售 | `QuotaRule`（farmId/cat3/limit/period）+ `QuotaUsage`（periodKey/used）落库 | ✅ | 已合并 master `08ed06a` | 规则由 seed 迁移进 DB；支付成功累计用量（稻米核验/法币）；分类/结算校验读 DB 规则 + 订单实时用量；`GET /api/admin/quota` 返回规则/镜像用量/订单对账三方数据。quotaUsages 迁移时从已支付订单重建。 |
@@ -23,7 +24,7 @@
 
 
 
-| 7 | 通知偏好 | `NotificationPreference`（userId/channel/type/enabled） | 站内信/短信/推送开关 |
+
 | 8 | 配送计划实例 | `DeliverySchedule`（shareId/orderId/period/plannedAt/actualAt/status） | 份额配送日历落库 |
 | 9 | 搜索别名 | 将 `seed/aliases.ts` 落库 `SearchAlias`，支持后台维护 | 当前为静态数组 |
 | 10 | 合规文档 | `LegalDocument` 结构化（version/effectiveAt/sections[]） | 当前为 TS 常量 |

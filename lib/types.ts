@@ -389,6 +389,18 @@ export type QuotaUsage = {
   updatedAt: number;
 };
 
+export type NotificationChannel = "inbox" | "sms" | "push";
+export type NotificationPreferenceType = NotificationType | "all";
+
+export type NotificationPreference = {
+  id: string;
+  userId: string;
+  channel: NotificationChannel;
+  type: NotificationPreferenceType;
+  enabled: boolean;
+  updatedAt: number;
+};
+
 export type OrderEventType =
   | "created"
   | "paid"
@@ -452,6 +464,7 @@ export type Db = {
   quotaUsages: QuotaUsage[];
   commissionSettlements: CommissionSettlement[];
   certificationHistory: CertificationHistoryEntry[];
+  notificationPreferences: NotificationPreference[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/session";
-import { listNotifications } from "@/lib/notifications";
+import { effectivePreferences, listNotifications } from "@/lib/notifications";
+import NotificationPreferencesForm from "@/components/NotificationPreferencesForm";
 import type { Metadata } from "next";
 import type { NotificationType } from "@/lib/types";
 import StatusPanel from "@/components/StatusPanel";
@@ -47,6 +48,16 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const filter = ["payment", "logistics", "aftersales"].includes(sp.type ?? "") ? (sp.type as string) : "all";
 
+  const prefRows = effectivePreferences(auth.user.id);
+  const prefChannels = ["inbox", "sms", "push"] as const;
+  const prefTypes = ["all", "payment", "logistics", "aftersales", "system"] as const;
+  const prefInitial = prefChannels.flatMap((channel) =>
+    prefTypes.map((type) => ({
+      channel,
+      type,
+      enabled: prefRows.find((p) => p.channel === channel && p.type === type)?.enabled ?? true,
+    })),
+  );
   const all = listNotifications(auth.user.id);
   const unread = all.filter((n) => !n.readAt).length;
   const filtered = filter === "all" ? all : all.filter((n) => n.type === filter);
@@ -127,11 +138,14 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
         </div>
       )}
 
-      <div className="eco-card mt-4 p-4 text-xs leading-6 text-[#5F6672]">
-        <div className="mb-1 text-sm font-semibold text-[#23272E]">通知设置</div>
-        <div>· 关键节点（支付成功 / 已发货 / 售后处理）默认写入站内信；短信与推送二期接入。</div>
-        <div>· 站内信按用户维度存储（notifications 集合），标记已读会写回 readAt 字段。</div>
-        <div>· 演示环境不会发送真实短信或外部通知。</div>
+      <div className="eco-card mt-4 p-4">
+        <NotificationPreferencesForm initial={prefInitial} />
+        <div className="mt-3 border-t border-[#f0ece2] pt-2 text-xs leading-6 text-[#5F6672]">
+          <div>· 关键节点（支付成功 / 已发货 / 售后处理）默认写入站内信；短信与推送二期接入。</div>
+          <div>· 站内信按用户维度存储（notifications 集合），标记已读会写回 readAt 字段。</div>
+          <div>· 关闭某渠道/类型后，事件发生时不会写入对应通知；历史消息不受影响。</div>
+          <div>· 演示环境不会发送真实短信或外部通知。</div>
+        </div>
       </div>
     </div>
   );
