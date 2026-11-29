@@ -5,6 +5,7 @@ import { isAdminSub } from "@/lib/admin";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import type { Metadata } from "next";
+import StatusPanel from "@/components/StatusPanel";
 
 export const metadata: Metadata = {
   title: "售后处理台",
@@ -18,21 +19,27 @@ export default async function AdminAfterSalesPage() {
   if (!auth) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-12">
-        <div className="eco-card p-8 text-center">
-          <h1 className="text-2xl font-semibold text-[#23272E]">售后处理台</h1>
-          <p className="mt-2 text-sm text-[#5F6672]">请先用联盟运营账号（演示：李思 / lisi）登录。</p>
-          <a href="/api/auth/start?next=%2Fadmin%2Fafter-sales" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
-        </div>
+        <StatusPanel
+          icon="🛟"
+          title="售后处理台"
+          desc="请先用联盟运营账号（演示：李思 / lisi）登录，受理或驳回用户售后申请。"
+          primary={{ href: "/api/auth/start?next=%2Fadmin%2Fafter-sales", label: "乡建DAO 登录" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }
   if (!isAdminSub(auth.user.sub)) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-12">
-        <div className="eco-card p-8 text-center">
-          <h1 className="text-2xl font-semibold text-[#23272E]">无处理权限</h1>
-          <Link href="/me" className="eco-btn eco-btn-primary mt-6">返回我的</Link>
-        </div>
+        <StatusPanel
+          icon="🔒"
+          title="无处理权限"
+          desc="当前账号不是联盟运营账号。演示可用 lisi 登录后进入售后处理台。"
+          tone="amber"
+          primary={{ href: "/me", label: "返回我的" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }

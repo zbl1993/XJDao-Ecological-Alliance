@@ -6,6 +6,7 @@ import { toFarmData } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
 import { FARMS } from "@/seed/content";
 import type { Metadata } from "next";
+import StatusPanel from "@/components/StatusPanel";
 
 export const metadata: Metadata = {
   title: "我的农场资质",
@@ -19,12 +20,13 @@ export default async function MeCertPage() {
   if (!auth) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-12">
-        <div className="eco-card p-8 text-center">
-          <h1 className="text-2xl font-semibold text-[#23272E]">我的农场资质</h1>
-          <p className="mt-2 text-sm text-[#5F6672]">上传证件、查看审核状态、切换上架市场需要先登录（乡建DAO）。</p>
-          <a href="/api/auth/start?next=%2Fme%2Fcert" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
-          <Link href="/me" className="eco-btn eco-btn-ghost ml-2 mt-6">返回我的</Link>
-        </div>
+        <StatusPanel
+          icon="🪪"
+          title="我的农场资质"
+          desc="上传证件、查看审核状态、切换上架市场需要先登录（乡建DAO）。"
+          primary={{ href: "/api/auth/start?next=%2Fme%2Fcert", label: "乡建DAO 登录" }}
+          secondary={{ href: "/me", label: "返回我的" }}
+        />
       </div>
     );
   }

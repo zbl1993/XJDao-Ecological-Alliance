@@ -5,6 +5,7 @@ import SharePurchasePanel from "@/components/SharePurchasePanel";
 import { getFarm, getShare, shareDeliveryPeriods, toFarmData } from "@/lib/catalog";
 import { resolveMarket } from "@/lib/market";
 import type { Metadata } from "next";
+import StatusPanel from "@/components/StatusPanel";
 
 export const metadata: Metadata = {
   title: "份额详情",
@@ -33,10 +34,14 @@ export default async function ShareDetailPage({
   const farm = share ? getFarm(share.farmId) : undefined;
   if (!share || !farm) {
     return (
-      <div className="mx-auto max-w-[900px] px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold text-[#23272E]">份额不存在</h1>
-        <p className="mt-2 text-sm text-[#5F6672]">该份额可能已下架，去份额农园列表看看其他选择。</p>
-        <Link href="/csa" className="eco-btn eco-btn-primary mt-6">返回 CSA 份额农园</Link>
+      <div className="mx-auto max-w-[900px] px-6 py-16">
+        <StatusPanel
+          icon="🌾"
+          title="份额不存在"
+          desc="该份额可能已下架或链接有误，去份额农园列表看看其他选择。"
+          primary={{ href: "/csa", label: "返回 CSA 份额农园" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }

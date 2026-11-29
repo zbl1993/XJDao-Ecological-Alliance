@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { riceOf, yuan } from "@/lib/cart";
 import CheckoutSteps from "@/components/CheckoutSteps";
 import ReviewOrderForm from "@/components/ReviewOrderForm";
+import StatusPanel from "@/components/StatusPanel";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type OrderData = {
   status: "unpaid" | "paid" | "expired";
@@ -148,22 +150,32 @@ export default function OrderPage() {
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-[900px] px-6 py-16 text-center text-sm text-[#767C85]">正在查询订单与支付状态…</div>;
+    return <PageSkeleton rows={4} />;
   }
   if (error === "unauthorized") {
     return (
-      <div className="mx-auto max-w-[900px] px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold">请先登录</h1>
-        <p className="mt-2 text-sm text-[#5F6672]">订单只能由下单账号查看。</p>
-        <a href="/api/auth/start?next=%2Fme" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
+      <div className="mx-auto max-w-[900px] px-6 py-16">
+        <StatusPanel
+          icon="🔐"
+          title="请先登录"
+          desc="订单只能由下单账号查看。登录后可继续支付、查看物流与提交售后。"
+          primary={{ href: "/api/auth/start?next=%2Fme", label: "乡建DAO 登录" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }
   if (error || !data) {
     return (
-      <div className="mx-auto max-w-[900px] px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold">{error || "订单不存在"}</h1>
-        <Link href="/me" className="eco-btn eco-btn-primary mt-6">回到我的页面</Link>
+      <div className="mx-auto max-w-[900px] px-6 py-16">
+        <StatusPanel
+          icon="📄"
+          title={error || "订单不存在"}
+          desc="订单可能已被清理，或链接中的订单号有误。可以回到「我的」查看最近订单。"
+          tone="amber"
+          primary={{ href: "/me", label: "回到我的页面" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }

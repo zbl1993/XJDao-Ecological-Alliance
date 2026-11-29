@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { PageSkeleton } from "@/components/Skeleton";
+import StatusPanel from "@/components/StatusPanel";
 
 type MeOrder = {
   id: string;
@@ -91,19 +92,20 @@ function MeContent() {
   if (notLoggedIn || !me) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-12">
-        <div className="eco-card p-10 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#EAF3EE] text-2xl">👤</div>
-          <h1 className="text-2xl font-semibold text-[#23272E]">我的</h1>
-          <p className="mt-2 text-sm text-[#5F6672]">当前未登录。登录后这里会显示 handle、sub、授权 scope 与自检面板。</p>
+        <StatusPanel
+          icon="👤"
+          title="我的"
+          desc="当前未登录。登录后这里会显示 handle、sub、授权 scope 与开发自检面板。"
+          primary={{ href: "/api/auth/start?next=%2Fme", label: "乡建DAO 登录" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        >
           {authError ? <div className="mt-4 rounded-lg bg-[#fdecea] px-4 py-3 text-left text-sm text-[#c0392b]">{errorText(authError)}</div> : null}
           {payError ? (
             <div className="mt-4 rounded-lg bg-[#fdf3e5] px-4 py-3 text-left text-sm text-[#8C6A48]">
               {payError === "missing" ? "回跳参数缺失，未找到支付单。" : "未找到对应的支付单，请重新下单。"}
             </div>
           ) : null}
-          <a href="/api/auth/start?next=%2Fme" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
-          <Link href="/" className="eco-btn eco-btn-ghost ml-2 mt-6">返回首页</Link>
-        </div>
+        </StatusPanel>
       </div>
     );
   }

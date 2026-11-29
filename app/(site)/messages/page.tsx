@@ -2,6 +2,7 @@ import Link from "next/link";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import type { Metadata } from "next";
+import StatusPanel from "@/components/StatusPanel";
 
 export const metadata: Metadata = {
   title: "消息",
@@ -31,12 +32,13 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
   if (!auth) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-14">
-        <div className="eco-card p-10 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-[#EAF3EE] text-2xl">✉️</div>
-          <h1 className="text-2xl font-semibold text-[#23272E]">消息</h1>
-          <p className="mt-2 text-sm text-[#5F6672]">站内信需要登录后查看。演示环境只汇总订单相关通知。</p>
-          <a href="/api/auth/start?next=%2Fmessages" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
-        </div>
+        <StatusPanel
+          icon="✉️"
+          title="消息"
+          desc="站内信需要登录后查看。演示环境只汇总订单相关的支付、物流与售后通知。"
+          primary={{ href: "/api/auth/start?next=%2Fmessages", label: "乡建DAO 登录" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }

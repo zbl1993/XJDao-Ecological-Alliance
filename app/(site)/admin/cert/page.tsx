@@ -6,6 +6,7 @@ import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { FARMS } from "@/seed/content";
 import type { Metadata } from "next";
+import StatusPanel from "@/components/StatusPanel";
 
 export const metadata: Metadata = {
   title: "资质审核台",
@@ -19,22 +20,27 @@ export default async function AdminCertPage() {
   if (!auth) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-12">
-        <div className="eco-card p-8 text-center">
-          <h1 className="text-2xl font-semibold text-[#23272E]">运营审核台</h1>
-          <p className="mt-2 text-sm text-[#5F6672]">请先用联盟运营账号（演示：李思 / lisi）登录。</p>
-          <a href="/api/auth/start?next=%2Fadmin%2Fcert" className="eco-btn eco-btn-primary mt-6">乡建DAO 登录</a>
-        </div>
+        <StatusPanel
+          icon="🪪"
+          title="运营审核台"
+          desc="请先用联盟运营账号（演示：李思 / lisi）登录，审核农场认证材料。"
+          primary={{ href: "/api/auth/start?next=%2Fadmin%2Fcert", label: "乡建DAO 登录" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }
   if (!isAdminSub(auth.user.sub)) {
     return (
       <div className="mx-auto max-w-[800px] px-6 py-12">
-        <div className="eco-card p-8 text-center">
-          <h1 className="text-2xl font-semibold text-[#23272E]">无审核权限</h1>
-          <p className="mt-2 text-sm text-[#5F6672]">当前账号 {auth.user.handle}（sub: {auth.user.sub}）不是联盟运营账号。演示可用 lisi 登录后审核。</p>
-          <Link href="/me" className="eco-btn eco-btn-primary mt-6">返回我的</Link>
-        </div>
+        <StatusPanel
+          icon="🔒"
+          title="无审核权限"
+          desc={"当前账号 " + auth.user.handle + "（sub: " + auth.user.sub + "）不是联盟运营账号。演示可用 lisi 登录后审核。"}
+          tone="amber"
+          primary={{ href: "/me", label: "返回我的" }}
+          secondary={{ href: "/", label: "返回首页" }}
+        />
       </div>
     );
   }

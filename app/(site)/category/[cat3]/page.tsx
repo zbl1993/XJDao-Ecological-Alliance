@@ -9,6 +9,7 @@ import { marketLabel, resolveMarket } from "@/lib/market";
 import { withQuota } from "@/lib/quota";
 import type { ProductData } from "@/components/types";
 import type { Metadata } from "next";
+import StatusPanel from "@/components/StatusPanel";
 
 export const metadata: Metadata = {
   title: "分类商品",
@@ -46,10 +47,14 @@ export default async function CategoryPage({
 
   if (!found) {
     return (
-      <div className="mx-auto max-w-[1000px] px-6 py-16 text-center">
-        <h1 className="text-2xl font-semibold text-[#23272E]">目录暂未收录：{name}</h1>
-        <p className="mt-2 text-sm text-[#5F6672]">请从首页的一级目录进入三级目录，或回首页浏览。</p>
-        <Link href="/" className="eco-btn eco-btn-primary mt-6">返回首页</Link>
+      <div className="mx-auto max-w-[1000px] px-6 py-16">
+        <StatusPanel
+          icon="🥬"
+          title={"目录暂未收录：" + name}
+          desc="请从首页的一级目录进入三级目录，或回首页浏览当季在售商品。"
+          primary={{ href: "/", label: "返回首页" }}
+          secondary={{ href: "/search", label: "去搜索" }}
+        />
       </div>
     );
   }
