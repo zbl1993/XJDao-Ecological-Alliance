@@ -42,3 +42,10 @@
   `node scripts/warm-routes.mjs http://127.0.0.1:3000` → `verify-demo` → `verify-roadmap` → `browser-e2e`。
 - 数据结构新增一律带 migrate 默认值/回填，确保旧 `data/db.json` 可直接升级。
 - 回滚：`git -C "D:\WorkSpace\生态联盟" reset --hard <上一提交>`，重启 3000。
+
+
+## 完成情况
+
+- 13 项数据结构全部完成，逐项 fast-forward 合并演示线 master，并在 3000 复验 demo 7/7 + roadmap 83 PASS + E2E 8/8。
+- 两条线数据已重置为干净种子；服务健康（3000/3001 = 200）。
+- 合并要点：新增集合均带初始种子 + migrate 默认值/回填；演示线旧数据可自动升级。

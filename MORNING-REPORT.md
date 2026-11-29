@@ -102,3 +102,26 @@ M7+M8 指标字典 + 佣金台账/CSV
 - 选演示方案，按 `DEMO-EVO.md` 把口播稿逐句打磨、控制每段时长为 40/60/40 秒节奏；
 - 预演一遍并修掉现场容易卡的步骤（如浏览器缓存、登录态、端口占用）；
 - 需要的话，把开发线功能按优先级挑 1~2 块合入演示线（会先打分支、跑 7/7 回归再合并）。
+
+
+## 九、数据结构补齐（13 项，全部已合并演示线）
+
+| # | 结构 | 关键字段/能力 | 状态 |
+| --- | --- | --- | --- |
+| 1 | 通知 Notification | userId/type/title/body/orderId/readAt/channel | ✅ |
+| 2 | 订单事件 OrderEvent | orderId/type/at/actorSub/meta，时间线派生 | ✅ |
+| 3 | 售后历史 AfterSalesRequest.history | 提交/受理/驳回流转 | ✅ |
+| 4 | 额度 QuotaRule + QuotaUsage | 规则落库/支付累计/管理 API | ✅ |
+| 5 | 佣金结算 CommissionSettlement | 月结快照/导出次数 | ✅ |
+| 6 | 认证历史 CertificationHistory | 提交/审核/市场切换 | ✅ |
+| 7 | 通知偏好 NotificationPreference | 3 渠道 × 5 类型矩阵 | ✅ |
+| 8 | 配送计划 DeliverySchedule | 份额订单逐期计划 | ✅ |
+| 9 | 搜索别名 SearchAlias | 22 条落库/启停/管理 API | ✅ |
+| 10 | 合规文档 LegalDocument | 5 份文档/版本/结构化管理 API | ✅ |
+| 11 | 地址簿 Address | 地址列表/默认地址/订单快照 | ✅ |
+| 12 | 反馈工单 FeedbackTicket | 提交/状态/客服回复闭环 | ✅ |
+| 13 | 处置工单 CaseRecord | 五步流转/公共公示/首页计数 | ✅ |
+
+- 合并记录：每次均 fast-forward 到演示线 master，并在 3000 复验 demo 7/7 + roadmap 83 PASS + E2E 8/8。
+- 数据状态：开发线 `data/db.evo.json` 与演示线 `data/db.json` 均已重置为干净种子（服务已重启预热，首次访问自动重建）。
+- 台账：`D:\WorkSpace\生态联盟-evo\DATA-STRUCTURES.md`。
