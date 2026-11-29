@@ -2,35 +2,53 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="mt-10 border-t border-[#ece6da] bg-white/60">
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-2 px-6 py-6 text-xs text-[#5F6672]">
-        <div className="flex flex-wrap items-center gap-3">
-          <span>© 2026 生态联盟</span>
-          <span className="text-[#d8d2c6]">|</span>
-          <span>开源声明：本站代码以开源方式接受社区监督</span>
-          <span className="text-[#d8d2c6]">|</span>
-          <Link href="/mock-xjdao/feed" className="text-[#2F7D4F] hover:underline">
-            乡建DAO 入口
-          </Link>
-          <span className="text-[#d8d2c6]">|</span>
-          <span>演示环境标识</span>
+    <footer className="mt-12 border-t border-[#ece6da] bg-white">
+      <div className="mx-auto max-w-[1600px] px-6 py-8">
+        <div className="flex flex-wrap gap-x-16 gap-y-8">
+          <div className="min-w-[260px] max-w-[360px]">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2F7D4F] text-sm font-semibold text-white">盟</span>
+              <span className="text-lg font-semibold text-[#23272E]">生态联盟</span>
+            </div>
+            <p className="mt-2 text-xs leading-6 text-[#767C85]">守护边界，共同成长。让独立生态农场以组织的方式获得传播、交易与技术能力。</p>
+            <p className="mt-2 text-[11px] text-[#9a938a]">演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</p>
+          </div>
+
+          <div>
+            <div className="mb-2 text-xs font-semibold text-[#23272E]">了解联盟</div>
+            <div className="space-y-1.5 text-xs text-[#5F6672]">
+              <Link href="/about" className="block hover:text-[#2F7D4F]">关于联盟</Link>
+              <Link href="/legal/rules" className="block hover:text-[#2F7D4F]">社区与商户规范</Link>
+              <Link href="/legal/rules#metrics" className="block hover:text-[#2F7D4F]">指标说明（五因子）</Link>
+              <Link href="/csa" className="block hover:text-[#2F7D4F]">CSA 份额农园</Link>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-2 text-xs font-semibold text-[#23272E]">规则与协议</div>
+            <div className="space-y-1.5 text-xs text-[#5F6672]">
+              <Link href="/legal/terms" className="block hover:text-[#2F7D4F]">用户协议</Link>
+              <Link href="/legal/privacy" className="block hover:text-[#2F7D4F]">隐私政策</Link>
+              <Link href="/legal/trade" className="block hover:text-[#2F7D4F]">交易规则</Link>
+            </div>
+          </div>
+
+          <div>
+            <div className="mb-2 text-xs font-semibold text-[#23272E]">服务与反馈</div>
+            <div className="space-y-1.5 text-xs text-[#5F6672]">
+              <Link href="/messages" className="block hover:text-[#2F7D4F]">消息</Link>
+              <Link href="/support" className="block hover:text-[#2F7D4F]">联盟客服</Link>
+              <Link href="/feedback" className="block hover:text-[#2F7D4F]">反馈</Link>
+              <Link href="/mock-xjdao/feed" className="block hover:text-[#2F7D4F]">乡建DAO 入口</Link>
+            </div>
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <Link href="/legal/terms" className="hover:text-[#2F7D4F]">用户协议</Link>
-          <span className="text-[#d8d2c6]">|</span>
-          <Link href="/legal/privacy" className="hover:text-[#2F7D4F]">隐私政策</Link>
-          <span className="text-[#d8d2c6]">|</span>
-          <Link href="/legal/trade" className="hover:text-[#2F7D4F]">交易规则</Link>
-          <span className="text-[#d8d2c6]">|</span>
-          <Link href="/legal/rules" className="hover:text-[#2F7D4F]">社区与商户规范</Link>
-          <span className="text-[#d8d2c6]">|</span>
-          <Link href="/about" className="hover:text-[#2F7D4F]">关于联盟</Link>
-          <span className="text-[#d8d2c6]">|</span>
-          <Link href="/messages" className="hover:text-[#2F7D4F]">消息</Link>
-          <Link href="/support" className="hover:text-[#2F7D4F]">联盟客服</Link>
-          <Link href="/feedback" className="hover:text-[#2F7D4F]">反馈</Link>
+
+        <div className="eco-divider my-6" />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9a938a]">
+          <span>© 2026 生态联盟 · 开源声明：本站代码以开源方式接受社区监督</span>
+          <span>演示环境标识 · 数据均为模拟 · 稻米为乡建DAO 积分</span>
         </div>
-        <div>演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</div>
       </div>
     </footer>
   );

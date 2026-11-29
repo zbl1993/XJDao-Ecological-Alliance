@@ -136,7 +136,10 @@ export default function CheckoutPage() {
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1 space-y-4">
             <div className="eco-card p-4">
-              <h2 className="mb-2 text-sm font-semibold">收货信息（演示假数据）</h2>
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">收货信息（演示假数据）</h2>
+                <span className="text-xs text-[#b3ada1]">不支持修改 · 演示环境</span>
+              </div>
               <div className="grid grid-cols-3 gap-3 text-sm text-[#5F6672]">
                 <div>收货人：阿荣</div>
                 <div>手机号：138****0000</div>
@@ -146,7 +149,7 @@ export default function CheckoutPage() {
             </div>
 
             <div className="eco-card p-4">
-              <h2 className="mb-2 text-sm font-semibold">商品清单</h2>
+              <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">商品清单</h2>
               {rows.map(({ line, product }) => (
                 <div key={line.productId} className="flex items-center gap-3 border-b border-[#f5f0e6] py-2 last:border-b-0">
                   <ProductArt id={product.id} name={product.title} cat3={product.cat3} size={44} />
@@ -176,25 +179,40 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <aside className="eco-card w-[320px] shrink-0 p-4">
-            <h2 className="mb-3 text-sm font-semibold">支付方式</h2>
+          <aside className="eco-card sticky top-4 w-[320px] shrink-0 p-4">
+            <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">支付方式</h2>
             <div className="space-y-2">
-              <button
-                type="button"
-                onClick={() => setPayWith("rice")}
-                className={"w-full rounded-md border p-3 text-left " + (payWith === "rice" ? "border-[#2F7D4F] bg-[#EAF3EE]" : "border-[#e5dfd2] bg-white")}
-              >
-                <div className={"text-sm font-medium " + (payWith === "rice" ? "text-[#2F7D4F]" : "text-[#23272E]")}>稻米支付（1 元 = 10 稻米）</div>
-                <div className="mt-1 text-xs text-[#5F6672]">稻米为乡建DAO 积分，全额抵扣；稻米段免佣，演示环境不涉及真实资金。</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setPayWith("fiat")}
-                className={"w-full rounded-md border p-3 text-left " + (payWith === "fiat" ? "border-[#8C6A48] bg-[#f7efe3]" : "border-[#e5dfd2] bg-white")}
-              >
-                <div className={"text-sm font-medium " + (payWith === "fiat" ? "text-[#8C6A48]" : "text-[#23272E]")}>法币支付（演示 mock）</div>
-                <div className="mt-1 text-xs text-[#5F6672]">微信/支付宝/数字人民币通道演示：立即标记已支付；平台按商品金额收 3% 服务费。</div>
-              </button>
+              {[
+                { key: "rice" as const, title: "稻米支付", sub: "1 元 = 10 稻米", desc: "乡建DAO 积分全额抵扣；稻米段免佣，演示环境不涉及真实资金。" },
+                { key: "fiat" as const, title: "法币支付（演示 mock）", sub: "微信 / 支付宝 / 数字人民币", desc: "演示通道：立即标记已支付；平台按商品金额收 3% 服务费。" },
+              ].map((option) => {
+                const active = payWith === option.key;
+                return (
+                  <button
+                    key={option.key}
+                    type="button"
+                    onClick={() => setPayWith(option.key)}
+                    className={
+                      "w-full rounded-xl border p-3.5 text-left transition " +
+                      (active ? "border-[#2F7D4F] bg-[#F3F8F4] ring-2 ring-[#2F7D4F]/15" : "border-[#e5dfd2] bg-white hover:border-[#c9c2b2]")
+                    }
+                  >
+                    <span className="flex items-center gap-2">
+                      <span
+                        className={
+                          "flex h-4 w-4 items-center justify-center rounded-full border " +
+                          (active ? "border-[#2F7D4F] bg-[#2F7D4F]" : "border-[#c9c2b2] bg-white")
+                        }
+                      >
+                        {active ? <span className="h-1.5 w-1.5 rounded-full bg-white" /> : null}
+                      </span>
+                      <span className="text-sm font-medium text-[#23272E]">{option.title}</span>
+                      <span className="text-xs text-[#8C6A48]">{option.sub}</span>
+                    </span>
+                    <span className="mt-1 block pl-6 text-xs leading-5 text-[#5F6672]">{option.desc}</span>
+                  </button>
+                );
+              })}
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <span className="text-sm text-[#5F6672]">应付稻米</span>
@@ -203,8 +221,8 @@ export default function CheckoutPage() {
             <div className="mt-1 flex justify-between text-xs text-[#8C6A48]">
               <span>应付金额</span><span>¥{yuan(totalCents)}</span>
             </div>
-            <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs leading-5 text-[#5F6672]">
-              <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+            <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-lg border border-[#f0ece2] bg-[#FBF8F2] px-3 py-2.5 text-xs leading-5 text-[#5F6672]">
+              <input type="checkbox" className="mt-1 h-3.5 w-3.5 accent-[#2F7D4F]" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
               <span>
                 我已阅读并同意
                 <Link href="/legal/terms" className="mx-0.5 text-[#2F7D4F] hover:underline">《用户协议》</Link>
@@ -218,12 +236,20 @@ export default function CheckoutPage() {
               type="button"
               disabled={submitting || !agreed}
               title={!agreed ? "请先勾选协议" : undefined}
-              className="eco-btn eco-btn-primary mt-4 w-full"
+              className={
+                "mt-4 w-full rounded-xl py-3 text-sm font-semibold transition " +
+                (agreed && !submitting
+                  ? "bg-[#2F7D4F] text-white shadow-[0_8px_20px_rgba(47,125,79,0.25)] hover:bg-[#266742]"
+                  : "cursor-not-allowed bg-[#E4EBE5] text-[#93A79A]")
+              }
               onClick={submit}
             >
               {submitting ? "正在创建支付单…" : agreed ? (payWith === "rice" ? "稻米支付" : "法币支付（演示）") : "请先勾选协议"}
             </button>
-            <div className="mt-2 text-center text-[11px] text-[#767C85]">登录账号：{me?.handle ?? "…"}</div>
+            <div className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] text-[#9a938a]">
+              <span>🔒</span>
+              <span>登录账号：{me?.handle ?? "…"} · 演示环境不扣真实资金</span>
+            </div>
             <Link href="/cart" className="mt-2 block text-center text-xs text-[#767C85] hover:text-[#2F7D4F]">返回购物车</Link>
           </aside>
         </div>
