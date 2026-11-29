@@ -134,3 +134,11 @@ M7+M8 指标字典 + 佣金台账/CSV
 - 商品：476 件（按三级目录生成真实名称/规格/价格/评分/销量）；份额 13 个。
 - 首页截图：`.qa/data-expanded-home2.png`；分类页：`.qa/data-category-rice2.png`；份额页：`.qa/data-csa2.png`。
 - 两线代码一致；演示线已重置为干净种子，访问即重建。
+
+
+## 十一、商品实拍图（2026-11-30 08:00）
+
+- 从 Unsplash 下载 19 张真实食材照片（西红柿、土豆、胡萝卜、叶菜、卷心菜、羽衣甘蓝、西兰花、玉米、菌菇、大米、鸡蛋、草莓、苹果、柑橘、葡萄、蜂蜜、茶叶、肉类、鱼、西瓜），存放在 `public/products/`。
+- `lib/product-image.ts` 按三级品类映射；`ProductArt` 优先渲染实拍图，加载失败/未匹配品类自动回退 emoji 手绘插画。
+- 授权说明：`public/products/CREDITS.md`（Unsplash License，演示用）。
+- 截图：`.qa/data-real-photos-home.png`、`data-real-photos-category.png`。

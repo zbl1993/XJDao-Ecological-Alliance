@@ -1,4 +1,7 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import { productPhoto } from "@/lib/product-image";
 
 export function hueOf(id: string): number {
   let h = 0;
@@ -64,6 +67,37 @@ export default function ProductArt({
     borderRadius: fullWidth ? 10 : 8,
   };
   const emoji = (cat3 ? EMOJI[cat3] : undefined) ?? EMOJI[name];
+  const photo = productPhoto(cat3);
+  if (photo) {
+    return (
+      <div style={style} className="relative select-none overflow-hidden">
+        <img
+          src={photo}
+          alt={name}
+          loading="lazy"
+          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+          className="h-full w-full"
+          onError={(e) => {
+            const img = e.currentTarget;
+            img.style.display = "none";
+            const parent = img.parentElement;
+            if (parent && !parent.querySelector("[data-photo-fallback]")) {
+              const span = document.createElement("span");
+              span.setAttribute("data-photo-fallback", "1");
+              span.style.fontSize = String((size ?? 96) * 0.44);
+              span.textContent = (cat3 ? EMOJI[cat3] : undefined) ?? EMOJI[name] ?? name.slice(0, 1);
+              span.style.position = "absolute";
+              span.style.inset = "0";
+              span.style.display = "flex";
+              span.style.alignItems = "center";
+              span.style.justifyContent = "center";
+              parent.appendChild(span);
+            }
+          }}
+        />
+      </div>
+    );
+  }
   return (
     <div style={style} className="relative flex select-none items-center justify-center overflow-hidden">
       <span
