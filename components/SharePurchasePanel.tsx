@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AGREEMENT_VERSION } from "@/lib/legal-content";
+import { AGREEMENT_VERSION } from "@/seed/legal";
 import { addToCart, clearCart } from "@/lib/cart";
 
 export default function SharePurchasePanel({

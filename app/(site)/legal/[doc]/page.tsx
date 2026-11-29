@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import LegalDocView from "@/components/LegalDoc";
 import { getLegalDoc } from "@/lib/legal-content";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return ["terms", "privacy", "trade", "rules"].map((doc) => ({ doc }));

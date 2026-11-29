@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "生态联盟的定位、原则与参与方式。",
 };
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export default function AboutPage() {
   const doc = getLegalDoc("about");

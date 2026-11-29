@@ -312,6 +312,30 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type LegalSection = {
+  id?: string;
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+};
+
+export type LegalDoc = {
+  slug: string;
+  title: string;
+  updatedAt: string;
+  version: string;
+  intro: string;
+  sections: LegalSection[];
+};
+
+export type LegalDocument = LegalDoc & {
+  id: string;
+  effectiveAt: number;
+  status: "draft" | "published" | "archived";
+  updatedBy?: string;
+  createdAt: number;
+};
+
 export type SearchAlias = {
   id: string;
   alias: string;
@@ -493,6 +517,7 @@ export type Db = {
   notificationPreferences: NotificationPreference[];
   deliverySchedules: DeliverySchedule[];
   searchAliases: SearchAlias[];
+  legalDocuments: LegalDocument[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

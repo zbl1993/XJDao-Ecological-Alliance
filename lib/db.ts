@@ -4,6 +4,7 @@ import type { Db, MockUser, OrderEvent } from "@/lib/types";
 import { SEED_ACTIVITIES } from "@/seed/content";
 import { QUOTA_CONFIG } from "@/seed/quota";
 import { SEARCH_ALIASES } from "@/seed/aliases";
+import { LEGAL_DOCS } from "@/seed/legal";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 // 演示线用 db.json；开发线(3001)用 DB_FILE=db.evo.json，互不干扰
@@ -50,6 +51,13 @@ function initialDb(): Db {
       weight: 1,
       enabled: true,
       updatedAt: now,
+    })),
+    legalDocuments: Object.values(LEGAL_DOCS).map((doc) => ({
+      ...doc,
+      id: "ld_" + doc.slug,
+      effectiveAt: new Date(doc.updatedAt + "T00:00:00+08:00").getTime(),
+      status: "published" as const,
+      createdAt: now,
     })),
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
@@ -206,7 +214,7 @@ function migrate(db: Db): boolean {
   const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
   const hadQuotaRules = Array.isArray(dbAny["quotaRules"]);
   const hadCertHistory = Array.isArray(dbAny["certificationHistory"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory", "notificationPreferences", "deliverySchedules", "searchAliases"]) {
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory", "notificationPreferences", "deliverySchedules", "searchAliases", "legalDocuments"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;
@@ -318,6 +326,18 @@ function migrate(db: Db): boolean {
       }
     }
     dirty = true;
+  }
+  for (const doc of Object.values(LEGAL_DOCS)) {
+    if (!db.legalDocuments.find((d) => d.slug === doc.slug)) {
+      db.legalDocuments.push({
+        ...doc,
+        id: "ld_" + doc.slug,
+        effectiveAt: new Date(doc.updatedAt + "T00:00:00+08:00").getTime(),
+        status: "published",
+        createdAt: Date.now(),
+      });
+      dirty = true;
+    }
   }
   for (const [alias, targets] of Object.entries(SEARCH_ALIASES)) {
     if (!db.searchAliases.find((a) => a.alias === alias)) {

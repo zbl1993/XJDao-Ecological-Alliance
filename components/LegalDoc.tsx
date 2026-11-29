@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { LegalDoc } from "@/lib/legal-content";
+import type { LegalDoc } from "@/lib/types";
 
 export default function LegalDocView({ doc }: { doc: LegalDoc }) {
   return (
