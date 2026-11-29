@@ -61,6 +61,8 @@
 - `scripts/verify-demo.mjs`（3001）：7/7 PASS
 - `scripts/browser-e2e.mjs`：8/8 PASS，console/page errors = 0
 - `tsc --noEmit`：0 error
+- `next build`（UI 完成后）：成功，0 error
+- 宽屏校验：1920×1080 首页 / 1280×900 分类页（截图 `.qa/final/28-home-1920.png`、`29-category-1280.png`）
 
 ## 本轮修复
 

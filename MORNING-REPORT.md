@@ -23,7 +23,7 @@
 | 开发线 ROADMAP `verify-roadmap.mjs`（3001） | **83 PASS / 0 FAIL**（M1~M8 + 排序 + P5 + 售后 + 分享/评价） |
 | 视觉验收 | `VISUAL-QA.md` + `.qa/final/` 28 张最新截图 + `ui-gallery.png` 总表 |
 | 浏览器端到端（Edge headless + CDP，3001） | 8/8 PASS，控制台未捕获异常 = 0 |
-| 生产构建 `next build`（开发线） | 成功：最终代码（含全部 M1~M8 与完善项）再次构建通过，0 error |
+| 生产构建 `next build`（开发线，UI 第 20 轮后） | 成功：全部页面与 18 轮 UI 改动后再次构建通过，0 error；路由表含全部 30+ 页面 |
 | 类型检查 `tsc --noEmit`（两条线） | 0 error |
 
 ## 三、演示建议（08:00 后可二选一）
