@@ -1,4 +1,5 @@
 import { readDb } from "@/lib/db";
+import BrandMark from "@/components/BrandMark";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -56,7 +57,9 @@ export default async function AuthorizePage({
 
       <div className="p-7">
         <div className="flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EAF3EE] text-lg font-semibold text-[#2F7D4F]">盟</span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FBF8F2] p-[7px]">
+            <BrandMark className="h-full w-full" />
+          </span>
           <span className="text-lg text-[#cbd5e1]">⇄</span>
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0f172a] text-lg font-semibold text-white">乡</span>
           <div className="ml-2">

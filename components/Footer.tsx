@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandMark from "@/components/BrandMark";
 
 export default function Footer() {
   return (
@@ -7,7 +8,7 @@ export default function Footer() {
         <div className="flex flex-wrap gap-x-16 gap-y-8">
           <div className="min-w-[260px] max-w-[360px]">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2F7D4F] text-sm font-semibold text-white">盟</span>
+              <BrandMark className="h-9 w-9" />
               <span className="text-lg font-semibold text-[#23272E]">生态联盟</span>
             </div>
             <p className="mt-2 text-xs leading-6 text-[#767C85]">守护边界，共同成长。让独立生态农场以组织的方式获得传播、交易与技术能力。</p>

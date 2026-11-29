@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import BrandMark from "@/components/BrandMark";
 
 
 type Me = { handle: string; sub: string; scopes: string[] } | null;
@@ -40,11 +41,21 @@ export default function AppHeader() {
   return (
     <header className="border-b border-[#ece6da] bg-white">
       <div className="mx-auto flex max-w-[1600px] items-center gap-6 px-6 py-3">
-        <Link href="/" className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2F7D4F] text-lg font-semibold text-white">
-            盟
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-3"
+          aria-label="生态联盟 · 守护边界，共同成长"
+          title="生态联盟 · 守护边界，共同成长"
+        >
+          <BrandMark className="h-11 w-11 shrink-0 sm:h-[56px] sm:w-[56px]" />
+          <span className="flex flex-col gap-[6px] sm:gap-[7px]">
+            <span className="whitespace-nowrap text-[24px] font-semibold leading-none text-[#23272E] sm:text-[30px]">
+              生态联盟
+            </span>
+            <span className="whitespace-nowrap text-[10.5px] leading-none tracking-[0.14em] text-[#A8630F] sm:text-[12px] sm:tracking-[0.18em]">
+              守护边界，共同成长
+            </span>
           </span>
-          <span className="text-[30px] font-semibold leading-none text-[#23272E]">生态联盟</span>
         </Link>
 
         <div className="hidden flex-1 items-center gap-2 text-xs text-[#5F6672] lg:flex">
@@ -105,7 +116,6 @@ export default function AppHeader() {
 
       <div className="border-t border-[#f5f0e6] bg-[#FDFBF6]">
         <div className="mx-auto flex max-w-[1600px] items-center gap-6 px-6 py-2">
-          <span className="w-[220px] text-sm tracking-wide text-[#8C6A48]">守护边界，共同成长</span>
           <form action="/search" className="relative flex-1">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#767C85]">🔍</span>
             <input type="hidden" name="market" value={market} />
