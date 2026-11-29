@@ -92,6 +92,7 @@ export default function AppHeader() {
           <span className="w-[220px] text-sm tracking-wide text-[#8C6A48]">守护边界，共同成长</span>
           <form action="/search" className="relative flex-1">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#767C85]">🔍</span>
+            <input type="hidden" name="market" value={market} />
             <input
               name="q"
               placeholder="Search here..."

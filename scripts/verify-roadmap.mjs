@@ -161,7 +161,22 @@ async function main() {
     check(false, "M3", e.message);
   }
 
-  console.log("SKIP M4~M8（尚未实现）");
+  // ---------- M4 P6 搜索 + 别名容错 ----------
+  try {
+    const tomato = await get("/search?q=" + encodeURIComponent("番茄"));
+    check(tomato.status === 200 && tomato.text.includes("露天西红柿"), "M4 别名容错：搜「番茄」出西红柿");
+    check(tomato.text.includes("商品（") || tomato.text.includes("目录（"), "M4 搜索结果分组（商品/店铺/目录）");
+    const potato = await get("/search?q=" + encodeURIComponent("马铃薯"));
+    check(potato.text.includes("高山土豆"), "M4 别名容错：搜「马铃薯」出土豆");
+    const ruralTomato = await get("/search?q=" + encodeURIComponent("番茄") + "&market=rural");
+    check(ruralTomato.text.includes("另一市场"), "M4 另一市场命中提示");
+    const apple = await get("/search?q=" + encodeURIComponent("苹果") + "&market=rural");
+    check(apple.text.includes("彝乡苹果"), "M4 搜索按当前市场过滤");
+  } catch (e) {
+    check(false, "M4", e.message);
+  }
+
+  console.log("SKIP M5~M8（尚未实现）");
 }
 
 try {
