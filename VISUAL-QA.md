@@ -22,7 +22,7 @@
 | 1 | P1 首页 | ✅ | evo-home-sketch.png / ui9-home.png | 插画横幅（天下为公）、16 目录、CSA 竖栏、省级生态联盟（云南置顶）、蔬果图标、联盟动态 |
 | 2 | P2 CSA 份额农园 | ✅ | ui2-csa.png | 农场卡渐变头图、信用徽章、明星农场、配送/退款/认证说明 |
 | 3 | P3 分类商品页 | ✅ | ui3-category.png | 商品卡（emoji 大图/角标/价格/好评）、排序条、同目录推荐、CSA 推广条 |
-| 4 | P4 农场店铺 | ✅ | ui3-shop.png | 店铺 Banner（头像/徽章/纹理）、商品网格、本店份额、评价 |
+| 4 | P4 农场店铺 | ✅ | ui12-shop.png / ui19-shop-bottom.png | 店铺 Banner（头像/徽章/插画）、商品网格、本店份额卡、彩色告示、评价头像卡 |
 | 5 | 份额详情 | ✅ | ui14-share.png | 农场色 Hero（徽章/插画/农场链接）、渐变价格卡、协议勾选、配送日历 |
 | 6 | 搜索结果 | ✅ | ui7-search.png | 搜索 Hero、热门词、结果筛选条、空态 |
 | 7 | 购物车 | ✅ | ui5-cart.png / ui9-cart-empty.png | 步骤条、结算摘要、推荐；空态插图 |

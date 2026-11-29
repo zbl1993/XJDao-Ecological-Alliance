@@ -111,13 +111,15 @@ export default function ShopContent({
           <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold">本店 CSA 份额</h2>
           <div className="grid grid-cols-3 gap-3">
             {shares.map((s) => (
-              <div key={s.id} className="rounded border border-[#f0ece2] p-3">
-                <div className="text-sm font-medium">{s.name}</div>
-                <div className="mt-1 text-xs text-[#5F6672]">{s.periodLabel}</div>
-                <div className="mt-1 text-xs text-[#767C85]">{s.includes.join(" · ")}</div>
-                <div className="mt-2 flex items-center justify-between">
-                  <span className="text-base font-semibold text-[#2F7D4F]">¥{(s.priceCents / 100).toFixed(0)}</span>
-                  <Link href={"/shares/" + s.id} className="eco-btn eco-btn-ghost !py-1 text-xs">查看份额</Link>
+              <div key={s.id} className="group rounded-xl border border-[#f0ece2] bg-[#FBFDF9] p-3.5 transition hover:border-[#2F7D4F]/40 hover:shadow-[0_8px_20px_rgba(47,125,79,0.10)]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="text-sm font-semibold text-[#23272E]">{s.name}</div>
+                  <span className="shrink-0 rounded-full bg-[#EAF3EE] px-2 py-0.5 text-[10px] text-[#2F7D4F]">{s.periodLabel}</span>
+                </div>
+                <div className="mt-1.5 line-clamp-2 text-xs leading-5 text-[#767C85]">{s.includes.join(" · ")}</div>
+                <div className="mt-2.5 flex items-center justify-between">
+                  <span className="text-[18px] font-semibold text-[#2F7D4F]"><span className="text-xs">¥</span>{(s.priceCents / 100).toFixed(0)}</span>
+                  <Link href={"/shares/" + s.id} className="rounded-lg border border-[#2F7D4F]/35 bg-white px-2.5 py-1 text-xs text-[#2F7D4F] transition hover:border-[#2F7D4F] hover:bg-[#2F7D4F] hover:text-white">查看份额</Link>
                 </div>
               </div>
             ))}
@@ -157,9 +159,16 @@ export default function ShopContent({
       <div className="eco-card p-4">
         <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold">门店告示</h2>
         <div className="hide-scrollbar flex gap-3 overflow-x-auto pb-1">
-          {farm.notices.map((n) => (
-            <div key={n} className="min-w-[240px] rounded border border-[#f0ece2] bg-[#FBF8F2] px-3 py-2 text-xs text-[#5F6672]">
-              {n}
+          {farm.notices.map((n, i) => (
+            <div
+              key={n}
+              className={
+                "flex min-w-[240px] items-start gap-2 rounded-xl border px-3 py-2.5 text-xs leading-5 " +
+                (i % 3 === 0 ? "border-[#e3ecdd] bg-[#F6FAF3] text-[#4b6a4f]" : i % 3 === 1 ? "border-[#f0e6d6] bg-[#FDF9F2] text-[#7a5f3f]" : "border-[#ece6da] bg-[#FBF8F2] text-[#5F6672]")
+              }
+            >
+              <span className="mt-0.5 text-sm">📢</span>
+              <span>{n}</span>
             </div>
           ))}
         </div>
@@ -173,18 +182,26 @@ export default function ShopContent({
         {(reviews ?? []).length === 0 ? (
           <div className="rounded bg-[#FBF8F2] py-6 text-center text-sm text-[#767C85]">暂无评价</div>
         ) : (
-          <div className="space-y-2">
-            {(reviews ?? []).map((r) => (
-              <div key={r.id} className="rounded border border-[#f0ece2] px-3 py-2">
-                <div className="flex flex-wrap items-center gap-2 text-xs">
-                  <span className="font-medium text-[#23272E]">{r.user}</span>
-                  <span className="text-[#E08A2E]">{"★".repeat(Math.round(r.rating))}{"☆".repeat(5 - Math.round(r.rating))}</span>
-                  <span className={r.channel === "offline" ? "rounded bg-[#f7efe3] px-1.5 py-0.5 text-[#8C6A48]" : "rounded bg-[#EAF3EE] px-1.5 py-0.5 text-[#2F7D4F]"}>
-                    {r.channel === "offline" ? "线下抽检" : "线上评价"}
-                  </span>
-                  <span className="text-[#767C85]">{r.date}</span>
+          <div className="space-y-2.5">
+            {(reviews ?? []).map((r, i) => (
+              <div key={r.id} className="flex gap-3 rounded-xl border border-[#f0ece2] bg-white px-3.5 py-3 transition hover:border-[#d8d2c6]">
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
+                  style={{ background: "linear-gradient(135deg, hsl(" + ((i * 67 + 140) % 360) + " 36% 42%), hsl(" + ((i * 67 + 175) % 360) + " 34% 32%))" }}
+                >
+                  {r.user.slice(0, 1)}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-medium text-[#23272E]">{r.user}</span>
+                    <span className="text-[#E08A2E]">{"★".repeat(Math.round(r.rating))}{"☆".repeat(5 - Math.round(r.rating))}</span>
+                    <span className={r.channel === "offline" ? "rounded-full bg-[#f7efe3] px-1.5 py-0.5 text-[#8C6A48]" : "rounded-full bg-[#EAF3EE] px-1.5 py-0.5 text-[#2F7D4F]"}>
+                      {r.channel === "offline" ? "线下抽检" : "线上评价"}
+                    </span>
+                    <span className="ml-auto text-[#9a938a]">{r.date}</span>
+                  </div>
+                  <p className="mt-1 text-sm leading-6 text-[#5F6672]">{r.text}</p>
                 </div>
-                <p className="mt-1 text-sm leading-6 text-[#5F6672]">{r.text}</p>
               </div>
             ))}
           </div>
