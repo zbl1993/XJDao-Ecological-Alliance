@@ -72,3 +72,7 @@
 - `.qa/evo-apple-rural.png` 农家市场商品页（彝乡苹果）
 - `.qa/evo-share-detail.png` 份额详情（勾选协议后）
 - `.qa/e2e-home.png` / `e2e-order.png` / `e2e-me.png`（浏览器 E2E 截图）
+- `.qa/evo-admin-commission.png` 佣金台账（法币 3% / 稻米 0%，含 CSV 导出）
+- `.qa/evo-admin-orders.png` 运营发货台
+- `.qa/evo-admin-after-sales.png` 售后处理台
+- `.qa/evo-admin-cert.png` 资质审核台
