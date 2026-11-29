@@ -74,5 +74,6 @@
 
 - 分支：`visual-sync-p1`（worktree `D:\WorkSpace\生态联盟-ui`），基于冻结提交 `dc32888` 的 P1 视觉子集：插画横幅 + FieldIllustration、CSA 竖栏、省级生态联盟全称/当前定位、蔬果 emoji、微交互 CSS。
 - 隔离验证（端口 3002，预热后）：demo `verify-demo` 7/7 PASS；`browser-e2e` 8/8 PASS，console errors 0。
+- 分支另含：富 ProductCard/FarmCard（五星+价格层级+徽章）、分类页浅绿 Hero + CSA 推广条、页头搜索中文占位；截图 `.qa/ui16-sync-category.png`。
 - master 未改动；演示线 3000 仍为冻结版。需要切换时：`git -C "D:\WorkSpace\生态联盟" merge visual-sync-p1` 并重启 3000，再跑 7/7 + E2E。
 - 截图：`.qa/ui15-demo-sync-home.png`
