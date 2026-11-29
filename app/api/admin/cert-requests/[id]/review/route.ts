@@ -5,6 +5,7 @@ import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { FARMS } from "@/seed/content";
 import type { FarmCertification, FarmOverride } from "@/lib/types";
+import { appendCertificationHistory } from "@/lib/certifications";
 
 export const dynamic = "force-dynamic";
 
@@ -62,6 +63,23 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
         d.farmOverrides.push(override);
       }
     }
+    appendCertificationHistory(d, {
+      farmId: record.farmId,
+      requestId: record.id,
+      action: decision === "approve" ? "approved" : "rejected",
+      at: target.reviewedAt ?? Date.now(),
+      actorSub: user.sub,
+      note: target.rejectReason,
+      snapshot: {
+        kind: record.kind,
+        certNo: record.certNo,
+        issuer: record.issuer,
+        validFrom: record.validFrom,
+        validTo: record.validTo,
+        fileName: record.fileName,
+        fileSize: record.fileSize,
+      },
+    });
   });
   if (newCerts) updateFarmOverride(record.farmId, { certifications: newCerts });
 

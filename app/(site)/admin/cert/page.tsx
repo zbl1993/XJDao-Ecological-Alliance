@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AdminHeader, AdminStats } from "@/components/AdminHeader";
 import AdminReviewList, { type AdminRequestData } from "@/components/AdminReviewList";
+import { CERT_ACTION_LABEL, listCertificationHistory } from "@/lib/certifications";
 import { isAdminSub } from "@/lib/admin";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
@@ -45,6 +46,7 @@ export default async function AdminCertPage() {
     );
   }
   const db = readDb();
+  const certHistory = listCertificationHistory().slice(0, 12);
   const certStats = {
     pending: db.certRequests.filter((r) => r.status === "pending").length,
     approved: db.certRequests.filter((r) => r.status === "approved").length,
@@ -88,6 +90,35 @@ export default async function AdminCertPage() {
         ]}
       />
       <AdminReviewList requests={pending} />
+
+      <div className="eco-card mt-4 p-4">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold text-[#23272E]">认证变更历史（最近 {certHistory.length} 条）</h2>
+          <span className="text-[11px] text-[#7a746a]">certificationHistory 结构：提交 / 审核 / 市场切换留痕</span>
+        </div>
+        {certHistory.length === 0 ? (
+          <div className="rounded-lg bg-[#FBF8F2] px-3 py-6 text-center text-xs text-[#767C85]">暂无认证变更记录</div>
+        ) : (
+          <div className="space-y-1.5">
+            {certHistory.map((entry) => (
+              <div key={entry.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#f0ece2] px-3 py-2 text-xs text-[#5F6672]">
+                <span className="w-36 shrink-0 text-[#7a746a]">{new Date(entry.at).toLocaleString("zh-CN")}</span>
+                <span className="font-mono text-[#23272E]">{entry.farmId}</span>
+                <span className={
+                  "rounded-full px-2 py-0.5 " +
+                  (entry.action === "approved" ? "bg-[#EAF3EE] text-[#2F7D4F]" : entry.action === "rejected" ? "bg-[#fdecea] text-[#c0392b]" : entry.action === "market_switched" ? "bg-[#f7efe3] text-[#8C6A48]" : "bg-[#fdf3e5] text-[#E08A2E]")
+                }>
+                  {CERT_ACTION_LABEL[entry.action]}
+                </span>
+                {entry.actorSub ? <span>操作人 {entry.actorSub}</span> : null}
+                {entry.snapshot?.certNo ? <span className="font-mono text-[11px]">{entry.snapshot.certNo}</span> : null}
+                {entry.note ? <span className="truncate text-[#c0392b]">原因：{entry.note}</span> : null}
+                {entry.meta ? <span className="truncate font-mono text-[10px] text-[#7a746a]">{JSON.stringify(entry.meta)}</span> : null}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

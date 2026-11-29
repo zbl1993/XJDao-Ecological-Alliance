@@ -4,6 +4,7 @@ import { canEco, effectiveMarket, ensureFarmOverrides, updateFarmOverride } from
 import { currentSession } from "@/lib/session";
 import { FARMS } from "@/seed/content";
 import type { FarmOverride } from "@/lib/types";
+import { appendCertificationHistory } from "@/lib/certifications";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +33,18 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ farmId: st
 
   await mutate((d) => {
     const existing = d.farmOverrides.find((o) => o.farmId === farmId);
+    const from = existing?.marketChoice ?? farm.marketChoice;
     if (existing) existing.marketChoice = target;
     else {
       const override: FarmOverride = { farmId, marketChoice: target, certifications: farm.certifications };
       d.farmOverrides.push(override);
     }
+    appendCertificationHistory(d, {
+      farmId,
+      action: "market_switched",
+      actorSub: user.sub,
+      meta: { from, to: target },
+    });
   });
   updateFarmOverride(farmId, { marketChoice: target });
 

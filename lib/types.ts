@@ -312,6 +312,30 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type CertificationHistoryAction = "submitted" | "approved" | "rejected" | "expired" | "market_switched";
+
+export type CertificationSnapshot = {
+  kind: "organic" | "alliance";
+  certNo: string;
+  issuer: string;
+  validFrom: string;
+  validTo: string;
+  fileName?: string;
+  fileSize?: number;
+};
+
+export type CertificationHistoryEntry = {
+  id: string;
+  farmId: string;
+  requestId?: string;
+  action: CertificationHistoryAction;
+  at: number;
+  actorSub?: string;
+  snapshot?: CertificationSnapshot;
+  note?: string;
+  meta?: Record<string, string | number | boolean>;
+};
+
 export type CommissionRow = {
   orderId: string;
   paidAt: number;
@@ -427,6 +451,7 @@ export type Db = {
   quotaRules: QuotaRule[];
   quotaUsages: QuotaUsage[];
   commissionSettlements: CommissionSettlement[];
+  certificationHistory: CertificationHistoryEntry[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

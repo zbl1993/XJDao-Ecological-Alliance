@@ -5,6 +5,7 @@ import { canEco, ensureFarmOverrides } from "@/lib/market";
 import { toFarmData } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
 import { FARMS } from "@/seed/content";
+import { listCertificationHistory } from "@/lib/certifications";
 import type { Metadata } from "next";
 import StatusPanel from "@/components/StatusPanel";
 
@@ -40,6 +41,7 @@ export default async function MeCertPage() {
     requests: db.certRequests
       .filter((r) => r.farmId === farm.id)
       .sort((a, b) => b.submittedAt - a.submittedAt),
+    history: listCertificationHistory(farm.id).slice(0, 8),
   }));
 
   return (

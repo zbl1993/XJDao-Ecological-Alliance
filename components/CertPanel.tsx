@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import type { CertRequest, FarmCertification } from "@/lib/types";
+import type { CertRequest, CertificationHistoryEntry, FarmCertification } from "@/lib/types";
 import type { FarmData } from "@/components/types";
 
 export type CertFarmData = {
@@ -11,6 +11,7 @@ export type CertFarmData = {
   canEco: boolean;
   certifications: FarmCertification[];
   requests: CertRequest[];
+  history: CertificationHistoryEntry[];
 };
 
 function fmt(ts?: number): string {
@@ -137,6 +138,29 @@ export default function CertPanel({ farms }: { farms: CertFarmData[] }) {
                           <span className="text-[#767C85]">提交于 {fmt(r.submittedAt)}</span>
                         </div>
                         {r.rejectReason ? <div className="mt-1 text-[#c0392b]">驳回原因：{r.rejectReason}</div> : null}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <h3 className="mb-2 mt-4 text-sm font-semibold text-[#23272E]">认证变更历史</h3>
+                {item.history.length === 0 ? (
+                  <div className="rounded bg-[#FBF8F2] px-3 py-2 text-xs text-[#767C85]">暂无变更记录</div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {item.history.map((h) => (
+                      <div key={h.id} className="flex flex-wrap items-center gap-2 rounded border border-[#f0ece2] px-3 py-1.5 text-[11px] text-[#5F6672]">
+                        <span className="text-[#7a746a]">{fmt(h.at)}</span>
+                        <span className={
+                          "rounded px-1.5 py-0.5 " +
+                          (h.action === "approved" ? "bg-[#EAF3EE] text-[#2F7D4F]" : h.action === "rejected" ? "bg-[#fdecea] text-[#c0392b]" : h.action === "market_switched" ? "bg-[#f7efe3] text-[#8C6A48]" : "bg-[#fdf3e5] text-[#E08A2E]")
+                        }>
+                          {h.action === "submitted" ? "提交认证" : h.action === "approved" ? "审核通过" : h.action === "rejected" ? "审核驳回" : h.action === "market_switched" ? "切换市场" : h.action}
+                        </span>
+                        {h.actorSub ? <span>操作人 {h.actorSub}</span> : null}
+                        {h.snapshot?.certNo ? <span className="font-mono">{h.snapshot.certNo}</span> : null}
+                        {h.note ? <span className="text-[#c0392b]">原因：{h.note}</span> : null}
+                        {h.meta ? <span className="font-mono text-[#7a746a]">{JSON.stringify(h.meta)}</span> : null}
                       </div>
                     ))}
                   </div>

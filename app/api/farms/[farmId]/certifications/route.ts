@@ -7,6 +7,7 @@ import { currentSession } from "@/lib/session";
 import { newId } from "@/lib/util";
 import { FARMS } from "@/seed/content";
 import type { CertRequest } from "@/lib/types";
+import { appendCertificationHistory } from "@/lib/certifications";
 
 export const dynamic = "force-dynamic";
 
@@ -85,6 +86,22 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ farmId: st
   };
   await mutate((d) => {
     d.certRequests.push(record);
+    appendCertificationHistory(d, {
+      farmId,
+      requestId: id,
+      action: "submitted",
+      at: record.submittedAt,
+      actorSub: user.sub,
+      snapshot: {
+        kind: record.kind,
+        certNo: record.certNo,
+        issuer: record.issuer,
+        validFrom: record.validFrom,
+        validTo: record.validTo,
+        fileName: record.fileName,
+        fileSize: record.fileSize,
+      },
+    });
   });
 
   return NextResponse.json({ ok: true, data: { requestId: id, status: "pending" } });

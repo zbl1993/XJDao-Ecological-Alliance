@@ -39,6 +39,7 @@ function initialDb(): Db {
     })),
     quotaUsages: [],
     commissionSettlements: [],
+    certificationHistory: [],
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -193,7 +194,8 @@ function migrate(db: Db): boolean {
   const hadNotifications = Array.isArray(dbAny["notifications"]);
   const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
   const hadQuotaRules = Array.isArray(dbAny["quotaRules"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements"]) {
+  const hadCertHistory = Array.isArray(dbAny["certificationHistory"]);
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;
@@ -262,6 +264,48 @@ function migrate(db: Db): boolean {
       }
     }
     db.quotaUsages = rebuildQuotaUsages(db.orders);
+    dirty = true;
+  }
+  if (!hadCertHistory) {
+    for (const request of db.certRequests) {
+      db.certificationHistory.push({
+        id: "ch_bf_sub_" + request.id,
+        farmId: request.farmId,
+        requestId: request.id,
+        action: "submitted",
+        at: request.submittedAt,
+        actorSub: request.sub,
+        snapshot: {
+          kind: request.kind,
+          certNo: request.certNo,
+          issuer: request.issuer,
+          validFrom: request.validFrom,
+          validTo: request.validTo,
+          fileName: request.fileName,
+          fileSize: request.fileSize,
+        },
+      });
+      if (request.status !== "pending" && request.reviewedAt) {
+        db.certificationHistory.push({
+          id: "ch_bf_rev_" + request.id,
+          farmId: request.farmId,
+          requestId: request.id,
+          action: request.status === "approved" ? "approved" : "rejected",
+          at: request.reviewedAt,
+          actorSub: request.reviewerSub,
+          note: request.rejectReason,
+          snapshot: {
+            kind: request.kind,
+            certNo: request.certNo,
+            issuer: request.issuer,
+            validFrom: request.validFrom,
+            validTo: request.validTo,
+            fileName: request.fileName,
+            fileSize: request.fileSize,
+          },
+        });
+      }
+    }
     dirty = true;
   }
   for (const record of db.afterSales) {
