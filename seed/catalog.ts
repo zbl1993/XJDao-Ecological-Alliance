@@ -218,6 +218,81 @@ export const CATEGORIES: Cat1[] = [
   },
 ];
 
+/** 补充的非蔬菜类二级/三级目录（真实品类，用于撑起销售站点目录结构） */
+const EXTRA_GROUPS: Record<string, { id: string; name: string; names: string[] }[]> = {
+  grain: [
+    { id: "flour", name: "面类", names: ["面粉", "挂面", "荞麦面", "馒头"] },
+    { id: "coarse", name: "杂粮", names: ["小米", "玉米糁", "燕麦米", "红豆", "绿豆"] },
+  ],
+  dry: [
+    { id: "sea-dry", name: "海产干货", names: ["紫菜", "海带", "虾皮"] },
+    { id: "mountain-dry", name: "山货干菜", names: ["干笋", "干蕨菜", "萝卜干"] },
+  ],
+  meat: [
+    { id: "egg2", name: "蛋品", names: ["鹅蛋", "咸鸭蛋", "皮蛋"] },
+    { id: "red-meat", name: "牛羊肉", names: ["黄牛肉", "羊肉", "牛腩"] },
+  ],
+  aquatic: [
+    { id: "shell", name: "贝类", names: ["花蛤", "蛏子", "牡蛎"] },
+    { id: "fish-dry", name: "鱼干", names: ["银鱼干", "虾皮", "小鱼干"] },
+  ],
+  fruit: [
+    { id: "stone", name: "核果", names: ["水蜜桃", "李子", "杏", "樱桃"] },
+    { id: "tropical", name: "热带水果", names: ["芒果", "荔枝", "龙眼", "香蕉", "火龙果", "百香果"] },
+    { id: "melon-fruit", name: "瓜果", names: ["西瓜", "甜瓜", "哈密瓜"] },
+  ],
+  nut: [
+    { id: "roasted", name: "坚果炒货", names: ["巴旦木", "开心果", "碧根果", "夏威夷果"] },
+    { id: "dried-fruit2", name: "果干", names: ["桂圆干", "柿饼", "杏干"] },
+  ],
+  snack: [
+    { id: "snack2", name: "休闲零食", names: ["果脯", "锅巴", "麻花"] },
+    { id: "drink2", name: "饮品", names: ["果汁", "米酒", "豆浆粉"] },
+  ],
+  seasoning: [
+    { id: "spice2", name: "香辛料", names: ["八角", "桂皮", "胡椒", "孜然"] },
+    { id: "sauce2", name: "酱料", names: ["腐乳", "料酒", "甜面酱"] },
+  ],
+  tea: [
+    { id: "black-tea", name: "红茶", names: ["滇红", "正山小种"] },
+    { id: "flower-tea", name: "花茶", names: ["茉莉花茶", "玫瑰花茶"] },
+  ],
+  health: [
+    { id: "herb2", name: "药食同源", names: ["山药片", "茯苓", "陈皮"] },
+    { id: "wellness2", name: "养生食品", names: ["红枣夹核桃", "芝麻糊"] },
+  ],
+  pet: [
+    { id: "pet-staple", name: "宠物主粮", names: ["狗粮", "猫粮"] },
+    { id: "pet-care", name: "宠物用品", names: ["猫砂", "宠物沐浴露"] },
+  ],
+  care: [
+    { id: "wash2", name: "身体洗护", names: ["艾草沐浴露", "茶籽护发素"] },
+    { id: "clean2", name: "家居清洁", names: ["天然洗洁精", "洗衣皂"] },
+  ],
+  cloth: [
+    { id: "wear2", name: "成衣", names: ["棉麻长裤", "亚麻连衣裙"] },
+    { id: "homewear", name: "家居服", names: ["家居服套装", "棉质内衣"] },
+  ],
+  home: [
+    { id: "bedding2", name: "被枕", names: ["棉花被芯", "荞麦枕头"] },
+    { id: "fabric2", name: "布艺", names: ["桌布", "门帘", "茶巾"] },
+  ],
+  garden: [
+    { id: "tool2", name: "园艺工具", names: ["喷壶", "园艺手套"] },
+    { id: "seed2", name: "菜种", names: ["黄瓜种子", "辣椒种子"] },
+    { id: "fertilizer2", name: "有机肥", names: ["蚯蚓粪肥", "草木灰"] },
+  ],
+};
+
+for (const cat1 of CATEGORIES) {
+  const extras = EXTRA_GROUPS[cat1.id];
+  if (!extras) continue;
+  for (const extra of extras) {
+    if (cat1.children.some((g) => g.id === extra.id)) continue;
+    cat1.children.push(group(extra.id, extra.name, extra.names));
+  }
+}
+
 export function getCat1(key: string): Cat1 | undefined {
   return CATEGORIES.find((c) => c.id === key || c.name === key);
 }

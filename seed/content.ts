@@ -1,6 +1,7 @@
+import { GEN_FARMS, GEN_PRODUCTS, GEN_SHARES } from "@/seed/geo";
 import type { Farm, Product, SeedActivity, Share } from "@/lib/types";
 
-export const FARMS: Farm[] = [
+const BASE_FARMS: Farm[] = [
   {
     id: "farm1", name: "梨阳生态农园", province: "云南", city: "大理", district: "大理市",
     distanceKm: 4.8, rating: 4.9, hue: 128, csa: true, market: "eco",
@@ -88,7 +89,7 @@ export const FARMS: Farm[] = [
   },
 ];
 
-export const PRODUCTS: Product[] = [
+const BASE_PRODUCTS: Product[] = [
   { id: "p001", title: "露天菠菜", cat3: "菠菜", priceCents: 1280, unit: "500g", rating: 4.8, sales: 320, farmId: "farm1" },
   { id: "p002", title: "上海青", cat3: "上海青", priceCents: 980, unit: "500g", rating: 4.7, sales: 210, farmId: "farm2" },
   { id: "p003", title: "油麦菜", cat3: "油麦菜", priceCents: 880, unit: "500g", rating: 4.6, sales: 180, farmId: "farm1" },
@@ -124,7 +125,7 @@ export const PRODUCTS: Product[] = [
   { id: "p033", title: "彝乡石榴", cat3: "石榴", priceCents: 1880, unit: "箱", rating: 4.6, sales: 60, farmId: "farm5" }
 ];
 
-export const SHARES: Share[] = [
+const BASE_SHARES: Share[] = [
   { id: "s1", farmId: "farm1", name: "季度蔬菜综合份额", priceCents: 39800, periodLabel: "12 期 · 每周配送 1 次", includes: ["每周 5 斤当季蔬菜", "品种不少于 6 种", "可调整配送时间", "含冬季根茎类"], deliveryDays: [6], deliveryRange: "云南省大理市（同城/自提）", refundRule: "未配送期数可按比例退款；已发生成本（种苗、人工）按 20% 计扣。" },
   { id: "s2", farmId: "farm2", name: "月度叶菜份额", priceCents: 12800, periodLabel: "4 期 · 每周配送 1 次", includes: ["每周 3 斤叶菜", "品种不少于 4 种", "支持自提", "可随时暂停一期"], deliveryDays: [6], deliveryRange: "云南省大理市（同城/自提）", refundRule: "未配送期数按比例退款；暂停期不计入已配送。" },
   { id: "s3", farmId: "farm3", name: "单品类番茄份额", priceCents: 8800, periodLabel: "6 期 · 每周配送 1 次", includes: ["每周 2 斤露天西红柿", "当季现摘", "可换小番茄一次", "含配送"], deliveryDays: [6], deliveryRange: "云南省大理市（同城）", refundRule: "未配送期数按比例退款；已配送期数不支持退款。" },
@@ -139,12 +140,11 @@ export const SEED_ACTIVITIES: SeedActivity[] = [
   { id: "a6", scope: "farm", farmId: "farm3", title: "洱海西岸冬日采摘", summary: "洱海西岸菜园本周开放冬日采摘时段，包含小番茄与秋葵，需提前在联盟预约。", startsAt: "2026-11-26T11:00:00+08:00" },
 ];
 
-export const PROVINCES: string[] = ["北京", "天津", "河北", "山西", "内蒙古", "辽宁", "吉林", "黑龙江", "上海", "江苏", "浙江", "安徽", "福建", "江西", "山东", "河南", "湖北", "湖南", "广东", "广西", "海南", "重庆", "四川", "贵州", "云南", "西藏", "陕西", "甘肃", "青海", "宁夏", "新疆", "香港", "澳门", "台湾"];
+export const FARMS: Farm[] = [...BASE_FARMS, ...GEN_FARMS];
+export const PRODUCTS: Product[] = [
+  ...BASE_PRODUCTS,
+  ...GEN_PRODUCTS.filter((p) => p.cat3 !== "苹果" && !BASE_PRODUCTS.some((b) => b.cat3 === p.cat3)),
+];
+export const SHARES: Share[] = [...BASE_SHARES, ...GEN_SHARES];
 
-export const PROVINCE_CITIES: Record<string, { name: string; counties: string[] }[]> = {
-  云南: [
-    { name: "大理", counties: ["大理市", "祥云县", "宾川县"] },
-    { name: "红河", counties: ["蒙自市", "建水县", "弥勒市"] },
-    { name: "楚雄", counties: ["楚雄市", "南华县"] },
-  ],
-};
+export { PROVINCES, PROVINCE_CITIES } from "@/seed/geo";
