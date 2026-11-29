@@ -61,6 +61,7 @@ export default async function AdminCertPage() {
         </div>
         <div className="flex gap-2">
           <Link href="/admin/orders" className="eco-btn eco-btn-ghost !py-1.5 text-xs">订单发货台</Link>
+          <Link href="/admin/commission" className="eco-btn eco-btn-ghost !py-1.5 text-xs">佣金台账</Link>
           <Link href="/me/cert" className="eco-btn eco-btn-ghost !py-1.5 text-xs">我的农场资质</Link>
           <Link href="/me" className="eco-btn eco-btn-ghost !py-1.5 text-xs">返回我的</Link>
         </div>

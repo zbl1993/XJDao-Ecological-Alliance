@@ -35,6 +35,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ orderId: st
     data: {
       order,
       status: order.status,
+      channel: order.channel ?? "rice",
       transactionId: order.transactionId,
       amountCents: order.amountCents,
       goodsCents: order.goodsCents ?? order.amountCents,

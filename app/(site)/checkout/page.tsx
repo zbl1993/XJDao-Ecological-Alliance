@@ -16,6 +16,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [quote, setQuote] = useState<{ goodsCents: number; shippingFeeCents: number; totalCents: number; lines: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[] } | null>(null);
+  const [payWith, setPayWith] = useState<"rice" | "fiat">("rice");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -82,7 +83,7 @@ export default function CheckoutPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           items: lines.map((l) => ({ productId: l.productId, qty: l.qty })),
-          payWith: "rice",
+          payWith,
           agreed: true,
           shareAgreed: hasShare ? shareAgreed : undefined,
         }),
@@ -94,6 +95,10 @@ export default function CheckoutPage() {
       }
       if (json?.ok && json.data?.redirectUrl) {
         window.location.href = json.data.redirectUrl;
+        return;
+      }
+      if (json?.ok && json.data?.paid) {
+        window.location.href = "/order/" + json.data.orderId;
         return;
       }
       setError(json?.error?.message || "下单失败，请重试");
@@ -171,9 +176,23 @@ export default function CheckoutPage() {
 
           <aside className="eco-card w-[320px] shrink-0 p-4">
             <h2 className="mb-3 text-sm font-semibold">支付方式</h2>
-            <div className="rounded-md border border-[#2F7D4F] bg-[#EAF3EE] p-3">
-              <div className="text-sm font-medium text-[#2F7D4F]">稻米支付（1 元 = 10 稻米）</div>
-              <div className="mt-1 text-xs text-[#5F6672]">稻米为乡建DAO 积分，演示环境不涉及真实资金。</div>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => setPayWith("rice")}
+                className={"w-full rounded-md border p-3 text-left " + (payWith === "rice" ? "border-[#2F7D4F] bg-[#EAF3EE]" : "border-[#e5dfd2] bg-white")}
+              >
+                <div className={"text-sm font-medium " + (payWith === "rice" ? "text-[#2F7D4F]" : "text-[#23272E]")}>稻米支付（1 元 = 10 稻米）</div>
+                <div className="mt-1 text-xs text-[#5F6672]">稻米为乡建DAO 积分，全额抵扣；稻米段免佣，演示环境不涉及真实资金。</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPayWith("fiat")}
+                className={"w-full rounded-md border p-3 text-left " + (payWith === "fiat" ? "border-[#8C6A48] bg-[#f7efe3]" : "border-[#e5dfd2] bg-white")}
+              >
+                <div className={"text-sm font-medium " + (payWith === "fiat" ? "text-[#8C6A48]" : "text-[#23272E]")}>法币支付（演示 mock）</div>
+                <div className="mt-1 text-xs text-[#5F6672]">微信/支付宝/数字人民币通道演示：立即标记已支付；平台按商品金额收 3% 服务费。</div>
+              </button>
             </div>
             <div className="mt-3 flex items-baseline justify-between">
               <span className="text-sm text-[#5F6672]">应付稻米</span>
@@ -200,7 +219,7 @@ export default function CheckoutPage() {
               className="eco-btn eco-btn-primary mt-4 w-full"
               onClick={submit}
             >
-              {submitting ? "正在创建支付单…" : agreed ? "稻米支付" : "请先勾选协议"}
+              {submitting ? "正在创建支付单…" : agreed ? (payWith === "rice" ? "稻米支付" : "法币支付（演示）") : "请先勾选协议"}
             </button>
             <div className="mt-2 text-center text-[11px] text-[#767C85]">登录账号：{me?.handle ?? "…"}</div>
             <Link href="/cart" className="mt-2 block text-center text-xs text-[#767C85] hover:text-[#2F7D4F]">返回购物车</Link>

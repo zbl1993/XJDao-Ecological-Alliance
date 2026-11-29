@@ -6,6 +6,8 @@ import { quoteOrderItems } from "@/lib/shipping";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import { AGREEMENT_VERSION } from "@/lib/legal-content";
+import { mode as xjdaoMode } from "@/lib/xjdao";
+import crypto from "node:crypto";
 
 export const dynamic = "force-dynamic";
 
@@ -29,8 +31,12 @@ export async function POST(req: NextRequest) {
       { status: 422 },
     );
   }
-  if (body.payWith && body.payWith !== "rice") {
-    return NextResponse.json({ ok: false, error: { code: "unsupported_channel", message: "演示环境仅支持稻米支付" } }, { status: 422 });
+  const payWith = body.payWith === "fiat" ? "fiat" : "rice";
+  if (body.payWith && body.payWith !== "rice" && body.payWith !== "fiat") {
+    return NextResponse.json({ ok: false, error: { code: "unsupported_channel", message: "仅支持稻米支付或法币通道（演示）" } }, { status: 422 });
+  }
+  if (payWith === "fiat" && xjdaoMode() !== "mock") {
+    return NextResponse.json({ ok: false, error: { code: "fiat_unavailable", message: "法币通道未接入真实商户号，演示仅 mock 可用" } }, { status: 422 });
   }
   const built = buildOrderItems(body.items);
   if (!built.ok) {
@@ -51,8 +57,69 @@ export async function POST(req: NextRequest) {
 
   const orderId = newId("ord_");
   const attemptId = newId("att_");
-  const externalOrderId = "eco-" + orderId + "-1";
+  const externalOrderId = (payWith === "fiat" ? "fiat-eco-" : "eco-") + orderId + "-1";
   const now = Date.now();
+
+  if (payWith === "fiat") {
+    const fiatTx = "fiat_" + crypto.randomBytes(8).toString("hex");
+    await mutate((db) => {
+      db.orders.push({
+        id: orderId,
+        userId: session.userId as string,
+        items: built.items,
+        amountCents: built.amountCents,
+        goodsCents: quote.goodsCents,
+        shippingFeeCents: quote.shippingFeeCents,
+        totalCents: quote.totalCents,
+        shipping: quote.lines,
+        channel: "fiat",
+        status: "paid",
+        ricePaymentId: null,
+        transactionId: fiatTx,
+        fulfillmentStatus: "pending",
+        fulfillment: { status: "pending" },
+        createdAt: now,
+        paidAt: now,
+        agreementVersion: AGREEMENT_VERSION,
+        agreementAcceptedAt: now,
+        shareAgreementVersion: hasShare ? AGREEMENT_VERSION : undefined,
+      });
+      db.paymentAttempts.push({
+        id: attemptId,
+        orderId,
+        externalOrderId,
+        ricePaymentId: null,
+        pointId: null,
+        amountRice,
+        status: "succeeded",
+        transactionId: fiatTx,
+        expiresAt: now,
+        createdAt: now,
+      });
+      db.deliveries.push({
+        id: "dlv_" + Math.random().toString(16).slice(2),
+        orderId,
+        attemptId,
+        transactionId: fiatTx,
+        at: now,
+      });
+    });
+    return NextResponse.json({
+      ok: true,
+      data: {
+        orderId,
+        channel: "fiat",
+        paid: true,
+        redirectUrl: null,
+        amountCents: built.amountCents,
+        goodsCents: quote.goodsCents,
+        shippingFeeCents: quote.shippingFeeCents,
+        totalCents: quote.totalCents,
+        amountRice,
+        note: "演示法币通道：立即标记已支付（真实环境需接入微信/支付宝商户号）",
+      },
+    });
+  }
 
   await mutate((db) => {
     db.orders.push({
@@ -64,6 +131,7 @@ export async function POST(req: NextRequest) {
       shippingFeeCents: quote.shippingFeeCents,
       totalCents: quote.totalCents,
       shipping: quote.lines,
+      channel: "rice",
       status: "unpaid",
       ricePaymentId: null,
       transactionId: null,

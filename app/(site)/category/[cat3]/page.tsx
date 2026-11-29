@@ -58,7 +58,7 @@ export default async function CategoryPage({
       </div>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <SortBar note="排序条仅默认排序可用（演示版）" />
+          <SortBar note="排序条仅默认排序可用（演示版）" explainHref="/legal/rules#metrics" />
           {items.length === 0 ? (
             <div className="eco-card py-16 text-center">
               <p className="text-sm text-[#5F6672]">「{found.cat3.name}」在{marketLabel(market)}暂无供给。</p>

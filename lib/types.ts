@@ -178,6 +178,7 @@ export type Order = {
   agreementVersion?: string;
   agreementAcceptedAt?: number;
   shareAgreementVersion?: string;
+  channel?: "rice" | "fiat";
   goodsCents?: number;
   shippingFeeCents?: number;
   totalCents?: number;

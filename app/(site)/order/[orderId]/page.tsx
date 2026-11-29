@@ -24,6 +24,7 @@ type OrderData = {
   };
   attempt: { externalOrderId: string; status: string; amountRice: string } | null;
   mode: string;
+  channel?: "rice" | "fiat";
   goodsCents?: number;
   shippingFeeCents?: number;
   totalCents?: number;

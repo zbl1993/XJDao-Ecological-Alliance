@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FarmScoreExplainer from "@/components/FarmScoreExplainer";
 import ShopContent from "@/components/ShopContent";
 import { getFarm, productsOfFarm, sharesOfFarm, sortProductsSeasonalFirst, toFarmData } from "@/lib/catalog";
 import { readDb } from "@/lib/db";
@@ -57,6 +58,7 @@ export default async function ShopPage({ params }: { params: Promise<{ farmId: s
         shares={shares}
         primaryShareId={shares[0]?.id ?? null}
       />
+      <FarmScoreExplainer farm={farm} />
     </div>
   );
 }

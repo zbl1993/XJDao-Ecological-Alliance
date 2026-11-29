@@ -279,7 +279,51 @@ async function main() {
     check(false, "M6", e.message);
   }
 
-  console.log("SKIP M7~M8（尚未实现）");
+  // ---------- M7 指标字典 + 为什么排这里 ----------
+  try {
+    const rules = await get("/legal/rules");
+    const factors = ["社会贡献度", "产品力", "服务质量", "联盟信用评级", "好评率"];
+    check(rules.status === 200 && factors.every((f) => rules.text.includes(f)), "M7 /legal/rules 含五因子指标定义");
+    check(rules.text.includes("0.35") && rules.text.includes("0.45") && rules.text.includes("0.30"), "M7 公示权重与公式");
+    const shop = await get("/shop/farm1");
+    check(shop.text.includes("为什么这家农场排在这里"), "M7 P4 提供「为什么排这里」解释入口");
+    check(shop.text.includes("联盟默认分") && shop.text.includes("权重"), "M7 解释含因子值与权重");
+    const category = await get("/category/" + encodeURIComponent("西红柿"));
+    check(category.text.includes("/legal/rules#metrics"), "M7 列表页可跳转指标说明");
+  } catch (e) {
+    check(false, "M7", e.message);
+  }
+
+  // ---------- M8 佣金台账 + 月结 CSV ----------
+  try {
+    const aaron = await loginAs("aaron");
+    const fiat = await postJson("/api/checkout", { items: [{ productId: "p001", qty: 1 }], payWith: "fiat", agreed: true }, aaron);
+    const fiatOrderId = fiat.json?.data?.orderId;
+    check(fiat.status === 200 && fiat.json?.data?.paid === true && Boolean(fiatOrderId), "M8 法币（mock）通道下单即支付");
+    const fiatOrder = fiatOrderId ? (await getJson("/api/orders/" + fiatOrderId, aaron)).json?.data : null;
+    check(fiatOrder?.status === "paid" && fiatOrder?.channel === "fiat" && String(fiatOrder?.transactionId).startsWith("fiat_"), "M8 法币订单记录渠道与流水号");
+
+    const now = new Date();
+    const month = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    const lisi = await loginAs("lisi");
+    const ledger = await getJson("/api/admin/commission?month=" + month, lisi);
+    const rows = ledger.json?.data?.rows ?? [];
+    const fiatRow = rows.find((r) => r.orderId === fiatOrderId);
+    check(ledger.status === 200 && Boolean(fiatRow), "M8 佣金台账包含法币订单行");
+    check(fiatRow?.rate === 0.03 && fiatRow?.commissionCents === Math.round((fiatOrder?.goodsCents ?? 0) * 0.03), "M8 法币段佣金 = 商品金额 × 3%", "commission=" + (fiatRow?.commissionCents ?? "?"));
+    check(rows.some((r) => r.channel === "rice" && r.rate === 0 && r.commissionCents === 0), "M8 稻米段免佣（0%）");
+
+    const csvRes = await request(BASE + "/api/admin/commission/export?month=" + month, {}, lisi);
+    const csv = await csvRes.text();
+    check(csvRes.status === 200 && (csvRes.headers.get("content-type") || "").includes("text/csv"), "M8 月结 CSV 可导出");
+    check(csv.includes(fiatOrderId) && csv.includes("3%") && csv.includes(String(fiatRow?.commissionCents ?? "")), "M8 CSV 与订单可核对（订单号/佣金率/佣金）");
+    const page = await get("/admin/commission?month=" + month, lisi);
+    check(page.status === 200 && page.text.includes("佣金台账") && page.text.includes("导出 CSV"), "M8 佣金台账页可访问");
+    const denied = await get("/admin/commission", aaron);
+    check(denied.text.includes("无台账权限"), "M8 非运营不可查看佣金台账");
+  } catch (e) {
+    check(false, "M8", e.message);
+  }
 }
 
 try {
