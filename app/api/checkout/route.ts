@@ -3,7 +3,7 @@ import { mutate } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { amountRiceFor, buildOrderItems } from "@/lib/orders";
 import { quoteOrderItems } from "@/lib/shipping";
-import { checkQuotaForOrder } from "@/lib/quota";
+import { checkQuotaForOrder, recordQuotaUsage } from "@/lib/quota";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import { appendNotification } from "@/lib/notifications";
@@ -112,6 +112,7 @@ export async function POST(req: NextRequest) {
       });
       appendOrderEvent(db, { orderId, type: "created", at: now });
       appendOrderEvent(db, { orderId, type: "paid", at: now, meta: { channel: "fiat", transactionId: fiatTx } });
+      recordQuotaUsage(db, built.items, now);
       const buyer = db.users.find((u) => u.id === session.userId);
       if (buyer) {
         appendNotification(db, {

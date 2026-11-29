@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Db, MockUser, OrderEvent } from "@/lib/types";
 import { SEED_ACTIVITIES } from "@/seed/content";
+import { QUOTA_CONFIG } from "@/seed/quota";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 // 演示线用 db.json；开发线(3001)用 DB_FILE=db.evo.json，互不干扰
@@ -28,6 +29,15 @@ function initialDb(): Db {
     reviews: [],
     notifications: [],
     orderEvents: [],
+    quotaRules: QUOTA_CONFIG.map((q) => ({
+      id: "qr_" + q.farmId + "_" + q.cat3,
+      farmId: q.farmId,
+      cat3: q.cat3,
+      limit: q.limit,
+      period: "lifetime" as const,
+      updatedAt: now,
+    })),
+    quotaUsages: [],
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -118,6 +128,32 @@ function backfillNotifications(db: Db): void {
   }
 }
 
+function rebuildQuotaUsages(orders: Db["orders"]): Db["quotaUsages"] {
+  const map = new Map<string, Db["quotaUsages"][number]>();
+  for (const order of orders) {
+    if (order.status !== "paid") continue;
+    for (const item of order.items) {
+      if (item.kind === "share") continue;
+      const key = item.farmId + "|" + item.cat3 + "|all";
+      const found = map.get(key);
+      if (found) {
+        found.used += item.qty;
+        found.updatedAt = Math.max(found.updatedAt, order.paidAt ?? order.createdAt);
+      } else {
+        map.set(key, {
+          id: "qu_" + item.farmId + "_" + item.cat3 + "_all",
+          farmId: item.farmId,
+          cat3: item.cat3,
+          periodKey: "all",
+          used: item.qty,
+          updatedAt: order.paidAt ?? order.createdAt,
+        });
+      }
+    }
+  }
+  return Array.from(map.values());
+}
+
 function backfillOrderEvents(db: Db): void {
   const push = (orderId: string, type: OrderEvent["type"], at: number, actorSub?: string, meta?: OrderEvent["meta"]) => {
     db.orderEvents.push({ id: "oe_bf_" + Math.random().toString(16).slice(2), orderId, type, at, actorSub, meta });
@@ -155,7 +191,8 @@ function migrate(db: Db): boolean {
   const dbAny = db as unknown as Record<string, unknown>;
   const hadNotifications = Array.isArray(dbAny["notifications"]);
   const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents"]) {
+  const hadQuotaRules = Array.isArray(dbAny["quotaRules"]);
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;
@@ -208,6 +245,22 @@ function migrate(db: Db): boolean {
   }
   if (!hadOrderEvents) {
     backfillOrderEvents(db);
+    dirty = true;
+  }
+  if (!hadQuotaRules) {
+    for (const config of QUOTA_CONFIG) {
+      if (!db.quotaRules.find((r) => r.farmId === config.farmId && r.cat3 === config.cat3)) {
+        db.quotaRules.push({
+          id: "qr_" + config.farmId + "_" + config.cat3,
+          farmId: config.farmId,
+          cat3: config.cat3,
+          limit: config.limit,
+          period: "lifetime",
+          updatedAt: Date.now(),
+        });
+      }
+    }
+    db.quotaUsages = rebuildQuotaUsages(db.orders);
     dirty = true;
   }
   for (const record of db.afterSales) {

@@ -312,6 +312,25 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type QuotaRule = {
+  id: string;
+  farmId: string;
+  cat3: string;
+  limit: number;
+  period: "lifetime" | "monthly" | "daily";
+  note?: string;
+  updatedAt: number;
+};
+
+export type QuotaUsage = {
+  id: string;
+  farmId: string;
+  cat3: string;
+  periodKey: string;
+  used: number;
+  updatedAt: number;
+};
+
 export type OrderEventType =
   | "created"
   | "paid"
@@ -371,6 +390,8 @@ export type Db = {
   reviews: ReviewRecord[];
   notifications: Notification[];
   orderEvents: OrderEvent[];
+  quotaRules: QuotaRule[];
+  quotaUsages: QuotaUsage[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];
