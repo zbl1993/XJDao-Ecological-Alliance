@@ -22,6 +22,17 @@ export type Session = {
   expiresAt: number;
 };
 
+export type FarmCertification = {
+  id: string;
+  kind: "organic" | "alliance";
+  certNo: string;
+  issuer: string;
+  validFrom: string;
+  validTo: string;
+  fileUrl: string;
+  status: "draft" | "pending" | "approved" | "rejected" | "expired";
+};
+
 export type Farm = {
   id: string;
   name: string;
@@ -33,7 +44,18 @@ export type Farm = {
   hue: number;
   csa: boolean;
   market: "eco" | "rural";
+  marketChoice: "eco" | "rural";
   cert: string;
+  certifications: FarmCertification[];
+  creditRating: "A" | "B" | "C" | "D";
+  socialContribution: number;
+  productPower: number;
+  serviceQuality: number;
+  reviewScoreOnline: number;
+  reviewScoreOffline: number;
+  acceptsRice: boolean;
+  capacity: { areaMu?: number; seasonOutputKg?: number; deliverableHouseholds?: number };
+  delivery: { modes: string[]; rangeCodes: string[]; leadTimeDays: number; coldChain: boolean; pickupAddress?: string };
   slogan: string;
   description: string;
   notices: string[];
@@ -57,6 +79,9 @@ export type Share = {
   priceCents: number;
   periodLabel: string;
   includes: string[];
+  deliveryDays?: number[];
+  deliveryRange?: string;
+  refundRule?: string;
 };
 
 export type SeedActivity = {
@@ -81,6 +106,7 @@ export type PublishState = {
 export type Activity = SeedActivity & { publish: PublishState };
 
 export type OrderItem = {
+  kind?: "product" | "share";
   productId: string;
   title: string;
   priceCents: number;
@@ -110,6 +136,9 @@ export type Order = {
   fulfillmentStatus: "pending" | "done";
   createdAt: number;
   paidAt?: number;
+  agreementVersion?: string;
+  agreementAcceptedAt?: number;
+  shareAgreementVersion?: string;
   lastVerification?: { ok: boolean; checks: VerifyChecks; at: number };
 };
 

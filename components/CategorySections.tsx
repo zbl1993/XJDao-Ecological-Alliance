@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ProductArt from "@/components/ProductArt";
 import type { Cat1Data, CatItemData } from "@/components/types";
@@ -24,16 +25,32 @@ function sortItems(items: CatItemData[], month: number): CatItemData[] {
 export default function CategorySections({
   cat1,
   onTip,
+  market = "eco",
 }: {
   cat1: Cat1Data;
   onTip: (message: string) => void;
+  market?: "eco" | "rural";
 }) {
   const router = useRouter();
   const month = new Date().getMonth() + 1;
+  const groups = cat1.children.filter((group) => group.items.some((item) => item.count > 0));
+
+  if (groups.length === 0) {
+    return (
+      <div className="mt-4 eco-card px-6 py-14 text-center">
+        <p className="text-sm text-[#5F6672]">
+          「{cat1.name}」在{market === "eco" ? "生态市场" : "农家市场"}暂无供给，换个分类或切换市场看看。
+        </p>
+        <Link href={"/?market=" + (market === "eco" ? "rural" : "eco")} className="eco-btn eco-btn-primary mt-4">
+          切换到{market === "eco" ? "农家市场" : "生态市场"}
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-4 space-y-4">
-      {cat1.children.map((group) => {
+      {groups.map((group) => {
         const items = sortItems(group.items, month);
         return (
           <section key={group.id} className="eco-card p-4">
@@ -54,7 +71,7 @@ export default function CategorySections({
                         onTip("该目录商品已售空");
                         return;
                       }
-                      router.push("/category/" + encodeURIComponent(item.name));
+                      router.push("/category/" + encodeURIComponent(item.name) + (market === "rural" ? "?market=rural" : ""));
                     }}
                     className="group flex flex-col items-center gap-1"
                   >

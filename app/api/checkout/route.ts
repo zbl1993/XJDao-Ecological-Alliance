@@ -13,9 +13,20 @@ export async function POST(req: NextRequest) {
   if (!session?.userId) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });
   }
-  const body = (await req.json().catch(() => null)) as { items?: unknown; payWith?: string } | null;
+  const body = (await req.json().catch(() => null)) as {
+    items?: unknown;
+    payWith?: string;
+    agreed?: boolean;
+    shareAgreed?: boolean;
+  } | null;
   if (!body) {
     return NextResponse.json({ ok: false, error: { code: "bad_request", message: "请求体不合法" } }, { status: 400 });
+  }
+  if (body.agreed !== true) {
+    return NextResponse.json(
+      { ok: false, error: { code: "agreement_required", message: "请先阅读并勾选同意《用户协议》《隐私政策》《交易规则》" } },
+      { status: 422 },
+    );
   }
   if (body.payWith && body.payWith !== "rice") {
     return NextResponse.json({ ok: false, error: { code: "unsupported_channel", message: "演示环境仅支持稻米支付" } }, { status: 422 });
@@ -23,6 +34,13 @@ export async function POST(req: NextRequest) {
   const built = buildOrderItems(body.items);
   if (!built.ok) {
     return NextResponse.json({ ok: false, error: { code: built.code, message: "商品或数量不合法" } }, { status: 422 });
+  }
+  const hasShare = built.items.some((item) => item.kind === "share");
+  if (hasShare && body.shareAgreed !== true) {
+    return NextResponse.json(
+      { ok: false, error: { code: "share_agreement_required", message: "请先在份额详情页勾选并同意份额电子协议" } },
+      { status: 422 },
+    );
   }
   const amountRice = amountRiceFor(built.amountCents);
   if (!/^\d+$/.test(amountRice) || Number(amountRice) <= 0) {
@@ -45,6 +63,9 @@ export async function POST(req: NextRequest) {
       transactionId: null,
       fulfillmentStatus: "pending",
       createdAt: now,
+      agreementVersion: AGREEMENT_VERSION,
+      agreementAcceptedAt: now,
+      shareAgreementVersion: hasShare ? AGREEMENT_VERSION : undefined,
     });
     db.paymentAttempts.push({
       id: attemptId,

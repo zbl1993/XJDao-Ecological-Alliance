@@ -2,8 +2,9 @@ import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
 import ProductCard from "@/components/ProductCard";
 import SortBar from "@/components/SortBar";
-import { findCat3, nearbyFarms, productsByCat3, sortProductsSeasonalFirst } from "@/lib/catalog";
-import type { FarmData, ProductData } from "@/components/types";
+import { findCat3, nearbyFarms, productsByCat3, sortProductsSeasonalFirst, toFarmData } from "@/lib/catalog";
+import { marketLabel, resolveMarket } from "@/lib/market";
+import type { ProductData } from "@/components/types";
 
 export const dynamic = "force-dynamic";
 
@@ -15,11 +16,18 @@ function safeDecode(raw: string): string {
   }
 }
 
-export default async function CategoryPage({ params }: { params: Promise<{ cat3: string }> }) {
+export default async function CategoryPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ cat3: string }>;
+  searchParams: Promise<{ market?: string }>;
+}) {
   const { cat3 } = await params;
+  const market = await resolveMarket(await searchParams);
   const name = safeDecode(cat3);
   const found = findCat3(name);
-  const farms = nearbyFarms(5).map((f) => f as FarmData);
+  const farms = nearbyFarms(5, market).map(toFarmData);
 
   if (!found) {
     return (
@@ -31,7 +39,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat3:
     );
   }
 
-  const items = sortProductsSeasonalFirst(productsByCat3(found.cat3.name)) as ProductData[];
+  const items = sortProductsSeasonalFirst(productsByCat3(found.cat3.name, market)) as ProductData[];
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-6">
@@ -46,13 +54,21 @@ export default async function CategoryPage({ params }: { params: Promise<{ cat3:
       </div>
       <div className="mb-2 flex items-end gap-3">
         <h1 className="text-[32px] font-semibold text-[#23272E]">{found.cat3.name}</h1>
-        <span className="pb-1 text-xs text-[#767C85]">共 {items.length} 件在售商品 · 默认按「当季优先 + 产品力」排序</span>
+        <span className="pb-1 text-xs text-[#767C85]">共 {items.length} 件在售商品 · 当前市场：{marketLabel(market)} · 默认按「当季优先 + 产品力」排序</span>
       </div>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <SortBar note="排序条仅默认排序可用（演示版）" />
           {items.length === 0 ? (
-            <div className="eco-card py-16 text-center text-sm text-[#767C85]">该目录商品已售空，去看看其他当季菜品吧。</div>
+            <div className="eco-card py-16 text-center">
+              <p className="text-sm text-[#5F6672]">「{found.cat3.name}」在{marketLabel(market)}暂无供给。</p>
+              <Link
+                href={"/category/" + encodeURIComponent(found.cat3.name) + (market === "eco" ? "?market=rural" : "?market=eco")}
+                className="eco-btn eco-btn-primary mt-4"
+              >
+                切换到{market === "eco" ? "农家市场" : "生态市场"}查看
+              </Link>
+            </div>
           ) : (
             <div className="grid grid-cols-4 gap-4">
               {items.map((product) => (

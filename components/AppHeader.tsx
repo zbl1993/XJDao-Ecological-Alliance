@@ -11,7 +11,6 @@ export default function AppHeader() {
   const [me, setMe] = useState<Me>(null);
   const [count, setCount] = useState(0);
   const [market, setMarket] = useState<"eco" | "rural">("eco");
-  const [note, setNote] = useState<string | null>(null);
   const pathname = usePathname();
 
   useEffect(() => {
@@ -23,6 +22,22 @@ export default function AppHeader() {
     const off = onCartChanged(() => setCount(cartCount()));
     return off;
   }, []);
+
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const fromUrl = sp.get("market");
+    const cookieMatch = document.cookie.match(/(?:^|; )market=([^;]+)/);
+    const fromCookie = cookieMatch ? cookieMatch[1] : null;
+    setMarket(fromUrl === "rural" || fromUrl === "eco" ? fromUrl : fromCookie === "rural" ? "rural" : "eco");
+  }, [pathname]);
+
+  function switchMarket(next: "eco" | "rural") {
+    if (next === market) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("market", next);
+    url.searchParams.set("switched", "1");
+    window.location.href = url.toString();
+  }
 
   return (
     <header className="border-b border-[#ece6da] bg-white">
@@ -36,7 +51,7 @@ export default function AppHeader() {
 
         <div className="hidden flex-1 items-center gap-2 text-xs text-[#5F6672] lg:flex">
           <span className="rounded-full bg-[#EAF3EE] px-2 py-1 text-[#2F7D4F]">🛡 您可以相信这里所有产品的安全问题</span>
-          <span className="rounded-full bg-[#f7efe3] px-2 py-1 text-[#8C6A48]">共同监督，助力小农（农家市场筹备中）</span>
+          <span className="rounded-full bg-[#f7efe3] px-2 py-1 text-[#8C6A48]">共同监督，助力小农（农家市场已开放）</span>
         </div>
 
         <nav className="ml-auto flex items-center gap-4 text-sm">
@@ -87,22 +102,20 @@ export default function AppHeader() {
           <div className="flex items-center rounded-md border border-[#d8d2c6] bg-white p-0.5 text-xs">
             <button
               type="button"
-              onClick={() => setMarket("eco")}
+              onClick={() => switchMarket("eco")}
+              title="生态市场：持有效联盟参与式认证的农场"
               className={
-                "rounded px-3 py-1.5 " + (market === "eco" ? "bg-[#2F7D4F] text-white" : "text-[#5F6672]")
+                "rounded px-3 py-1.5 " + (market === "eco" ? "bg-[#2F7D4F] text-white" : "text-[#5F6672] hover:text-[#2F7D4F]")
               }
             >
               选择生态产品
             </button>
             <button
               type="button"
-              onClick={() => {
-                setMarket("rural");
-                setNote("农家市场正在接入，演示环境暂只开放生态产品");
-                setTimeout(() => setNote(null), 2400);
-              }}
+              onClick={() => switchMarket("rural")}
+              title="农家市场：未经认证的持照农家自产商品"
               className={
-                "rounded px-3 py-1.5 " + (market === "rural" ? "bg-[#2F7D4F] text-white" : "text-[#5F6672]")
+                "rounded px-3 py-1.5 " + (market === "rural" ? "bg-[#8C6A48] text-white" : "text-[#5F6672] hover:text-[#8C6A48]")
               }
             >
               选择农家产品
@@ -110,11 +123,6 @@ export default function AppHeader() {
           </div>
         </div>
       </div>
-      {note ? (
-        <div className="fixed left-1/2 top-24 z-50 -translate-x-1/2 rounded-md bg-[#23272E]/90 px-4 py-2 text-sm text-white shadow-lg">
-          {note}
-        </div>
-      ) : null}
     </header>
   );
 }

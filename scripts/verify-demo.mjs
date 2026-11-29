@@ -194,9 +194,17 @@ async function main() {
     const tomato = products.find((p) => p.priceCents === 1280) || products[0];
     const items = [{ productId: tomato.id, qty: 2 }];
 
-    const checkout = await request(
+    // M1：未勾选协议不得下单
+    const noAgree = await request(
       BASE + "/api/checkout",
       { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items, payWith: "rice" }) },
+      jar,
+    );
+    if (noAgree.status !== 422) throw new Error("未勾选协议期望 422，实际 " + noAgree.status);
+
+    const checkout = await request(
+      BASE + "/api/checkout",
+      { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items, payWith: "rice", agreed: true }) },
       jar,
     );
     const checkoutJson = await jsonBody(checkout);

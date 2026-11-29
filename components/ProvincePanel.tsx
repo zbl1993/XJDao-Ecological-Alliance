@@ -8,10 +8,12 @@ export default function ProvincePanel({
   provinces,
   cities,
   farms,
+  market = "eco",
 }: {
   provinces: string[];
   cities: Record<string, { name: string; counties: string[] }[]>;
   farms: FarmData[];
+  market?: "eco" | "rural";
 }) {
   const [openProvince, setOpenProvince] = useState<string | null>("云南");
   const [city, setCity] = useState<string | null>(null);
@@ -60,6 +62,9 @@ export default function ProvincePanel({
     <div className="eco-card p-3">
       <div className="mb-1 text-sm font-semibold text-[#23272E]">星星之火，可以燎原</div>
       <div className="mb-2 text-xs text-[#8C6A48]">📍 云南·大理（演示定位）</div>
+      <div className="mb-2 rounded bg-[#FBF8F2] px-2 py-1 text-[11px] text-[#767C85]">
+        {market === "eco" ? "生态市场 · 仅展示持有效认证的农场" : "农家市场 · 仅展示未认证的持照农家"}
+      </div>
       <div className="eco-scroll-thin max-h-[420px] overflow-y-auto pr-1">
         {provinces.map((p) => {
           const open = openProvince === p;

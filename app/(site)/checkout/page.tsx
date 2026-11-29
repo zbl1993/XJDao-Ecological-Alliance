@@ -14,6 +14,7 @@ export default function CheckoutPage() {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [lines, setLines] = useState<CartLine[]>([]);
   const [submitting, setSubmitting] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export default function CheckoutPage() {
         setAnon(true);
       }
     }).catch(() => setAnon(true));
-    fetch("/api/products", { cache: "no-store" })
+    fetch("/api/products?withShares=1", { cache: "no-store" })
       .then((r) => r.json())
       .then((j) => setProducts(j?.data?.items ?? []))
       .catch(() => setProducts([]));
@@ -37,15 +38,33 @@ export default function CheckoutPage() {
     .filter((row): row is { line: CartLine; product: ProductData } => Boolean(row.product));
   const totalCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
 
+  const hasShare = rows.some((row) => row.product.kind === "share");
+
   async function submit() {
     if (submitting) return;
     setSubmitting(true);
     setError(null);
     try {
+      let shareAgreed = false;
+      try {
+        shareAgreed = Boolean(window.localStorage.getItem("eco_share_agreement_v1"));
+      } catch {
+        shareAgreed = false;
+      }
+      if (hasShare && !shareAgreed) {
+        setError("请先回到份额详情页勾选份额电子协议，再结算");
+        setSubmitting(false);
+        return;
+      }
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })), payWith: "rice", agreed: true }),
+        body: JSON.stringify({
+          items: lines.map((l) => ({ productId: l.productId, qty: l.qty })),
+          payWith: "rice",
+          agreed: true,
+          shareAgreed: hasShare ? shareAgreed : undefined,
+        }),
       });
       const json = await res.json().catch(() => null);
       if (res.status === 401) {
@@ -107,7 +126,7 @@ export default function CheckoutPage() {
                     <div className="text-sm">{product.title}</div>
                     <div className="text-xs text-[#767C85]">{product.farmName} · {product.unit}</div>
                   </div>
-                  <div className="text-sm text-[#5F6672]">×{line.qty}</div>
+                  <div className="text-sm text-[#5F6672]">{product.kind === "share" ? "份额 ×1" : "×" + line.qty}</div>
                   <div className="w-24 text-right text-sm">¥{yuan(product.priceCents * line.qty)}</div>
                 </div>
               ))}
@@ -132,9 +151,25 @@ export default function CheckoutPage() {
             <div className="mt-1 flex justify-between text-xs text-[#8C6A48]">
               <span>应付金额</span><span>¥{yuan(totalCents)}</span>
             </div>
+            <label className="mt-3 flex cursor-pointer items-start gap-2 text-xs leading-5 text-[#5F6672]">
+              <input type="checkbox" className="mt-1" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+              <span>
+                我已阅读并同意
+                <Link href="/legal/terms" className="mx-0.5 text-[#2F7D4F] hover:underline">《用户协议》</Link>
+                <Link href="/legal/privacy" className="mx-0.5 text-[#2F7D4F] hover:underline">《隐私政策》</Link>
+                <Link href="/legal/trade" className="mx-0.5 text-[#2F7D4F] hover:underline">《交易规则》</Link>
+                ，并知悉生鲜商品的退换货规则。
+              </span>
+            </label>
             {error ? <div className="mt-3 rounded bg-[#fdecea] px-3 py-2 text-xs text-[#c0392b]">{error}</div> : null}
-            <button type="button" disabled={submitting} className="eco-btn eco-btn-primary mt-4 w-full" onClick={submit}>
-              {submitting ? "正在创建支付单…" : "稻米支付"}
+            <button
+              type="button"
+              disabled={submitting || !agreed}
+              title={!agreed ? "请先勾选协议" : undefined}
+              className="eco-btn eco-btn-primary mt-4 w-full"
+              onClick={submit}
+            >
+              {submitting ? "正在创建支付单…" : agreed ? "稻米支付" : "请先勾选协议"}
             </button>
             <div className="mt-2 text-center text-[11px] text-[#767C85]">登录账号：{me?.handle ?? "…"}</div>
             <Link href="/cart" className="mt-2 block text-center text-xs text-[#767C85] hover:text-[#2F7D4F]">返回购物车</Link>

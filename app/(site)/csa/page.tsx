@@ -1,15 +1,21 @@
 import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
 import SortBar from "@/components/SortBar";
-import { FARMS, sharesOfFarm } from "@/lib/catalog";
+import { farmsWithShares, sharesOfFarm, toFarmData } from "@/lib/catalog";
+import { resolveMarket } from "@/lib/market";
 import type { FarmData } from "@/components/types";
 
 export const dynamic = "force-dynamic";
 
-export default function CsaPage() {
-  const csaFarms = FARMS.filter((f) => f.csa);
+export default async function CsaPage({ searchParams }: { searchParams: Promise<{ market?: string }> }) {
+  const market = await resolveMarket(await searchParams);
+  const csaFarms = farmsWithShares(market);
   const rows = csaFarms.map((farm) => ({ farm, shares: sharesOfFarm(farm.id) }));
-  const stars = [...FARMS].sort((a, b) => b.rating - a.rating).slice(0, 4);
+  const stars = csaFarms
+    .slice()
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 4)
+    .map(toFarmData);
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-6">
@@ -22,6 +28,12 @@ export default function CsaPage() {
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <SortBar note="演示版只开放默认排序（距离 / 价格 / 产品力见 ROADMAP）" />
+          {market === "rural" ? (
+            <div className="eco-card mb-4 px-6 py-10 text-center">
+              <p className="text-sm text-[#5F6672]">CSA 份额只对持有效认证的生态农场开放，农家市场暂不提供份额。</p>
+              <Link href="/csa?market=eco" className="eco-btn eco-btn-primary mt-4">切换到生态市场查看份额农园</Link>
+            </div>
+          ) : null}
           <div className="grid grid-cols-2 gap-4">
             {rows.map(({ farm, shares }) => (
               <div key={farm.id} className="eco-card overflow-hidden">
@@ -46,7 +58,10 @@ export default function CsaPage() {
                         </div>
                         <div className="text-right">
                           <div className="text-base font-semibold text-[#2F7D4F]">¥{(share.priceCents / 100).toFixed(0)}</div>
-                          <Link href={"/shop/" + farm.id} className="text-[11px] text-[#8C6A48] hover:underline">进入店铺 ›</Link>
+                          <div className="flex items-center justify-end gap-2">
+                            <Link href={"/shares/" + share.id} className="text-[11px] text-[#2F7D4F] hover:underline">份额详情 ›</Link>
+                            <Link href={"/shop/" + farm.id} className="text-[11px] text-[#8C6A48] hover:underline">进入店铺 ›</Link>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -65,7 +80,7 @@ export default function CsaPage() {
             <h2 className="mb-2 text-sm font-semibold text-[#23272E]">CSA 明星农场</h2>
             <div className="space-y-2">
               {stars.map((farm) => (
-                <FarmCard key={farm.id} farm={farm as FarmData} compact />
+                <FarmCard key={farm.id} farm={farm} compact />
               ))}
             </div>
           </div>

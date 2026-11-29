@@ -29,6 +29,9 @@ cd D:\WorkSpace\生态联盟
 # 类型检查
 & $node node_modules\typescript\bin\tsc --noEmit
 
+# ROADMAP 里程碑验收（开发线 3001）
+& $node scripts\verify-roadmap.mjs http://127.0.0.1:3001
+
 # 浏览器端到端（可选；需先启动带调试端口的 Edge）
 $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 & $edge --headless=new --disable-gpu --remote-debugging-port=9222 --user-data-dir="$env:TEMP\edge-e2e" about:blank

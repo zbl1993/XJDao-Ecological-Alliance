@@ -14,11 +14,13 @@ export default function ShopContent({
   products,
   activities,
   shares,
+  primaryShareId,
 }: {
   farm: FarmData;
   products: ProductData[];
   activities: ActivityData[];
   shares: ShareData[];
+  primaryShareId?: string | null;
 }) {
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -47,12 +49,14 @@ export default function ShopContent({
       >
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-[32px] font-semibold leading-none">{farm.name}</h1>
-          <span className="rounded bg-white/20 px-2 py-0.5 text-xs">生态市场</span>
+          <span className={"rounded px-2 py-0.5 text-xs " + (farm.market === "eco" ? "bg-white/20" : "bg-[#E08A2E] text-white")}>
+            {farm.market === "eco" ? "生态市场" : "农家市场 · 未经认证"}
+          </span>
           <span className="rounded bg-white/20 px-2 py-0.5 text-xs">{farm.cert}</span>
         </div>
         <p className="mt-2 text-sm text-white/85">{farm.slogan} · {farm.province}{farm.city}{farm.district} · 距您 {farm.distanceKm} km · 好评 {farm.rating.toFixed(1)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Link href="/csa" className="eco-btn bg-white text-[#2F7D4F] hover:bg-[#EAF3EE]">购买CSA份额</Link>
+          <Link href={primaryShareId ? "/shares/" + primaryShareId : "/csa"} className="eco-btn bg-white text-[#2F7D4F] hover:bg-[#EAF3EE]">购买CSA份额</Link>
           <button type="button" onClick={share} className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
             分享Ta的农场
           </button>
@@ -98,7 +102,7 @@ export default function ShopContent({
                 <div className="mt-1 text-xs text-[#767C85]">{s.includes.join(" · ")}</div>
                 <div className="mt-2 flex items-center justify-between">
                   <span className="text-base font-semibold text-[#2F7D4F]">¥{(s.priceCents / 100).toFixed(0)}</span>
-                  <Link href="/csa" className="eco-btn eco-btn-ghost !py-1 text-xs">查看份额</Link>
+                  <Link href={"/shares/" + s.id} className="eco-btn eco-btn-ghost !py-1 text-xs">查看份额</Link>
                 </div>
               </div>
             ))}

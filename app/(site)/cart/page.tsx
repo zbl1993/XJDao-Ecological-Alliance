@@ -22,7 +22,7 @@ export default function CartPage() {
 
   useEffect(() => {
     setLines(getCart());
-    fetch("/api/products", { cache: "no-store" })
+    fetch("/api/products?withShares=1", { cache: "no-store" })
       .then((r) => r.json())
       .then((j) => setProducts(j?.data?.items ?? []))
       .catch(() => setProducts([]))
@@ -60,16 +60,22 @@ export default function CartPage() {
               <div key={line.productId} className="grid grid-cols-[auto_1fr_100px_140px_100px_80px] items-center gap-3 border-b border-[#f5f0e6] px-4 py-3 last:border-b-0">
                 <ProductArt id={product.id} name={product.title} size={56} />
                 <div className="min-w-0">
-                  <Link href={"/shop/" + product.farmId} className="line-clamp-1 text-sm text-[#23272E] hover:text-[#2F7D4F]">
+                  <Link href={product.kind === "share" ? "/shares/" + product.id : "/shop/" + product.farmId} className="line-clamp-1 text-sm text-[#23272E] hover:text-[#2F7D4F]">
                     {product.title}
                   </Link>
                   <div className="text-xs text-[#767C85]">{product.farmName} · {product.unit}</div>
                 </div>
                 <div className="text-right text-sm">¥{yuan(product.priceCents)}</div>
                 <div className="flex items-center justify-center gap-1">
-                  <button type="button" className="h-6 w-6 rounded border border-[#d8d2c6]" onClick={() => updateQty(line.productId, line.qty - 1)}>-</button>
-                  <span className="w-8 text-center text-sm">{line.qty}</span>
-                  <button type="button" className="h-6 w-6 rounded border border-[#d8d2c6]" onClick={() => updateQty(line.productId, line.qty + 1)}>+</button>
+                  {product.kind === "share" ? (
+                    <span className="rounded bg-[#f7efe3] px-2 py-0.5 text-xs text-[#8C6A48]">份额 ×1</span>
+                  ) : (
+                    <>
+                      <button type="button" className="h-6 w-6 rounded border border-[#d8d2c6]" onClick={() => updateQty(line.productId, line.qty - 1)}>-</button>
+                      <span className="w-8 text-center text-sm">{line.qty}</span>
+                      <button type="button" className="h-6 w-6 rounded border border-[#d8d2c6]" onClick={() => updateQty(line.productId, line.qty + 1)}>+</button>
+                    </>
+                  )}
                 </div>
                 <div className="text-right text-sm font-medium text-[#2F7D4F]">¥{yuan(product.priceCents * line.qty)}</div>
                 <div className="text-right">

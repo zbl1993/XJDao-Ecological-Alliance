@@ -1,6 +1,6 @@
 export type CatItemData = { name: string; seasonMonths: number[]; count: number };
 export type CatGroupData = { id: string; name: string; items: CatItemData[] };
-export type Cat1Data = { id: string; name: string; children: CatGroupData[] };
+export type Cat1Data = { id: string; name: string; supply?: number; children: CatGroupData[] };
 
 export type ActivityPublishData = {
   status: "idle" | "synced" | "failed";
@@ -20,6 +20,7 @@ export type ActivityData = {
 };
 
 export type ProductData = {
+  kind?: "product" | "share";
   id: string;
   title: string;
   cat3: string;
@@ -47,4 +48,10 @@ export type FarmData = {
   description: string;
   notices: string[];
   market: "eco" | "rural";
+  creditRating: "A" | "B" | "C" | "D";
+  socialContribution: number;
+  productPower: number;
+  serviceQuality: number;
+  acceptsRice: boolean;
+  delivery: { modes: string[]; rangeCodes: string[]; leadTimeDays: number; coldChain: boolean; pickupAddress?: string };
 };

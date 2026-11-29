@@ -16,7 +16,14 @@ export default function FarmCard({ farm, compact = false }: { farm: FarmData; co
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-sm font-medium text-[#23272E]">{farm.name}</span>
-          <span className="shrink-0 rounded bg-[#EAF3EE] px-1 text-[10px] text-[#2F7D4F]">生态</span>
+          <span
+            className={
+              "shrink-0 rounded px-1 text-[10px] " +
+              (farm.market === "eco" ? "bg-[#EAF3EE] text-[#2F7D4F]" : "bg-[#f7efe3] text-[#8C6A48]")
+            }
+          >
+            {farm.market === "eco" ? "生态" : "农家·未认证"}
+          </span>
         </span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#767C85]">
           <span>📍 {farm.city}·{farm.district}</span>

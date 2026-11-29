@@ -1,6 +1,6 @@
 import Link from "next/link";
 import ShopContent from "@/components/ShopContent";
-import { farmsWithShares, getFarm, productsOfFarm, sharesOfFarm, sortProductsSeasonalFirst } from "@/lib/catalog";
+import { getFarm, productsOfFarm, sharesOfFarm, sortProductsSeasonalFirst, toFarmData } from "@/lib/catalog";
 import { readDb } from "@/lib/db";
 import type { ActivityData, FarmData, ProductData } from "@/components/types";
 
@@ -50,7 +50,13 @@ export default async function ShopPage({ params }: { params: Promise<{ farmId: s
         <span> / </span>
         <span className="text-[#23272E]">{farm.name}</span>
       </div>
-      <ShopContent farm={farm as FarmData} products={products} activities={activities} shares={shares} />
+      <ShopContent
+        farm={toFarmData(farm)}
+        products={products}
+        activities={activities}
+        shares={shares}
+        primaryShareId={shares[0]?.id ?? null}
+      />
     </div>
   );
 }

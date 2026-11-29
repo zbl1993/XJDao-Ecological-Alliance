@@ -1,8 +1,10 @@
 import { CATEGORIES, findCat3, getCat1 } from "@/seed/catalog";
 import { FARMS, PRODUCTS, SHARES } from "@/seed/content";
 import type { Farm, Product } from "@/lib/types";
+import type { FarmData } from "@/components/types";
+import { effectiveMarket, farmsForMarket, productsForMarket, type Market } from "@/lib/market";
 
-export type ProductWithFarm = Product & { farmName: string; farmCity: string };
+export type ProductWithFarm = Product & { farmName: string; farmCity: string; farmMarket: Market };
 
 export function getFarm(id: string): Farm | undefined {
   return FARMS.find((f) => f.id === id);
@@ -12,32 +14,100 @@ export function getProduct(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id);
 }
 
-export function withFarm(p: Product): ProductWithFarm {
-  const farm = getFarm(p.farmId);
-  return { ...p, farmName: farm?.name ?? "未知农场", farmCity: farm?.city ?? "" };
+export function toFarmData(farm: Farm): FarmData {
+  return { ...farm, market: effectiveMarket(farm) };
 }
 
-export function productCounts(): Record<string, number> {
+export function withFarm(p: Product): ProductWithFarm {
+  const farm = getFarm(p.farmId);
+  return {
+    ...p,
+    farmName: farm?.name ?? "未知农场",
+    farmCity: farm?.city ?? "",
+    farmMarket: farm ? effectiveMarket(farm) : "rural",
+  };
+}
+
+export function productCounts(market: Market = "eco"): Record<string, number> {
   const counts: Record<string, number> = {};
-  for (const p of PRODUCTS) counts[p.cat3] = (counts[p.cat3] ?? 0) + 1;
+  for (const p of productsForMarket(market)) counts[p.cat3] = (counts[p.cat3] ?? 0) + 1;
   return counts;
 }
 
-export function productsByCat3(cat3: string): ProductWithFarm[] {
-  return PRODUCTS.filter((p) => p.cat3 === cat3).map(withFarm);
+export function productsByCat3(cat3: string, market: Market = "eco"): ProductWithFarm[] {
+  return productsForMarket(market).filter((p) => p.cat3 === cat3).map(withFarm);
 }
 
 export function productsOfFarm(farmId: string): ProductWithFarm[] {
   return PRODUCTS.filter((p) => p.farmId === farmId).map(withFarm);
 }
 
-export function farmsWithShares(): Farm[] {
+export function farmsWithShares(market: Market = "eco"): Farm[] {
   const ids = new Set(SHARES.map((s) => s.farmId));
-  return FARMS.filter((f) => f.csa && ids.has(f.id));
+  return farmsForMarket(market).filter((f) => f.csa && ids.has(f.id));
 }
 
 export function sharesOfFarm(farmId: string) {
   return SHARES.filter((s) => s.farmId === farmId);
+}
+
+export function getShare(id: string) {
+  return SHARES.find((s) => s.id === id) ?? null;
+}
+
+/** 份额在购物车/结算中复用商品行结构 */
+export function shareAsProduct(share: (typeof SHARES)[number]): ProductWithFarm {
+  const farm = getFarm(share.farmId);
+  return {
+    id: share.id,
+    title: share.name,
+    cat3: "CSA份额",
+    priceCents: share.priceCents,
+    unit: "份额",
+    rating: farm?.rating ?? 0,
+    sales: 0,
+    farmId: share.farmId,
+    farmName: farm?.name ?? "未知农场",
+    farmCity: farm?.city ?? "",
+    farmMarket: farm ? effectiveMarket(farm) : "eco",
+    kind: "share",
+  } as ProductWithFarm;
+}
+
+/** 份额配送日历：从下一个配送日开始，按周生成 */
+export type DeliveryPeriodData = {
+  index: number;
+  date: string;
+  month: number;
+  year: number;
+  day: number;
+  status: "delivered" | "upcoming";
+};
+
+export function shareDeliveryPeriods(shareId: string, from: Date = new Date()): DeliveryPeriodData[] {
+  const share = getShare(shareId);
+  if (!share) return [];
+  const countMatch = share.periodLabel.match(/(\d+)\s*期/);
+  const count = countMatch ? Number(countMatch[1]) : 12;
+  const weekday = share.deliveryDays?.[0] ?? 6; // 0=周日，6=周六
+  const start = new Date(from);
+  start.setHours(0, 0, 0, 0);
+  const delta = (weekday - start.getDay() + 7) % 7 || 7;
+  start.setDate(start.getDate() + delta);
+  const periods: DeliveryPeriodData[] = [];
+  for (let i = 0; i < count; i += 1) {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i * 7);
+    periods.push({
+      index: i + 1,
+      date: d.toISOString().slice(0, 10),
+      month: d.getMonth() + 1,
+      year: d.getFullYear(),
+      day: d.getDate(),
+      status: d.getTime() < Date.now() ? "delivered" : "upcoming",
+    });
+  }
+  return periods;
 }
 
 export function productScore(p: Product): number {
@@ -57,25 +127,52 @@ export function sortProductsSeasonalFirst(items: ProductWithFarm[], month = new 
   return [...seasonal.sort(byScore), ...rest.sort(byScore)];
 }
 
-export function catalogData(cat1Key?: string | null) {
-  const cat1List = CATEGORIES.map((c) => ({ id: c.id, name: c.name }));
-  const target = cat1Key ? getCat1(cat1Key) : undefined;
-  const counts = productCounts();
-  const sections = (target?.children ?? []).map((cat2) => ({
-    cat2: cat2.name,
-    cat2Id: cat2.id,
-    items: cat2.items.map((cat3) => ({
-      cat3: cat3.id,
-      name: cat3.name,
-      count: counts[cat3.name] ?? 0,
-      seasonMonths: cat3.seasonMonths,
-    })),
-  }));
-  return { cat1: cat1List, cat1Name: target?.name ?? null, sections, counts };
+/** 首页/目录树：按市场统计供给，只保留有供给的二级分区（规划 §5.3 唯一隐藏条件） */
+export function catalogTree(market: Market = "eco") {
+  const counts = productCounts(market);
+  const cat1 = CATEGORIES.map((c) => ({ id: c.id, name: c.name }));
+  const categories = CATEGORIES.map((cat1Item) => {
+    const children = cat1Item.children
+      .map((cat2) => ({
+        id: cat2.id,
+        name: cat2.name,
+        items: cat2.items.map((cat3) => ({
+          name: cat3.name,
+          seasonMonths: cat3.seasonMonths,
+          count: counts[cat3.name] ?? 0,
+        })),
+      }))
+      .filter((cat2) => cat2.items.some((item) => item.count > 0));
+    const supply = children.reduce((sum, cat2) => sum + cat2.items.reduce((s, i) => s + i.count, 0), 0);
+    return { id: cat1Item.id, name: cat1Item.name, supply, children };
+  });
+  return { cat1, categories };
 }
 
-export function nearbyFarms(limit = 5): Farm[] {
-  return [...FARMS].sort((a, b) => a.distanceKm - b.distanceKm).slice(0, limit);
+export function catalogData(cat1Key: string | null | undefined, market: Market = "eco") {
+  const tree = catalogTree(market);
+  const target = cat1Key ? getCat1(cat1Key) : undefined;
+  const matched = target ? tree.categories.find((c) => c.id === target.id) : undefined;
+  return {
+    cat1: tree.cat1,
+    cat1Name: target?.name ?? null,
+    sections: (matched?.children ?? []).map((c) => ({ cat2: c.name, cat2Id: c.id, items: c.items })),
+    counts: productCounts(market),
+    market,
+  };
+}
+
+export function cat1Supply(market: Market = "eco"): Record<string, number> {
+  const supply: Record<string, number> = {};
+  for (const c of catalogTree(market).categories) supply[c.name] = c.supply;
+  return supply;
+}
+
+export function nearbyFarms(limit = 5, market: Market = "eco"): Farm[] {
+  return farmsForMarket(market)
+    .slice()
+    .sort((a, b) => a.distanceKm - b.distanceKm)
+    .slice(0, limit);
 }
 
 export { CATEGORIES, FARMS, PRODUCTS, SHARES };
