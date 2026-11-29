@@ -45,3 +45,4 @@
 - 第 11 轮：份额详情页加农场色 Hero（份额/认证/信用徽章 + 农场插画 + 农场链接）；验收总表截图更新为最新页面（首页/分类/店铺/CSA/份额/购物车），重新生成 ui-gallery.png。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 12 轮：演示线（3000/master）视觉同步准备——在 worktree `D:\WorkSpace\生态联盟-ui` 分支 `visual-sync-p1` 移植 P1 视觉子集（插画横幅、CSA 竖栏、省级生态联盟全称/定位、蔬果图标、微交互），隔离跑 3002：demo 7/7 + E2E 8/8（预热后）；master 保持冻结未动，截图 `.qa/ui15-demo-sync-home.png`。
 - 第 13 轮：同步分支扩展：富商品卡/FarmCard（stars 分区、价格层级、徽章）、分类页 Hero + CSA 推广条、页头搜索中文占位；3002 预热后 demo 7/7 + E2E 8/8；master 未动。截图 `.qa/ui16-sync-category.png`。
+- 第 14 轮：后台空态统一 AdminEmpty（资质/发货/售后：插图+标题+说明），干净数据下不再是一行灰字；截图 `.qa/ui18-admin-cert-empty.png`。验证 83 PASS / 7/7 / E2E 8/8。

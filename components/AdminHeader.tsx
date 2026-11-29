@@ -84,3 +84,13 @@ export function AdminStats({ items }: { items: { label: string; value: string | 
     </div>
   );
 }
+
+export function AdminEmpty({ icon, title, desc }: { icon: string; title: string; desc: string }) {
+  return (
+    <div className="eco-card px-6 py-14 text-center">
+      <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FBF8F2] text-2xl">{icon}</div>
+      <div className="text-sm font-medium text-[#23272E]">{title}</div>
+      <p className="mx-auto mt-1 max-w-[460px] text-xs leading-6 text-[#9a938a]">{desc}</p>
+    </div>
+  );
+}

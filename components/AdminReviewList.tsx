@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AdminEmpty } from "@/components/AdminHeader";
 
 export type AdminRequestData = {
   id: string;
@@ -58,7 +59,11 @@ export default function AdminReviewList({ requests }: { requests: AdminRequestDa
     <div className="space-y-3">
       {message ? <div className="rounded bg-[#EAF3EE] px-4 py-2 text-sm text-[#2F7D4F]">{message}</div> : null}
       {requests.length === 0 ? (
-        <div className="eco-card px-6 py-12 text-center text-sm text-[#767C85]">暂无待审核申请</div>
+        <AdminEmpty
+          icon="🪪"
+          title="暂无待审核申请"
+          desc="农场在「我的农场资质」提交认证材料后会出现在这里；审核通过即可切换生态市场，驳回需写清原因。"
+        />
       ) : (
         requests.map((r) => (
           <div key={r.id} className="eco-card p-4">

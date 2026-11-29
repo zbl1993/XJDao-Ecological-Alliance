@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AdminEmpty } from "@/components/AdminHeader";
 
 export type AdminOrderData = {
   id: string;
@@ -103,7 +104,11 @@ export default function AdminOrders({ orders }: { orders: AdminOrderData[] }) {
     <div className="space-y-3">
       {message ? <div className="rounded bg-[#EAF3EE] px-4 py-2 text-sm text-[#2F7D4F]">{message}</div> : null}
       {orders.length === 0 ? (
-        <div className="eco-card px-6 py-12 text-center text-sm text-[#767C85]">暂无已支付订单</div>
+        <AdminEmpty
+          icon="📦"
+          title="暂无已支付订单"
+          desc="用户完成稻米或法币支付后订单会出现在这里，可填写承运商与物流单号发货，或标记延迟发货并说明原因。"
+        />
       ) : (
         orders.map((o) => {
           const f = o.fulfillment;
