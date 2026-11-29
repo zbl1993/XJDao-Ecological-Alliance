@@ -48,3 +48,4 @@
 - 第 14 轮：后台空态统一 AdminEmpty（资质/发货/售后：插图+标题+说明），干净数据下不再是一行灰字；截图 `.qa/ui18-admin-cert-empty.png`。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 15 轮：店铺页下半区打磨——份额卡（周期徽章/价格/查看按钮 hover）、门店告示彩色图标卡、用户评价头像+星级卡片；截图 `.qa/ui19-shop-bottom.png`。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 16 轮：演示前归档——`.qa/final/` 28 张最新页面截图 + 验收总表；新增 `DEMO-CHECKLIST.md`（5 分钟检查清单）；更新 MORNING-REPORT / DEMO-EVO 的 UI 状态与截图索引。
+- 第 17 轮：首页「联盟动态」卡片重做（左侧范围色条、日期胶囊、已同步徽章、hover 描边、按钮层级），农场页活动同样生效；截图 `.qa/ui20-activity.png`。验证 83 PASS / 7/7 / E2E 8/8。

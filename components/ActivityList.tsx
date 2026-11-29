@@ -82,31 +82,36 @@ export default function ActivityList({
       </div>
       <div className="space-y-3">
         {activities.length === 0 ? (
-          <div className="rounded-md bg-[#FBF8F2] px-4 py-6 text-center text-sm text-[#767C85]">暂无活动</div>
+          <div className="rounded-xl bg-[#FBF8F2] px-4 py-8 text-center">
+            <div className="mb-1 text-lg">📣</div>
+            <div className="text-sm text-[#767C85]">暂无活动</div>
+          </div>
         ) : null}
         {activities.map((activity) => {
           const state = states[activity.id];
           const syncedUrl = state?.status === "synced" ? state.postUrl : activity.publish.status === "synced" ? activity.publish.postUrl : undefined;
           const needScopeUrl = state?.needScopeUrl;
           return (
-            <article key={activity.id} className="rounded-md border border-[#f0ece2] p-3">
-              <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className={"rounded px-1.5 py-0.5 text-[11px] " + (activity.scope === "alliance" ? "bg-[#EAF3EE] text-[#2F7D4F]" : "bg-[#f7efe3] text-[#8C6A48]")}>
+            <article key={activity.id} className="group relative overflow-hidden rounded-xl border border-[#f0ece2] bg-white p-4 transition duration-200 hover:border-[#2F7D4F]/30 hover:shadow-[0_8px_20px_rgba(35,39,46,0.06)]">
+              <span className={"absolute inset-y-0 left-0 w-[3px] " + (activity.scope === "alliance" ? "bg-[#2F7D4F]" : "bg-[#8C6A48]")} />
+              <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                <span className={"rounded-full px-2 py-0.5 text-[11px] " + (activity.scope === "alliance" ? "bg-[#EAF3EE] text-[#2F7D4F]" : "bg-[#f7efe3] text-[#8C6A48]")}>
                   {activity.scope === "alliance" ? "联盟" : farmName || "农场"}
                 </span>
-                <span className="text-xs text-[#767C85]">{dateLabel(activity.startsAt)}</span>
-                <h3 className="text-sm font-medium text-[#23272E]">{activity.title}</h3>
+                <span className="rounded-full bg-[#FBF8F2] px-2 py-0.5 text-[11px] text-[#8C6A48]">📅 {dateLabel(activity.startsAt)}</span>
+                {syncedUrl ? <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#EAF3EE] px-2 py-0.5 text-[11px] text-[#2F7D4F]">✓ 已同步乡建DAO</span> : null}
               </div>
-              <p className="mb-2 text-xs leading-5 text-[#5F6672]">{activity.summary}</p>
+              <h3 className="text-[15px] font-semibold leading-6 text-[#23272E] transition group-hover:text-[#2F7D4F]">{activity.title}</h3>
+              <p className="mb-2.5 mt-1 text-xs leading-6 text-[#5F6672]">{activity.summary}</p>
               <div className="flex flex-wrap items-center gap-2">
                 {syncedUrl ? (
-                  <a href={syncedUrl} target="_blank" rel="noreferrer" className="eco-btn eco-btn-ghost !py-1 text-xs">
-                    已同步 · 查看帖子
+                  <a href={syncedUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-[#2F7D4F]/35 bg-[#F3F8F4] px-3 py-1 text-xs text-[#2F7D4F] transition hover:border-[#2F7D4F] hover:bg-[#2F7D4F] hover:text-white">
+                    已同步 · 查看帖子 ›
                   </a>
                 ) : !loaded ? (
-                  <span className="text-xs text-[#767C85]">检查登录态…</span>
+                  <span className="animate-pulse rounded bg-[#EFEBE0] px-3 py-1 text-xs text-transparent">加载</span>
                 ) : !me ? (
-                  <a href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/")} className="eco-btn eco-btn-ghost !py-1 text-xs">
+                  <a href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/")} className="rounded-lg border border-[#d8d2c6] bg-white px-3 py-1 text-xs text-[#5F6672] transition hover:border-[#2F7D4F] hover:text-[#2F7D4F]">
                     登录后发布
                   </a>
                 ) : (
@@ -114,7 +119,7 @@ export default function ActivityList({
                     type="button"
                     disabled={pending === activity.id}
                     onClick={() => publish(activity)}
-                    className="eco-btn eco-btn-primary !py-1 text-xs"
+                    className="rounded-lg bg-[#2F7D4F] px-3 py-1 text-xs font-medium text-white transition hover:bg-[#266742] disabled:opacity-60"
                   >
                     {pending === activity.id ? "同步中…" : "发布到 乡建DAO"}
                   </button>
