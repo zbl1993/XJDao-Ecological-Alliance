@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { riceOf, yuan } from "@/lib/cart";
+import ReviewOrderForm from "@/components/ReviewOrderForm";
 
 type OrderData = {
   status: "unpaid" | "paid" | "expired";
@@ -244,6 +245,13 @@ export default function OrderPage() {
           </div>
         )}
       </div>
+
+      {data.status === "paid" ? (
+        <ReviewOrderForm
+          orderId={data.order.id}
+          items={data.order.items.filter((item) => (item as unknown as { kind?: string }).kind !== "share").map((item) => ({ productId: item.productId, title: item.title }))}
+        />
+      ) : null}
 
       <div className="eco-card mb-4 p-4">
         <h2 className="mb-2 text-sm font-semibold">物流状态</h2>

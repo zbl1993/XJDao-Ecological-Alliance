@@ -23,6 +23,11 @@ export type ProductData = {
   kind?: "product" | "share";
   farmAcceptsRice?: boolean;
   farmCreditRating?: "A" | "B" | "C" | "D";
+  quotaLimit?: number;
+  quotaUsed?: number;
+  quotaRemaining?: number;
+  quotaState?: "ON_SALE" | "NEAR_LIMIT" | "LIMITED";
+  quotaMessage?: string;
   id: string;
   title: string;
   cat3: string;

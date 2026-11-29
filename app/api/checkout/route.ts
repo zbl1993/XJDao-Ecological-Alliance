@@ -3,6 +3,7 @@ import { mutate } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { amountRiceFor, buildOrderItems } from "@/lib/orders";
 import { quoteOrderItems } from "@/lib/shipping";
+import { checkQuotaForOrder } from "@/lib/quota";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import { AGREEMENT_VERSION } from "@/lib/legal-content";
@@ -48,6 +49,10 @@ export async function POST(req: NextRequest) {
       { ok: false, error: { code: "share_agreement_required", message: "请先在份额详情页勾选并同意份额电子协议" } },
       { status: 422 },
     );
+  }
+  const quotaCheck = checkQuotaForOrder(built.items);
+  if (!quotaCheck.ok) {
+    return NextResponse.json({ ok: false, error: { code: "limited", message: quotaCheck.message } }, { status: 422 });
   }
   const quote = quoteOrderItems(built.items);
   const amountRice = amountRiceFor(quote.totalCents);

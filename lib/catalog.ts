@@ -15,6 +15,11 @@ export type ProductWithFarm = Product & {
   farmReviewNorm: number;
   farmAcceptsRice: boolean;
   farmCreditRating: "A" | "B" | "C" | "D";
+  quotaLimit?: number;
+  quotaUsed?: number;
+  quotaRemaining?: number;
+  quotaState?: "ON_SALE" | "NEAR_LIMIT" | "LIMITED";
+  quotaMessage?: string;
 };
 
 export function getFarm(id: string): Farm | undefined {

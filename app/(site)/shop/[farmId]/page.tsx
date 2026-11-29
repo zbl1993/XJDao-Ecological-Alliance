@@ -4,6 +4,7 @@ import ShopContent from "@/components/ShopContent";
 import { getFarm, productsOfFarm, sharesOfFarm, sortProductsShopScore, toFarmData } from "@/lib/catalog";
 import { readDb } from "@/lib/db";
 import { REVIEWS } from "@/seed/reviews";
+import { withQuota } from "@/lib/quota";
 import type { ActivityData, FarmData, ProductData } from "@/components/types";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,21 @@ export default async function ShopPage({ params }: { params: Promise<{ farmId: s
   }
 
   const db = readDb();
-  const products = sortProductsShopScore(productsOfFarm(farm.id)) as ProductData[];
+  const handleOf = new Map(db.users.map((u) => [u.id, u.handle]));
+  const dynamicReviews = db.reviews
+    .filter((r) => r.farmId === farm.id && r.status === "approved")
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .map((r) => ({
+      id: r.id,
+      user: handleOf.get(r.sub) ?? r.sub,
+      rating: r.rating,
+      text: r.text,
+      date: new Date(r.createdAt).toISOString().slice(0, 10),
+      channel: "online",
+    }));
+  const reviewList = [...dynamicReviews, ...REVIEWS.filter((r) => r.farmId === farm.id)];
+  const shopSorted = sortProductsShopScore(withQuota(productsOfFarm(farm.id)));
+  const products = [...shopSorted.filter((p) => p.quotaState !== "LIMITED"), ...shopSorted.filter((p) => p.quotaState === "LIMITED")] as ProductData[];
   const activities: ActivityData[] = db.activities
     .filter((a) => a.scope === "farm" && a.farmId === farm.id)
     .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
@@ -58,7 +73,7 @@ export default async function ShopPage({ params }: { params: Promise<{ farmId: s
         activities={activities}
         shares={shares}
         primaryShareId={shares[0]?.id ?? null}
-        reviews={REVIEWS.filter((r) => r.farmId === farm.id)}
+        reviews={reviewList}
       />
       <FarmScoreExplainer farm={farm} />
     </div>

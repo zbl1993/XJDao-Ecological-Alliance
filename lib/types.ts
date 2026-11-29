@@ -272,6 +272,19 @@ export type MockPost = {
   idemKey: string;
 };
 
+export type ReviewRecord = {
+  id: string;
+  orderId: string;
+  sub: string;
+  farmId: string;
+  productId: string;
+  rating: number;
+  text: string;
+  channel: "online" | "offline";
+  createdAt: number;
+  status: "approved" | "hidden";
+};
+
 export type CertRequest = {
   id: string;
   farmId: string;
@@ -308,6 +321,7 @@ export type Db = {
   certRequests: CertRequest[];
   farmOverrides: FarmOverride[];
   afterSales: AfterSalesRequest[];
+  reviews: ReviewRecord[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

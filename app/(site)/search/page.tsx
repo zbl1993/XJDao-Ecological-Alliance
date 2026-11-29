@@ -3,6 +3,7 @@ import FarmCard from "@/components/FarmCard";
 import ProductCard from "@/components/ProductCard";
 import { marketLabel, resolveMarket } from "@/lib/market";
 import { searchWithOtherMarket } from "@/lib/search";
+import { withQuota } from "@/lib/quota";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,9 @@ export default async function SearchPage({
   const market = await resolveMarket(sp);
   const q = (sp.q ?? "").trim();
   const result = q ? searchWithOtherMarket(q, market) : null;
+  if (result) {
+    result.current.products = withQuota(result.current.products);
+  }
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-6">

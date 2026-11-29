@@ -13,6 +13,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DB_FILE = process.env.DB_FILE || (BASE.includes(":3001") ? "db.evo.json" : "db.json");
 const DB_PATH = path.join(ROOT, "data", DB_FILE);
 
+function mutateDb(fn) {
+  const db = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
+  fn(db);
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
+}
+
 function ensureWallet(sub = "aaron", balance = 20000) {
   const db = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
   const wallet = db.mock.wallets.find((w) => w.sub === sub);
@@ -287,6 +293,14 @@ async function main() {
     check(shop.text.includes("配送与运费") && shop.text.includes("运费模板"), "M6 商品页展示配送与运费信息");
     check(shop.text.includes("用户评价（只读）") && shop.text.includes("会员 小禾"), "P3/P4 商品页展示只读评价");
     check(shop.text.includes("分享Ta的农场") && shop.text.includes("天下为公"), "P4 分享主图入口（含天下为公）");
+
+    const reviewText = "菠菜很新鲜，配送也准时（" + Date.now() + "）";
+    const review = await postJson("/api/reviews", { orderId, productId: "p001", rating: 5, text: reviewText }, aaron);
+    check(review.status === 200 && review.json?.ok, "评价：已购用户可提交");
+    const reviewAgain = await postJson("/api/reviews", { orderId, productId: "p001", rating: 4, text: "重复评价" }, aaron);
+    check(reviewAgain.status === 409, "评价：同一商品不能重复评价");
+    const shop2 = await get("/shop/farm1");
+    check(shop2.text.includes("菠菜很新鲜，配送也准时"), "评价：新评价展示在店铺页");
   } catch (e) {
     check(false, "M6", e.message);
   }
@@ -365,6 +379,43 @@ async function main() {
     check(feedback.status === 200 && feedback.text.includes("提交反馈"), "P5e 反馈页");
   } catch (e) {
     check(false, "排序/P5", e.message);
+  }
+
+  // ---------- 额度/限售（LIMITED） ----------
+  try {
+    const fixtureId = "ord_quota_fixture_" + Date.now();
+    mutateDb((db) => {
+      db.orders.push({
+        id: fixtureId,
+        userId: "fixture-user",
+        items: [{ kind: "product", productId: "p010", title: "紫长茄", priceCents: 1080, qty: 2, unit: "500g", farmId: "farm2", farmName: "苍山脚下小院", cat3: "茄子" }],
+        amountCents: 2160,
+        goodsCents: 2160,
+        shippingFeeCents: 0,
+        totalCents: 2160,
+        status: "paid",
+        channel: "rice",
+        ricePaymentId: null,
+        transactionId: "fixture_tx_" + Date.now(),
+        fulfillmentStatus: "pending",
+        fulfillment: { status: "pending" },
+        createdAt: Date.now(),
+        paidAt: Date.now(),
+      });
+    });
+    try {
+      const limitedPage = await get("/category/" + encodeURIComponent("茄子"));
+      check(limitedPage.text.includes("已达约定销售量") && limitedPage.text.includes("该份额农场已达联盟约定销售量"), "额度：受限商品标灰后移 + 精确提示文案");
+      const jar = await loginAs("aaron");
+      const blocked = await postJson("/api/checkout", { items: [{ productId: "p010", qty: 1 }], payWith: "rice", agreed: true }, jar);
+      check(blocked.status === 422 && blocked.json?.error?.code === "limited", "额度：受限商品不能下单", "status=" + blocked.status);
+    } finally {
+      mutateDb((db) => {
+        db.orders = db.orders.filter((o) => o.id !== fixtureId);
+      });
+    }
+  } catch (e) {
+    check(false, "额度", e.message);
   }
 }
 

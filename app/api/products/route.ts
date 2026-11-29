@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { productsByCat3, productsOfFarm, shareAsProduct, sortProductsSeasonalFirst, withFarm } from "@/lib/catalog";
 import { marketFromRequest, productsForMarket } from "@/lib/market";
+import { withQuota } from "@/lib/quota";
 import { SHARES } from "@/seed/content";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export async function GET(req: NextRequest) {
     if (needle) items = items.filter((p) => p.title.includes(needle) || p.cat3.includes(needle));
   }
   items = sortProductsSeasonalFirst(items);
+  items = withQuota(items);
   if (withShares) {
     const shareItems = SHARES.filter((s) => market === "eco").map(shareAsProduct);
     items = [...items, ...shareItems];

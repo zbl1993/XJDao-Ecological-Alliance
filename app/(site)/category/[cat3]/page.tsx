@@ -4,6 +4,7 @@ import ProductCard from "@/components/ProductCard";
 import SortBar from "@/components/SortBar";
 import { findCat3, nearbyFarms, productsByCat3, sortProducts, toFarmData, type SortKey } from "@/lib/catalog";
 import { marketLabel, resolveMarket } from "@/lib/market";
+import { withQuota } from "@/lib/quota";
 import type { ProductData } from "@/components/types";
 
 export const dynamic = "force-dynamic";
@@ -42,8 +43,10 @@ export default async function CategoryPage({
     );
   }
 
-  const baseItems = productsByCat3(found.cat3.name, market);
-  const items = sortProducts(baseItems, sortKey, order) as ProductData[];
+  const baseItems = withQuota(productsByCat3(found.cat3.name, market));
+  const sorted = sortProducts(baseItems, sortKey, order);
+  // 硬性规则：受限商品一律排在未受限之后（规划 §7.1）
+  const items = [...sorted.filter((p) => p.quotaState !== "LIMITED"), ...sorted.filter((p) => p.quotaState === "LIMITED")] as ProductData[];
   const selfPath = "/category/" + encodeURIComponent(found.cat3.name);
   const hrefFor = (extra: Record<string, string>) => {
     const params = new URLSearchParams();
