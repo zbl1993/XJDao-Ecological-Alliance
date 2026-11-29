@@ -145,8 +145,8 @@ async function main() {
     check((ruralVeg.json?.data?.sections ?? []).length > 0, "M2 农家市场按供给渲染分类");
     const ruralHome = await get("/?market=rural&switched=1");
     check(ruralHome.text.includes("彝乡果园"), "M2 切换农家市场后数据生效");
-    const ruralTomato = await get("/category/" + encodeURIComponent("西红柿") + "?market=rural");
-    check(ruralTomato.text.includes("暂无供给"), "M2 切换市场无供给提示");
+    const ruralEmpty = await get("/category/" + encodeURIComponent("亚麻床单") + "?market=rural");
+    check(ruralEmpty.text.includes("暂无供给"), "M2 切换市场无供给提示");
     const ruralCsa = await get("/csa?market=rural");
     check(ruralCsa.text.includes("CSA 份额只对持有效认证的生态农场开放"), "M2 农家市场不提供 CSA 份额");
     const ecoApple = await getJson("/api/products?cat3=" + encodeURIComponent("苹果") + "&market=eco");

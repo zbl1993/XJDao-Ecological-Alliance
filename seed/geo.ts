@@ -291,18 +291,18 @@ for (const province of GEO) {
 const RURAL_CAT3 = ["大白菜", "小白菜", "萝卜", "土豆", "番薯", "西红柿", "黄瓜", "南瓜", "玉米", "干豆角", "土鸡蛋", "鸭蛋", "蜂蜜", "红薯干", "大米", "花生油", "苹果", "梨", "草莓", "香菇", "木耳", "笋干", "梅干菜", "大蒜", "姜", "辣椒面", "花椒", "茶叶"];
 export const GEN_RURAL_PRODUCTS: Product[] = [];
 let ruralProductSeq = 1001;
-for (const farm of GEN_RURAL_FARMS) {
-  const count = 2 + (ruralProductSeq % 2);
-  for (let k = 0; k < count; k += 1) {
-    const cat3 = RURAL_CAT3[(ruralProductSeq * 3 + k * 7) % RURAL_CAT3.length];
+for (let catIdx = 0; catIdx < RURAL_CAT3.length; catIdx += 1) {
+  const cat3 = RURAL_CAT3[catIdx];
+  for (let k = 0; k < 5; k += 1) {
+    const farm = GEN_RURAL_FARMS[(catIdx * 7 + k * 11) % GEN_RURAL_FARMS.length];
     GEN_RURAL_PRODUCTS.push({
       id: "rp" + ruralProductSeq,
-      title: "农家" + cat3 + (k === 0 ? "" : "·土法装"),
+      title: "农家" + cat3 + (k === 0 ? "" : k === 1 ? "·土法装" : k === 2 ? "·家庭装" : k === 3 ? "·老品种" : "·散装"),
       cat3,
-      priceCents: 600 + ((ruralProductSeq * 37 + k * 53) % 4200),
-      unit: ["500g", "份", "袋", "盒"][ruralProductSeq % 4],
-      rating: Number((4.2 + (ruralProductSeq % 5) * 0.1).toFixed(1)),
-      sales: 10 + (ruralProductSeq % 120),
+      priceCents: 600 + ((catIdx * 137 + k * 217) % 4200),
+      unit: ["500g", "份", "袋", "盒", "斤"][k],
+      rating: Number((4.2 + ((catIdx + k) % 5) * 0.1).toFixed(1)),
+      sales: 10 + ((catIdx * 17 + k * 23) % 120),
       farmId: farm.id,
     });
     ruralProductSeq += 1;
