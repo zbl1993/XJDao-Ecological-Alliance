@@ -40,31 +40,30 @@ export default function AppHeader() {
 
   return (
     <header className="border-b border-[#ece6da] bg-white">
-      <div className="mx-auto flex max-w-[1600px] items-center gap-6 px-6 py-3">
+      <div className="mx-auto grid max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-2.5 lg:py-3">
+        {/* 商标：图标在上、标语在下，不含站名 */}
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-3"
+          className="col-start-1 flex flex-col items-center justify-self-start"
           aria-label="生态联盟 · 守护边界，共同成长"
           title="生态联盟 · 守护边界，共同成长"
         >
-          <BrandMark className="h-11 w-11 shrink-0 sm:h-[56px] sm:w-[56px]" />
-          <span className="flex flex-col gap-[6px] sm:gap-[7px]">
-            <span className="whitespace-nowrap text-[24px] font-semibold leading-none text-[#23272E] sm:text-[30px]">
-              生态联盟
-            </span>
-            <span className="whitespace-nowrap text-[10.5px] leading-none tracking-[0.14em] text-[#A8630F] sm:text-[12px] sm:tracking-[0.18em]">
-              守护边界，共同成长
-            </span>
+          <BrandMark className="h-9 w-9 shrink-0 sm:h-11 sm:w-11 lg:h-[52px] lg:w-[52px]" />
+          <span className="mt-1.5 whitespace-nowrap text-[9px] leading-none tracking-[0.1em] text-[#A8630F] sm:text-[10px] sm:tracking-[0.14em] lg:mt-2 lg:text-[12.5px] lg:tracking-[0.2em]">
+            守护边界，共同成长
           </span>
         </Link>
 
-        <div className="hidden flex-1 items-center gap-2 text-xs text-[#5F6672] lg:flex">
-          <span className="rounded-full bg-[#EAF3EE] px-2 py-1 text-[#2F7D4F]">🛡 您可以相信这里所有产品的安全问题</span>
-          <span className="rounded-full bg-[#f7efe3] px-2 py-1 text-[#8C6A48]">共同监督，助力小农（农家市场已开放）</span>
-        </div>
+        {/* 网站名：顶部居中 */}
+        <Link
+          href="/"
+          className="col-start-2 justify-self-center whitespace-nowrap text-[18px] font-semibold leading-none text-[#23272E] sm:text-[24px] md:text-[26px] lg:text-[30px]"
+        >
+          生态联盟
+        </Link>
 
-        <nav className="ml-auto flex items-center gap-4 text-sm">
-          <div className="group relative">
+        <nav className="col-start-3 flex items-center gap-4 justify-self-end whitespace-nowrap text-sm">
+          <div className="group relative hidden md:block">
             <button type="button" className="flex items-center gap-1 text-[#5F6672] transition hover:text-[#2F7D4F]" aria-haspopup="menu">
               <span>我的CSA份额</span>
               <span className="text-[10px] transition group-hover:rotate-180">▾</span>
@@ -86,7 +85,7 @@ export default function AppHeader() {
               </Link>
             </div>
           </div>
-          <Link href="/messages" className="flex items-center text-[#5F6672] hover:text-[#2F7D4F]" title="消息（站内信）">
+          <Link href="/messages" className="hidden items-center text-[#5F6672] hover:text-[#2F7D4F] sm:flex" title="消息（站内信）">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.7 21a2 2 0 0 1-3.4 0" />
@@ -95,7 +94,7 @@ export default function AppHeader() {
           {me ? (
             <Link
               href="/me"
-              className="flex items-center gap-2 rounded-full border border-[#d8d2c6] px-3 py-1.5 text-[#23272E] hover:border-[#2F7D4F]"
+              className="flex items-center gap-2 whitespace-nowrap rounded-full border border-[#d8d2c6] px-3 py-1.5 text-[#23272E] hover:border-[#2F7D4F]"
               title={"sub: " + me.sub + " · 登录方式：乡建DAO"}
             >
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EAF3EE] text-xs text-[#2F7D4F]">
@@ -106,7 +105,7 @@ export default function AppHeader() {
           ) : (
             <a
               href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/me")}
-              className="eco-btn eco-btn-primary"
+              className="eco-btn eco-btn-primary whitespace-nowrap"
             >
               乡建DAO 登录
             </a>
@@ -116,6 +115,10 @@ export default function AppHeader() {
 
       <div className="border-t border-[#f5f0e6] bg-[#FDFBF6]">
         <div className="mx-auto flex max-w-[1600px] items-center gap-6 px-6 py-2">
+          <div className="hidden shrink-0 items-center gap-2 text-xs text-[#5F6672] xl:flex">
+            <span className="rounded-full bg-[#EAF3EE] px-2 py-1 text-[#2F7D4F]">🛡 您可以相信这里所有产品的安全问题</span>
+            <span className="rounded-full bg-[#f7efe3] px-2 py-1 text-[#8C6A48]">共同监督，助力小农（农家市场已开放）</span>
+          </div>
           <form action="/search" className="relative flex-1">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#767C85]">🔍</span>
             <input type="hidden" name="market" value={market} />

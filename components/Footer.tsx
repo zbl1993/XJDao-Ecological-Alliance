@@ -7,11 +7,12 @@ export default function Footer() {
       <div className="mx-auto max-w-[1600px] px-6 py-8">
         <div className="flex flex-wrap gap-x-16 gap-y-8">
           <div className="min-w-[260px] max-w-[360px]">
-            <div className="flex items-center gap-2.5">
-              <BrandMark className="h-9 w-9" />
-              <span className="text-lg font-semibold text-[#23272E]">生态联盟</span>
+            {/* 商标：图标在上、标语在下 */}
+            <div className="flex flex-col items-start gap-1.5">
+              <BrandMark className="h-10 w-10" />
+              <span className="text-[11px] leading-none tracking-[0.16em] text-[#A8630F]">守护边界，共同成长</span>
             </div>
-            <p className="mt-2 text-xs leading-6 text-[#767C85]">守护边界，共同成长。让独立生态农场以组织的方式获得传播、交易与技术能力。</p>
+            <p className="mt-3 text-xs leading-6 text-[#767C85]">生态联盟让独立生态农场以组织的方式获得传播、交易与技术能力。</p>
             <p className="mt-2 text-[11px] text-[#7a746a]">演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</p>
           </div>
 
