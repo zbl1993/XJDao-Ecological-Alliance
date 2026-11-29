@@ -1,7 +1,7 @@
 # 早上好 · 项目状态报告（08:00 验收用）
 
 > 生成时间：2026-11-30 02:20（开发线 agent 自动整理）
-> 一句话：**演示线冻结可演示三条基础演示；开发线已把 ROADMAP M1~M8 全部做完并跑通 81 项自动验收。**
+> 一句话：**演示线冻结可演示三条基础演示；开发线已把 ROADMAP M1~M8 全部做完并跑通 83 项自动验收。**
 
 ## 一、两条线
 
@@ -18,7 +18,7 @@
 | --- | --- |
 | 演示线三演示 `verify-demo.mjs`（3000，冻结时） | 7/7 PASS，exit 0 |
 | 开发线三演示 `verify-demo.mjs`（3001） | 7/7 PASS，exit 0 |
-| 开发线 ROADMAP `verify-roadmap.mjs`（3001） | **81 PASS / 0 FAIL**（M1~M8 + 排序 + P5 + 售后 + 分享/评价） |
+| 开发线 ROADMAP `verify-roadmap.mjs`（3001） | **83 PASS / 0 FAIL**（M1~M8 + 排序 + P5 + 售后 + 分享/评价） |
 | 浏览器端到端（Edge headless + CDP，3001） | 8/8 PASS，控制台未捕获异常 = 0 |
 | 生产构建 `next build`（开发线） | 成功：13 个静态页 + 全部动态路由，0 error |
 | 类型检查 `tsc --noEmit`（两条线） | 0 error |

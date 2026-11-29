@@ -269,6 +269,11 @@ async function main() {
     const notAdminShip = await postJson("/api/admin/orders/" + orderId + "/ship", { carrier: "x", trackingNo: "123456" }, aaron);
     check(notAdminShip.status === 403, "M6 非运营账号不能发货");
     const lisi = await loginAs("lisi");
+    const delay = await postJson("/api/admin/orders/" + orderId + "/ship", { action: "delay", reason: "产区暴雨导致道路中断，预计延迟 1 天" }, lisi);
+    check(delay.status === 200 && delay.json?.data?.status === "delayed", "M6 商户可延迟发货并填原因");
+    const delayed = (await getJson("/api/orders/" + orderId, aaron)).json;
+    check(delayed?.data?.fulfillment?.status === "delayed" && String(delayed?.data?.fulfillment?.delayReason ?? "").includes("暴雨"), "M6 用户端可见延迟发货原因");
+
     const ship = await postJson("/api/admin/orders/" + orderId + "/ship", { carrier: "顺丰（演示）", trackingNo: "SF1234567890" }, lisi);
     check(ship.status === 200 && ship.json?.data?.status === "shipped", "M6 运营发货成功");
     const shipped = (await getJson("/api/orders/" + orderId, aaron)).json;

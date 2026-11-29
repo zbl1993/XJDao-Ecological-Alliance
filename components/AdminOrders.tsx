@@ -12,10 +12,10 @@ export type AdminOrderData = {
   shippingFeeCents: number;
   totalCents: number;
   status: string;
-  fulfillment: { status: string; carrier?: string; trackingNo?: string; shippedAt?: number };
+  fulfillment: { status: string; carrier?: string; trackingNo?: string; shippedAt?: number; delayReason?: string };
 };
 
-const STATUS_LABEL: Record<string, string> = { pending: "待发货", shipped: "已发货", delivered: "已签收" };
+const STATUS_LABEL: Record<string, string> = { pending: "待发货", delayed: "延迟发货", shipped: "已发货", delivered: "已签收", refunding: "退款处理中" };
 
 export default function AdminOrders({ orders }: { orders: AdminOrderData[] }) {
   const router = useRouter();
@@ -43,6 +43,31 @@ export default function AdminOrders({ orders }: { orders: AdminOrderData[] }) {
         router.refresh();
       } else {
         setMessage(json?.error?.message || "发货失败");
+      }
+    } catch {
+      setMessage("网络异常");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function delay(id: string) {
+    const reason = window.prompt("延迟发货原因（将展示给用户）", "产区暴雨导致道路中断，预计延迟 1 天发货");
+    if (reason === null) return;
+    setBusy(id);
+    setMessage(null);
+    try {
+      const res = await fetch("/api/admin/orders/" + id + "/ship", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "delay", reason }),
+      });
+      const json = await res.json().catch(() => null);
+      if (json?.ok) {
+        setMessage("已标记延迟发货：" + reason);
+        router.refresh();
+      } else {
+        setMessage(json?.error?.message || "操作失败");
       }
     } catch {
       setMessage("网络异常");
@@ -111,11 +136,15 @@ export default function AdminOrders({ orders }: { orders: AdminOrderData[] }) {
                   <button type="button" disabled={busy === o.id} onClick={() => ship(o.id)} className="eco-btn eco-btn-primary !py-1.5 text-xs">
                     {busy === o.id ? "处理中…" : "发货"}
                   </button>
+                  <button type="button" disabled={busy === o.id} onClick={() => delay(o.id)} className="eco-btn eco-btn-ghost !py-1.5 text-xs">
+                    延迟发货
+                  </button>
                 </div>
               ) : (
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#5F6672]">
                   <span>承运商：{f.carrier ?? "-"}</span>
                   <span className="font-mono">单号：{f.trackingNo ?? "-"}</span>
+                  {f.delayReason ? <span>延迟原因：{f.delayReason}</span> : null}
                   {f.status === "shipped" ? (
                     <button type="button" disabled={busy === o.id} onClick={() => deliver(o.id)} className="eco-btn eco-btn-ghost !py-1 text-xs">
                       标记签收

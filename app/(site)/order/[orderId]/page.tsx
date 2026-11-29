@@ -257,7 +257,7 @@ export default function OrderPage() {
         <h2 className="mb-2 text-sm font-semibold">物流状态</h2>
         {(() => {
           const f = data.fulfillment ?? { status: "pending" };
-          const labels: Record<string, string> = { pending: "待发货", shipped: "已发货", delivered: "已签收", refunding: "退款处理中" };
+          const labels: Record<string, string> = { pending: "待发货", delayed: "延迟发货", shipped: "已发货", delivered: "已签收", refunding: "退款处理中" };
           return (
             <div className="space-y-1 text-sm">
               <div className="flex justify-between">

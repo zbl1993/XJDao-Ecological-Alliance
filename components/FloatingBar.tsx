@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Toast from "@/components/Toast";
 
 const ITEMS = [
@@ -13,6 +13,17 @@ const ITEMS = [
 
 export default function FloatingBar() {
   const [toast, setToast] = useState<string | null>(null);
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    fetch("/api/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const orders = j?.data?.orders ?? [];
+        setUnread(orders.filter((o: { status: string }) => o.status === "paid").length);
+      })
+      .catch(() => setUnread(0));
+  }, []);
 
   return (
     <>
@@ -24,7 +35,12 @@ export default function FloatingBar() {
               href={item.href}
               className="flex flex-col items-center gap-1 border-b border-[#f0ece2] py-4 text-xs text-[#5F6672] last:border-b-0 hover:bg-[#EAF3EE] hover:text-[#2F7D4F]"
             >
-              <span className="text-lg leading-none">{item.icon}</span>
+              <span className="relative text-lg leading-none">
+                {item.icon}
+                {item.key === "message" && unread > 0 ? (
+                  <span className="absolute -right-2 -top-1 h-2 w-2 rounded-full bg-[#E08A2E]" title={unread + " 条未读消息"} />
+                ) : null}
+              </span>
               <span>{item.label}</span>
             </Link>
           ) : (

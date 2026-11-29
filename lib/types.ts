@@ -39,7 +39,7 @@ export type ShippingLine = {
 };
 
 export type OrderFulfillment = {
-  status: "pending" | "shipped" | "delivered" | "refunding";
+  status: "pending" | "delayed" | "shipped" | "delivered" | "refunding";
   carrier?: string;
   trackingNo?: string;
   shippedAt?: number;
