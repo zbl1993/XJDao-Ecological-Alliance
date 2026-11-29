@@ -1,0 +1,31 @@
+# 数据结构完善/补齐台账（完整版 → 演示线）
+
+> 目标：逐项补齐完整版各业务域的数据结构；每完成一项：tsc/预热/回归（83 PASS + 7/7 + E2E 8/8）→ **fast-forward 合并到演示线 master** → 在 3000 复验 → 记录本台账。
+> 合并方式：`git -C "D:\WorkSpace\生态联盟" merge --ff-only evolution`，随后重置/回填演示线数据并复验。
+
+## 完成项
+
+| # | 数据域 | 结构 | 状态 | 合并 | 证据 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 通知 / 站内信 | `Notification` + `Db.notifications`：userId/sub/type/title/body/orderId/readAt/createdAt/channel/meta | ✅ | 2026-11-30 | 支付/发货/延迟/签收/售后提交/售后审核自动写入；`GET/POST /api/notifications`；消息页改为读结构 + 全部标记已读；悬浮条未读数；旧库 migrate 自动回填。截图 `.qa/data-ntf-messages.png` |
+
+## 待补齐（按顺序）
+
+| # | 数据域 | 计划结构 | 说明 |
+| --- | --- | --- | --- |
+| 2 | 订单状态事件 | `OrderEvent`（orderId/type/at/actor/meta）+ 时间线由事件派生 | 替代从 paidAt/shippedAt 推断；下单/支付/发货/延迟/签收/售后各写事件 |
+| 3 | 售后处理历史 | `AfterSalesRequest.history: {status,at,reviewerSub,reply}[]` | 保留多次流转，而非只存最终状态 |
+| 4 | 额度/限售 | `QuotaRule` + `QuotaUsage` 落库（productId/limit/used/period） | 目前配额在 seed 静态表 + 按销量计算 |
+| 5 | 佣金结算 | `CommissionSettlement`（month/rows/totals/exportedAt） | 月结快照，支持历史月对账 |
+| 6 | 认证历史 | `CertificationHistory`（farmId/snapshot/at/reviewer） | 认证申请与审核留痕 |
+| 7 | 通知偏好 | `NotificationPreference`（userId/channel/type/enabled） | 站内信/短信/推送开关 |
+| 8 | 配送计划实例 | `DeliverySchedule`（shareId/orderId/period/plannedAt/actualAt/status） | 份额配送日历落库 |
+| 9 | 搜索别名 | 将 `seed/aliases.ts` 落库 `SearchAlias`，支持后台维护 | 当前为静态数组 |
+| 10 | 合规文档 | `LegalDocument` 结构化（version/effectiveAt/sections[]） | 当前为 TS 常量 |
+
+## 合并与回滚
+
+- 演示线 master 与 evolution 同源，可 fast-forward；每次合并后在 3000 跑：
+  `node scripts/warm-routes.mjs http://127.0.0.1:3000` → `verify-demo` → `verify-roadmap` → `browser-e2e`。
+- 数据结构新增一律带 migrate 默认值/回填，确保旧 `data/db.json` 可直接升级。
+- 回滚：`git -C "D:\WorkSpace\生态联盟" reset --hard <上一提交>`，重启 3000。

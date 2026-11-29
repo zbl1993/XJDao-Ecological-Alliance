@@ -3,6 +3,7 @@ import { mutate, readDb } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { newId } from "@/lib/util";
 import type { AfterSalesRequest } from "@/lib/types";
+import { appendNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
   };
   await mutate((d) => {
     d.afterSales.push(record);
+    appendNotification(d, {
+      userId: user.id,
+      sub: user.sub,
+      type: "aftersales",
+      title: "售后申请已提交",
+      body: "订单 " + orderId + " 的售后申请已进入处理中，联盟将在 48 小时内审核。原因：" + record.reason,
+      orderId,
+      createdAt: record.createdAt,
+    });
   });
   return NextResponse.json({ ok: true, data: { id: record.id, status: "pending" } });
 }

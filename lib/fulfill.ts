@@ -2,6 +2,7 @@ import { mutate, readDb } from "@/lib/db";
 import { getIntent, verifyPaid, type RiceIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import type { VerifyChecks } from "@/lib/types";
+import { appendNotification } from "@/lib/notifications";
 
 export type ReconcileStatus = "paid" | "pending" | "expired" | "verify_failed" | "unknown";
 
@@ -45,7 +46,20 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
     const count = await mutate((d) => {
       const o = d.orders.find((x) => x.id === orderId);
       const a = d.paymentAttempts.find((x) => x.id === attempt.id);
-      if (o && o.status === "unpaid") o.status = "expired";
+      const user = o ? d.users.find((u) => u.id === o.userId) : undefined;
+      if (o && o.status === "unpaid") {
+        o.status = "expired";
+        if (user) {
+          appendNotification(d, {
+            userId: user.id,
+            sub: user.sub,
+            type: "payment",
+            title: "支付已过期",
+            body: "订单 " + orderId + " 的支付单已过期，可回到结算页重新发起支付。",
+            orderId,
+          });
+        }
+      }
       if (a && a.status === "pending") a.status = "expired";
       return d.deliveries.filter((x) => x.orderId === orderId).length;
     });
@@ -73,7 +87,20 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
       const o = d.orders.find((x) => x.id === orderId);
       if (!o) return 0;
       o.lastVerification = { ok: false, checks: verdict.checks, at: Date.now() };
-      if (expired && o.status === "unpaid") o.status = "expired";
+      if (expired && o.status === "unpaid") {
+        o.status = "expired";
+        const user = d.users.find((u) => u.id === o.userId);
+        if (user) {
+          appendNotification(d, {
+            userId: user.id,
+            sub: user.sub,
+            type: "payment",
+            title: "支付已过期",
+            body: "订单 " + orderId + " 的支付单已过期，可回到结算页重新发起支付。",
+            orderId,
+          });
+        }
+      }
       return d.deliveries.filter((x) => x.orderId === orderId).length;
     });
     if (intent.status === "pending") {
@@ -105,6 +132,19 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
     a.status = "succeeded";
     a.transactionId = tx;
     d.deliveries.push({ id: newId("dlv_"), orderId, attemptId: a.id, transactionId: tx, at: Date.now() });
+    const buyer = d.users.find((u) => u.id === o.userId);
+    if (buyer) {
+      appendNotification(d, {
+        userId: buyer.id,
+        sub: buyer.sub,
+        type: "payment",
+        title: "支付成功",
+        body: "订单 " + orderId + " 已支付并交付，五项核验通过，农场将按承诺时效发货。",
+        orderId,
+        createdAt: o.paidAt,
+        meta: { transactionId: tx },
+      });
+    }
     return { delivered: true, count: deliveries + 1, tx };
   });
 

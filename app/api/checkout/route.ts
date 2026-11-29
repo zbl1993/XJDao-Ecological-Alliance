@@ -6,6 +6,7 @@ import { quoteOrderItems } from "@/lib/shipping";
 import { checkQuotaForOrder } from "@/lib/quota";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
+import { appendNotification } from "@/lib/notifications";
 import { AGREEMENT_VERSION } from "@/lib/legal-content";
 import { mode as xjdaoMode } from "@/lib/xjdao";
 import crypto from "node:crypto";
@@ -108,6 +109,18 @@ export async function POST(req: NextRequest) {
         transactionId: fiatTx,
         at: now,
       });
+      const buyer = db.users.find((u) => u.id === session.userId);
+      if (buyer) {
+        appendNotification(db, {
+          userId: buyer.id,
+          sub: buyer.sub,
+          type: "payment",
+          title: "支付成功",
+          body: "订单 " + orderId + " 已通过法币通道支付成功（演示 mock），农场将按承诺时效发货。",
+          orderId,
+          createdAt: now,
+        });
+      }
     });
     return NextResponse.json({
       ok: true,
@@ -159,6 +172,18 @@ export async function POST(req: NextRequest) {
       expiresAt: now + 30 * 60 * 1000,
       createdAt: now,
     });
+    const buyer = db.users.find((u) => u.id === session.userId);
+    if (buyer) {
+      appendNotification(db, {
+        userId: buyer.id,
+        sub: buyer.sub,
+        type: "payment",
+        title: "订单待支付",
+        body: "订单 " + orderId + " 已创建，请在 30 分钟内完成稻米支付。",
+        orderId,
+        createdAt: now,
+      });
+    }
   });
 
   let intent;

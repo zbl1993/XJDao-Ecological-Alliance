@@ -61,12 +61,9 @@ export default function FloatingBar() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/me", { cache: "no-store" })
+    fetch("/api/notifications", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((j) => {
-        const orders = j?.data?.orders ?? [];
-        setUnread(orders.filter((o: { status: string }) => o.status === "paid").length);
-      })
+      .then((j) => setUnread(Number(j?.data?.unread ?? 0)))
       .catch(() => setUnread(0));
   }, []);
 

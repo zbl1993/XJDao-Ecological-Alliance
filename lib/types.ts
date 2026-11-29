@@ -304,6 +304,22 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type NotificationType = "payment" | "logistics" | "aftersales" | "system";
+
+export type Notification = {
+  id: string;
+  userId: string;
+  sub: string;
+  type: NotificationType;
+  title: string;
+  body: string;
+  orderId?: string;
+  readAt: number | null;
+  createdAt: number;
+  channel: "inbox" | "sms" | "push";
+  meta?: Record<string, string | number | boolean>;
+};
+
 export type FarmOverride = {
   farmId: string;
   marketChoice?: "eco" | "rural";
@@ -322,6 +338,7 @@ export type Db = {
   farmOverrides: FarmOverride[];
   afterSales: AfterSalesRequest[];
   reviews: ReviewRecord[];
+  notifications: Notification[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mutate, readDb } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
+import { appendNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,17 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
       const target = d.orders.find((o) => o.id === orderId);
       if (!target) return;
       target.fulfillment = { ...(target.fulfillment ?? { status: "pending" }), status: "delayed", delayReason: reason.slice(0, 120) };
+      const buyer = d.users.find((u) => u.id === target.userId);
+      if (buyer) {
+        appendNotification(d, {
+          userId: buyer.id,
+          sub: buyer.sub,
+          type: "logistics",
+          title: "延迟发货",
+          body: "订单 " + orderId + " 延迟发货：" + reason.slice(0, 120) + "。",
+          orderId,
+        });
+      }
     });
     return NextResponse.json({ ok: true, data: { orderId, status: "delayed", reason } });
   }
@@ -44,6 +56,17 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
       if (!target) return;
       target.fulfillment = { status: "shipped", carrier, trackingNo, shippedAt: Date.now() };
       target.fulfillmentStatus = "done";
+      const buyer = d.users.find((u) => u.id === target.userId);
+      if (buyer) {
+        appendNotification(d, {
+          userId: buyer.id,
+          sub: buyer.sub,
+          type: "logistics",
+          title: "已发货",
+          body: "订单 " + orderId + " 已由 " + carrier + " 发出，物流单号 " + trackingNo + "。",
+          orderId,
+        });
+      }
     });
     return NextResponse.json({ ok: true, data: { orderId, status: "shipped", carrier, trackingNo } });
   }
@@ -51,6 +74,17 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
     const target = d.orders.find((o) => o.id === orderId);
     if (!target) return;
     target.fulfillment = { ...(target.fulfillment ?? { status: "shipped" }), status: "delivered", deliveredAt: Date.now() };
+    const buyer = d.users.find((u) => u.id === target.userId);
+    if (buyer) {
+      appendNotification(d, {
+        userId: buyer.id,
+        sub: buyer.sub,
+        type: "logistics",
+        title: "已签收",
+        body: "订单 " + orderId + " 已确认收货，感谢支持生态农场。",
+        orderId,
+      });
+    }
   });
   return NextResponse.json({ ok: true, data: { orderId, status: "delivered" } });
 }

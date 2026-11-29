@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mutate, readDb } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
+import { appendNotification } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,21 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const order = d.orders.find((o) => o.id === target.orderId);
     if (order && decision === "approve") {
       order.fulfillment = { ...(order.fulfillment ?? { status: "shipped" }), status: "refunding" };
+    }
+    const buyer = d.users.find((u) => u.sub === target.sub);
+    if (buyer) {
+      appendNotification(d, {
+        userId: buyer.id,
+        sub: buyer.sub,
+        type: "aftersales",
+        title: decision === "approve" ? "售后已受理" : "售后被驳回",
+        body:
+          "订单 " + target.orderId + " 的售后处理结果：" +
+          (target.reply || (decision === "approve" ? "已受理" : "已驳回")) +
+          (decision === "approve" ? "，退款/补发将按原路处理。" : "。如有疑问可联系联盟客服。"),
+        orderId: target.orderId,
+        createdAt: target.reviewedAt,
+      });
     }
   });
   return NextResponse.json({ ok: true, data: { id, status: decision === "approve" ? "approved" : "rejected" } });

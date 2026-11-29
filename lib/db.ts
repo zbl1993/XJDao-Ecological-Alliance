@@ -26,6 +26,7 @@ function initialDb(): Db {
     farmOverrides: [],
     afterSales: [],
     reviews: [],
+    notifications: [],
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -37,10 +38,90 @@ function initialDb(): Db {
   };
 }
 
+function backfillNotifications(db: Db): void {
+  const push = (input: {
+    userId: string;
+    sub: string;
+    type: "payment" | "logistics" | "aftersales";
+    title: string;
+    body: string;
+    orderId: string;
+    createdAt?: number;
+  }) => {
+    db.notifications.push({
+      id: "ntf_bf_" + Math.random().toString(16).slice(2),
+      userId: input.userId,
+      sub: input.sub,
+      type: input.type,
+      title: input.title,
+      body: input.body,
+      orderId: input.orderId,
+      readAt: null,
+      createdAt: input.createdAt ?? Date.now(),
+      channel: "inbox",
+    });
+  };
+  for (const order of db.orders) {
+    const user = db.users.find((u) => u.id === order.userId);
+    if (!user) continue;
+    if (order.status === "paid") {
+      push({
+        userId: user.id,
+        sub: user.sub,
+        type: "payment",
+        title: "支付成功",
+        body: "订单 " + order.id + " 已支付，农场将按承诺时效发货。",
+        orderId: order.id,
+        createdAt: order.paidAt ?? order.createdAt,
+      });
+    } else if (order.status === "unpaid") {
+      push({
+        userId: user.id,
+        sub: user.sub,
+        type: "payment",
+        title: "订单待支付",
+        body: "订单 " + order.id + " 尚未支付，可在订单详情继续支付。",
+        orderId: order.id,
+        createdAt: order.createdAt,
+      });
+    }
+    const f = order.fulfillment;
+    if (f && (f.status === "shipped" || f.status === "delayed" || f.status === "delivered" || f.status === "refunding")) {
+      push({
+        userId: user.id,
+        sub: user.sub,
+        type: "logistics",
+        title: f.status === "delayed" ? "延迟发货" : f.status === "delivered" ? "已签收" : f.status === "refunding" ? "退款处理中" : "已发货",
+        body:
+          "订单 " + order.id +
+          (f.status === "delayed"
+            ? " 延迟发货：" + (f.delayReason ?? "农场正在协调") + "。"
+            : " 物流状态：" + (f.status === "delivered" ? "已签收" : f.status === "refunding" ? "退款处理中" : (f.carrier ?? "农场") + " 已发出，单号 " + (f.trackingNo ?? "-")) + "。"),
+        orderId: order.id,
+        createdAt: f.shippedAt ?? f.deliveredAt ?? order.paidAt ?? order.createdAt,
+      });
+    }
+  }
+  for (const record of db.afterSales) {
+    const user = db.users.find((u) => u.sub === record.sub);
+    if (!user) continue;
+    push({
+      userId: user.id,
+      sub: user.sub,
+      type: "aftersales",
+      title: record.status === "approved" ? "售后已受理" : record.status === "rejected" ? "售后被驳回" : "售后处理中",
+      body: "订单 " + record.orderId + " 的售后：" + (record.reply ?? record.reason),
+      orderId: record.orderId,
+      createdAt: record.reviewedAt ?? record.createdAt,
+    });
+  }
+}
+
 function migrate(db: Db): boolean {
   let dirty = false;
   const dbAny = db as unknown as Record<string, unknown>;
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews"]) {
+  const hadNotifications = Array.isArray(dbAny["notifications"]);
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;
@@ -86,6 +167,10 @@ function migrate(db: Db): boolean {
       a.publish = { status: "idle" };
       dirty = true;
     }
+  }
+  if (!hadNotifications) {
+    backfillNotifications(db);
+    dirty = true;
   }
   return dirty;
 }
