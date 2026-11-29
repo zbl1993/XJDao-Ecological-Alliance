@@ -3,6 +3,7 @@ import HomeExplorer from "@/components/HomeExplorer";
 import ProvincePanel from "@/components/ProvincePanel";
 import Link from "next/link";
 import { catalogTree, toFarmData } from "@/lib/catalog";
+import { effectiveCaseCount } from "@/lib/cases";
 import { readDb } from "@/lib/db";
 import { canEco, farmsForMarket, productsForMarket, resolveMarket } from "@/lib/market";
 import { PROVINCES, PROVINCE_CITIES } from "@/seed/content";
@@ -26,6 +27,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const ecoProductCount = productsForMarket("eco").length;
   const ruralProductCount = productsForMarket("rural").length;
   const approvedCerts = db.certRequests.filter((r) => r.status === "approved").length;
+  const caseCount = effectiveCaseCount();
   const activities: ActivityData[] = db.activities
     .filter((a) => a.scope === "alliance")
     .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
@@ -56,7 +58,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <li>· 生态市场：{ecoFarmCount} 家认证农场 · {ecoProductCount} 件商品</li>
             <li>· 农家市场：{ruralProductCount} 件商品（未经认证）</li>
             <li>· 本期新增认证：{approvedCerts} 家</li>
-            <li>· 处置记录：无</li>
+            <li>· 处置记录：{caseCount > 0 ? caseCount + " 起生效" : "无"}</li>
           </ul>
           <Link href="/legal/rules" className="mt-2 inline-block text-[#2F7D4F] hover:underline">查看规则与处置流程 ›</Link>
         </div>

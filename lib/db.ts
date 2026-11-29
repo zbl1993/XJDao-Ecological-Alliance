@@ -54,6 +54,7 @@ function initialDb(): Db {
     })),
     addresses: [],
     feedbackTickets: [],
+    caseRecords: [],
     legalDocuments: Object.values(LEGAL_DOCS).map((doc) => ({
       ...doc,
       id: "ld_" + doc.slug,
@@ -216,7 +217,7 @@ function migrate(db: Db): boolean {
   const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
   const hadQuotaRules = Array.isArray(dbAny["quotaRules"]);
   const hadCertHistory = Array.isArray(dbAny["certificationHistory"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory", "notificationPreferences", "deliverySchedules", "searchAliases", "legalDocuments", "addresses", "feedbackTickets"]) {
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory", "notificationPreferences", "deliverySchedules", "searchAliases", "legalDocuments", "addresses", "feedbackTickets", "caseRecords"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;

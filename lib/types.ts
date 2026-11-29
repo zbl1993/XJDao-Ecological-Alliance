@@ -346,6 +346,33 @@ export type SearchAlias = {
   updatedAt: number;
 };
 
+export type CaseStatus = "triggered" | "notified" | "appealing" | "effective" | "archived" | "dismissed";
+export type CaseTrigger = "rule" | "report" | "manual";
+export type CaseTargetType = "farm" | "product" | "review" | "activity";
+
+export type CaseTimelineEntry = {
+  status: CaseStatus;
+  at: number;
+  actorSub?: string;
+  note?: string;
+};
+
+export type CaseRecord = {
+  id: string;
+  targetType: CaseTargetType;
+  targetId: string;
+  farmId?: string;
+  trigger: CaseTrigger;
+  reason: string;
+  status: CaseStatus;
+  createdAt: number;
+  updatedAt: number;
+  timeline: CaseTimelineEntry[];
+  appealDeadline?: number;
+  effectiveAt?: number;
+  archivedAt?: number;
+};
+
 export type FeedbackType = "product" | "logistics" | "aftersales" | "feature" | "other";
 export type FeedbackStatus = "pending" | "in_progress" | "resolved" | "closed";
 
@@ -569,6 +596,7 @@ export type Db = {
   legalDocuments: LegalDocument[];
   addresses: Address[];
   feedbackTickets: FeedbackTicket[];
+  caseRecords: CaseRecord[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];
