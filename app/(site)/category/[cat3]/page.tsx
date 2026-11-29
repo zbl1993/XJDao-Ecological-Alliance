@@ -8,6 +8,12 @@ import { CATEGORIES, findCat3, nearbyFarms, productCounts, productsByCat3, sortP
 import { marketLabel, resolveMarket } from "@/lib/market";
 import { withQuota } from "@/lib/quota";
 import type { ProductData } from "@/components/types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "分类商品",
+  description: "按目录浏览当季在售商品。",
+};
 
 export const dynamic = "force-dynamic";
 

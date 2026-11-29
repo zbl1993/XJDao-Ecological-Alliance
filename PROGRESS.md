@@ -86,3 +86,5 @@
 - 2026-11-30 08:40 | Docs | 第 16 轮：演示前归档（.qa/final 28 张 + DEMO-CHECKLIST.md），更新 MORNING-REPORT/DEMO-EVO 的 UI 状态与截图索引 | 无 | 待 08:00 与用户确认演示方案与是否合并 visual-sync-p1
 
 - 2026-11-30 08:55 | UI | 第 17 轮：首页/农场页「联盟动态」卡片重做；预热后回归 83 PASS / 7/7 / E2E 8/8 | 无 | 等 08:00 用户确认演示方案/是否合并 visual-sync-p1
+
+- 2026-11-30 09:10 | UI | 第 18 轮：全站页面 metadata/title 模板与品牌 favicon；预热后回归 83 PASS / 7/7 / E2E 8/8 | 无 | UI 第 19 轮（登录/错误提示细节或最终走查）

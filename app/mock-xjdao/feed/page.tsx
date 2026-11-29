@@ -1,5 +1,11 @@
 import Link from "next/link";
 import { readDb } from "@/lib/db";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "帖子流",
+  description: "乡建DAO 模拟帖子流。",
+};
 
 export const dynamic = "force-dynamic";
 

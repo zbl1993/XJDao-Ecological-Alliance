@@ -5,6 +5,12 @@ import SortBar from "@/components/SortBar";
 import { farmsWithShares, sharesOfFarm, sortFarms, toFarmData, type SortKey } from "@/lib/catalog";
 import { resolveMarket } from "@/lib/market";
 import type { FarmData } from "@/components/types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "CSA 份额农园",
+  description: "按周配送当季蔬菜的份额农园列表。",
+};
 
 export const dynamic = "force-dynamic";
 

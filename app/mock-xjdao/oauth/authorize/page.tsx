@@ -1,4 +1,10 @@
 import { readDb } from "@/lib/db";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "授权登录",
+  description: "乡建DAO 第三方应用授权（模拟）。",
+};
 
 export const dynamic = "force-dynamic";
 

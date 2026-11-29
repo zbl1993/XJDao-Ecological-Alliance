@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: { default: "乡建DAO · 模拟环境", template: "%s · 乡建DAO" },
+  description: "乡建DAO 模拟环境（非真实站点）：授权、稻米支付与帖子流验收。",
+};
+
 export default function MockLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[#eef2f6]">

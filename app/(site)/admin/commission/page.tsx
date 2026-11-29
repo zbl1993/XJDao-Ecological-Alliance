@@ -4,6 +4,12 @@ import { isAdminSub } from "@/lib/admin";
 import { commissionRows, commissionTotals, currentMonthKey } from "@/lib/commission";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "佣金台账",
+  description: "按月结算法币段服务费并导出 CSV。",
+};
 
 export const dynamic = "force-dynamic";
 

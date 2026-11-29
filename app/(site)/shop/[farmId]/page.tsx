@@ -6,6 +6,12 @@ import { readDb } from "@/lib/db";
 import { REVIEWS } from "@/seed/reviews";
 import { withQuota } from "@/lib/quota";
 import type { ActivityData, FarmData, ProductData } from "@/components/types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "农场店铺",
+  description: "农场的当季商品、份额与评价。",
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,4 +1,10 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "联盟客服",
+  description: "常见问题、售后与投诉建议。",
+};
 
 const FAQS = [
   { q: "生态市场与农家市场有什么区别？", a: "生态市场的农场持有有效的联盟参与式认证或国家认可认证；农家市场为未经认证的持照农家自产商品，展示「农家自产·未经认证」角标，两者检索边界互不重叠。", tag: "市场" },

@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { readDb } from "@/lib/db";
 import { currentSession } from "@/lib/session";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "稻米收银台",
+  description: "乡建DAO 稻米积分支付（模拟收银台）。",
+};
 
 export const dynamic = "force-dynamic";
 

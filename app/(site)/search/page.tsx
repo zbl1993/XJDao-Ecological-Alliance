@@ -4,6 +4,12 @@ import ProductCard from "@/components/ProductCard";
 import { marketLabel, resolveMarket } from "@/lib/market";
 import { searchWithOtherMarket } from "@/lib/search";
 import { withQuota } from "@/lib/quota";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "搜索",
+  description: "搜索商品、店铺与目录。",
+};
 
 export const dynamic = "force-dynamic";
 

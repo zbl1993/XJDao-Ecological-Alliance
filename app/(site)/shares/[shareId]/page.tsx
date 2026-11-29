@@ -4,6 +4,12 @@ import FarmBannerArt from "@/components/FarmBannerArt";
 import SharePurchasePanel from "@/components/SharePurchasePanel";
 import { getFarm, getShare, shareDeliveryPeriods, toFarmData } from "@/lib/catalog";
 import { resolveMarket } from "@/lib/market";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "份额详情",
+  description: "CSA 份额的配送日历、价格与退改规则。",
+};
 
 export const dynamic = "force-dynamic";
 

@@ -7,6 +7,12 @@ import { readDb } from "@/lib/db";
 import { canEco, farmsForMarket, productsForMarket, resolveMarket } from "@/lib/market";
 import { PROVINCES, PROVINCE_CITIES } from "@/seed/content";
 import type { ActivityData } from "@/components/types";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "首页",
+  description: "生态联盟首页：当季食材、CSA 份额农园与联盟动态。",
+};
 
 export const dynamic = "force-dynamic";
 

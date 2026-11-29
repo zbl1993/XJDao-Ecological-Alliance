@@ -1,6 +1,12 @@
 import Link from "next/link";
 import FeedbackForm from "@/components/FeedbackForm";
 import { currentUser } from "@/lib/session";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "反馈",
+  description: "提交商品、物流、售后问题或功能建议。",
+};
 
 export const dynamic = "force-dynamic";
 

@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "消息",
+  description: "站内信：支付、物流与售后通知。",
+};
 
 export const dynamic = "force-dynamic";
 

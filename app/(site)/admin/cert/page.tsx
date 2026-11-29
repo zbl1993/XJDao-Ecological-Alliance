@@ -5,6 +5,12 @@ import { isAdminSub } from "@/lib/admin";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { FARMS } from "@/seed/content";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "资质审核台",
+  description: "运营审核农场认证材料。",
+};
 
 export const dynamic = "force-dynamic";
 

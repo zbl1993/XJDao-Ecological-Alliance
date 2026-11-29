@@ -3,6 +3,12 @@ import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { shareDeliveryPeriods, sharesOfFarm, getFarm } from "@/lib/catalog";
 import { SHARES } from "@/seed/content";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "我的 CSA 份额",
+  description: "查看已购买的份额与配送计划。",
+};
 
 export const dynamic = "force-dynamic";
 

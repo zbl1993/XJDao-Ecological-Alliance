@@ -5,6 +5,12 @@ import { canEco, ensureFarmOverrides } from "@/lib/market";
 import { toFarmData } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
 import { FARMS } from "@/seed/content";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "我的农场资质",
+  description: "上传证件、查看审核状态并切换上架市场。",
+};
 
 export const dynamic = "force-dynamic";
 

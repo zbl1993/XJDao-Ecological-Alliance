@@ -4,6 +4,12 @@ import AdminAfterSales, { type AfterSalesItem } from "@/components/AdminAfterSal
 import { isAdminSub } from "@/lib/admin";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "售后处理台",
+  description: "受理或驳回用户售后申请。",
+};
 
 export const dynamic = "force-dynamic";
 
