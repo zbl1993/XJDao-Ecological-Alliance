@@ -28,6 +28,8 @@ export default async function CsaPage({
     const qs = params.toString();
     return "/csa" + (qs ? "?" + qs : "");
   };
+  const allShares = rows.flatMap((row) => row.shares);
+  const minPrice = allShares.length > 0 ? Math.min(...allShares.map((s) => s.priceCents)) : 0;
   const sortLinks = [
     { label: "默认排序", href: hrefFor({}), active: sortKey === "default" },
     { label: "产品力 ↓", href: hrefFor({ sort: "power" }), active: sortKey === "power" },
@@ -41,11 +43,28 @@ export default async function CsaPage({
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-6">
-      <div className="mb-4">
-        <h1 className="text-[32px] font-semibold text-[#23272E]">CSA 份额农园</h1>
-        <p className="mt-1 text-sm text-[#5F6672]">
-          份额农园只对联盟生态农场开放：按周配送当季蔬菜，先付费、后种菜，价格与配送周期由农场公示。
-        </p>
+      <div className="relative mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-[#2F7D4F] to-[#6f9a5f] px-7 py-6 text-white shadow-[0_14px_36px_rgba(35,60,40,0.16)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{ backgroundImage: "radial-gradient(circle at 88% 15%, rgba(255,255,255,0.55) 0, rgba(255,255,255,0) 42%), repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0 2px, transparent 2px 22px)" }}
+        />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[42%] opacity-30">
+          <FarmBannerArt hue={128} className="h-full w-full" />
+        </div>
+        <div className="relative">
+          <div className="text-xs tracking-widest text-white/70">CSA 份额农园</div>
+          <h1 className="mt-1 text-[30px] font-semibold">按周吃当季菜，先付费后种菜</h1>
+          <p className="mt-1.5 max-w-[640px] text-sm leading-6 text-white/85">
+            份额农园只对联盟生态农场开放：按周配送当季蔬菜，价格与配送周期由农场公示，未配送期数可按比例退款。
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
+            <span className="rounded-full bg-white/20 px-2.5 py-1">份额农园 {rows.length} 家</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-1">可购份额 {allShares.length} 个</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-1">最低 ¥{(minPrice / 100).toFixed(0)} / 期</span>
+            <span className="rounded-full bg-white/10 px-2.5 py-1">演示环境 · 不涉及真实资金</span>
+          </div>
+        </div>
       </div>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">

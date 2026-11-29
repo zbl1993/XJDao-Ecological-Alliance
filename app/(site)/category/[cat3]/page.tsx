@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
 import FarmBannerArt from "@/components/FarmBannerArt";
+import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
 import SortBar from "@/components/SortBar";
 import { CATEGORIES, findCat3, nearbyFarms, productCounts, productsByCat3, sortProducts, toFarmData, type SortKey } from "@/lib/catalog";
@@ -82,9 +83,27 @@ export default async function CategoryPage({
         <span>/</span>
         <span className="text-[#23272E]">{found.cat3.name}</span>
       </div>
-      <div className="mb-2 flex items-end gap-3">
-        <h1 className="text-[32px] font-semibold text-[#23272E]">{found.cat3.name}</h1>
-        <span className="pb-1 text-xs text-[#767C85]">共 {items.length} 件在售商品 · 当前市场：{marketLabel(market)} · 默认按「当季优先 + 产品力」排序</span>
+      <div className="relative mb-3 overflow-hidden rounded-2xl bg-[#F3F8F4] px-6 py-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-50"
+          style={{ backgroundImage: "radial-gradient(circle at 90% 10%, rgba(47,125,79,0.14) 0, rgba(255,255,255,0) 45%), repeating-linear-gradient(135deg, rgba(47,125,79,0.05) 0 2px, transparent 2px 24px)" }}
+        />
+        <div className="relative flex flex-wrap items-center gap-4">
+          <ProductArt id={found.cat3.name} name={found.cat3.name} cat3={found.cat3.name} size={64} />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h1 className="text-[30px] font-semibold leading-tight text-[#23272E]">{found.cat3.name}</h1>
+              <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] text-[#2F7D4F]">{marketLabel(market)}</span>
+            </div>
+            <div className="mt-1 text-xs text-[#5F6672]">
+              共 {items.length} 件在售商品 · 默认按「当季优先 + 产品力」排序 · {found.cat1.name} / {found.cat2.name}
+            </div>
+          </div>
+          <Link href={"/search?q=" + encodeURIComponent(found.cat3.name) + "&market=" + market} className="hidden rounded-lg border border-[#2F7D4F]/30 bg-white px-3 py-1.5 text-xs text-[#2F7D4F] transition hover:border-[#2F7D4F] sm:block">
+            搜索同义词 ›
+          </Link>
+        </div>
       </div>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">

@@ -41,3 +41,4 @@
 - 第 7 轮：全站视觉验收总表（VISUAL-QA.md + gallery.png）；中文搜索占位、资质页 Hero、后台订单说明；E2E /me 等待条件修正；数据重置。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 8 轮：微交互与低高度适配——全局 focus-visible/按压/淡入/reduced-motion、页头 CSA 下拉菜单、悬浮条垂直居中、骨架屏（购物车/结算/我的）、1366×768 校验。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 9 轮：新增可复用农场插画 FarmBannerArt（店铺 Banner / CSA 农场卡 / 分类页推广条叠层）；新增 scripts/warm-routes.mjs 预热 25 条路由，避免改稿后立刻跑 verifier 的 on-demand 编译假失败。验证 83 PASS / 7/7 / E2E 8/8。
+- 第 10 轮：CSA 页渐变 Hero（3 家/3 份额/¥88 起）、分类页浅绿 Hero（蔬果图标/市场/排序说明/搜索同义词）、悬浮条新增「回到顶部」（滚动 420px 后出现）。验证 83 PASS / 7/7 / E2E 8/8。

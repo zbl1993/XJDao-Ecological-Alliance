@@ -46,6 +46,14 @@ export default function FloatingBar() {
   const [toast, setToast] = useState<string | null>(null);
   const [unread, setUnread] = useState(0);
   const [cartItems, setCartItems] = useState(0);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 420);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     setCartItems(cartCount());
@@ -83,6 +91,20 @@ export default function FloatingBar() {
             <span>{item.label}</span>
           </Link>
         ))}
+        {showTop ? (
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="flex flex-col items-center gap-1.5 border-t border-[#f0ece2] py-4 text-[11px] text-[#767C85] transition hover:bg-[#F3F8F4] hover:text-[#2F7D4F]"
+            title="回到顶部"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 19V5" />
+              <path d="m5 12 7-7 7 7" />
+            </svg>
+            <span>回到顶部</span>
+          </button>
+        ) : null}
       </div>
       <Toast message={toast} onDone={() => setToast(null)} />
     </>
