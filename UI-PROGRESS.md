@@ -43,3 +43,4 @@
 - 第 9 轮：新增可复用农场插画 FarmBannerArt（店铺 Banner / CSA 农场卡 / 分类页推广条叠层）；新增 scripts/warm-routes.mjs 预热 25 条路由，避免改稿后立刻跑 verifier 的 on-demand 编译假失败。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 10 轮：CSA 页渐变 Hero（3 家/3 份额/¥88 起）、分类页浅绿 Hero（蔬果图标/市场/排序说明/搜索同义词）、悬浮条新增「回到顶部」（滚动 420px 后出现）。验证 83 PASS / 7/7 / E2E 8/8。
 - 第 11 轮：份额详情页加农场色 Hero（份额/认证/信用徽章 + 农场插画 + 农场链接）；验收总表截图更新为最新页面（首页/分类/店铺/CSA/份额/购物车），重新生成 ui-gallery.png。验证 83 PASS / 7/7 / E2E 8/8。
+- 第 12 轮：演示线（3000/master）视觉同步准备——在 worktree `D:\WorkSpace\生态联盟-ui` 分支 `visual-sync-p1` 移植 P1 视觉子集（插画横幅、CSA 竖栏、省级生态联盟全称/定位、蔬果图标、微交互），隔离跑 3002：demo 7/7 + E2E 8/8（预热后）；master 保持冻结未动，截图 `.qa/ui15-demo-sync-home.png`。
