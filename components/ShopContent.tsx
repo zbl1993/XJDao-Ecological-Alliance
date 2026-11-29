@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import ActivityList from "@/components/ActivityList";
 import ProductCard from "@/components/ProductCard";
+import ShareFarmCard from "@/components/ShareFarmCard";
 import Toast from "@/components/Toast";
 import type { ActivityData, FarmData, ProductData } from "@/components/types";
 
 type ShareData = { id: string; name: string; priceCents: number; periodLabel: string; includes: string[] };
+type ReviewData = { id: string; user: string; rating: number; text: string; date: string; channel: string };
 
 export default function ShopContent({
   farm,
@@ -15,12 +17,14 @@ export default function ShopContent({
   activities,
   shares,
   primaryShareId,
+  reviews,
 }: {
   farm: FarmData;
   products: ProductData[];
   activities: ActivityData[];
   shares: ShareData[];
   primaryShareId?: string | null;
+  reviews?: ReviewData[];
 }) {
   const [query, setQuery] = useState("");
   const [toast, setToast] = useState<string | null>(null);
@@ -30,16 +34,6 @@ export default function ShopContent({
     if (!q) return products;
     return products.filter((p) => p.title.includes(q) || p.cat3.includes(q));
   }, [products, query]);
-
-  async function share() {
-    const url = typeof window === "undefined" ? "" : window.location.href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setToast("农场链接已复制：" + url);
-    } catch {
-      setToast("请手动复制地址栏链接：" + url);
-    }
-  }
 
   return (
     <div className="space-y-4">
@@ -57,9 +51,7 @@ export default function ShopContent({
         <p className="mt-2 text-sm text-white/85">{farm.slogan} · {farm.province}{farm.city}{farm.district} · 距您 {farm.distanceKm} km · 好评 {farm.rating.toFixed(1)}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href={primaryShareId ? "/shares/" + primaryShareId : "/csa"} className="eco-btn bg-white text-[#2F7D4F] hover:bg-[#EAF3EE]">购买CSA份额</Link>
-          <button type="button" onClick={share} className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
-            分享Ta的农场
-          </button>
+          <ShareFarmCard farmName={farm.name} city={farm.city} slogan={farm.slogan} hue={farm.hue} cert={farm.cert} />
           <Link href="/csa" className="eco-btn border border-white/60 bg-transparent text-white hover:bg-white/10">
             去其他份额农园
           </Link>
@@ -148,6 +140,32 @@ export default function ShopContent({
             </div>
           ))}
         </div>
+      </div>
+
+      <div className="eco-card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-[20px] font-semibold">用户评价（只读）</h2>
+          <span className="text-xs text-[#767C85]">仅已购用户可评 · 演示数据</span>
+        </div>
+        {(reviews ?? []).length === 0 ? (
+          <div className="rounded bg-[#FBF8F2] py-6 text-center text-sm text-[#767C85]">暂无评价</div>
+        ) : (
+          <div className="space-y-2">
+            {(reviews ?? []).map((r) => (
+              <div key={r.id} className="rounded border border-[#f0ece2] px-3 py-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-medium text-[#23272E]">{r.user}</span>
+                  <span className="text-[#E08A2E]">{"★".repeat(Math.round(r.rating))}{"☆".repeat(5 - Math.round(r.rating))}</span>
+                  <span className={r.channel === "offline" ? "rounded bg-[#f7efe3] px-1.5 py-0.5 text-[#8C6A48]" : "rounded bg-[#EAF3EE] px-1.5 py-0.5 text-[#2F7D4F]"}>
+                    {r.channel === "offline" ? "线下抽检" : "线上评价"}
+                  </span>
+                  <span className="text-[#767C85]">{r.date}</span>
+                </div>
+                <p className="mt-1 text-sm leading-6 text-[#5F6672]">{r.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <ActivityList activities={activities} heading="农场活动" farmName={farm.name} />

@@ -273,8 +273,20 @@ async function main() {
     const withAs = (await getJson("/api/orders/" + orderId, aaron)).json;
     check((withAs?.data?.afterSales ?? []).length >= 1, "M6 订单详情显示售后记录");
 
+    const afterSalesId = afterSales.json?.data?.id;
+    const asAdmin = await get("/admin/after-sales", lisi);
+    check(asAdmin.status === 200 && asAdmin.text.includes("售后处理台"), "M6 售后处理台可访问");
+    const asReview = afterSalesId ? await postJson("/api/admin/after-sales/" + afterSalesId + "/review", { decision: "approve", reply: "已受理，48 小时内补发" }, lisi) : null;
+    check(asReview?.status === 200 && asReview?.json?.ok, "M6 运营受理售后");
+    const withReply = (await getJson("/api/orders/" + orderId, aaron)).json;
+    const reviewed = (withReply?.data?.afterSales ?? []).find((r) => r.id === afterSalesId);
+    check(reviewed?.status === "approved" && Boolean(reviewed?.reply), "M6 售后受理结果回写订单");
+    check(withReply?.data?.fulfillment?.status === "refunding", "M6 受理后退款处理中状态");
+
     const shop = await get("/shop/farm1");
     check(shop.text.includes("配送与运费") && shop.text.includes("运费模板"), "M6 商品页展示配送与运费信息");
+    check(shop.text.includes("用户评价（只读）") && shop.text.includes("会员 小禾"), "P3/P4 商品页展示只读评价");
+    check(shop.text.includes("分享Ta的农场") && shop.text.includes("天下为公"), "P4 分享主图入口（含天下为公）");
   } catch (e) {
     check(false, "M6", e.message);
   }

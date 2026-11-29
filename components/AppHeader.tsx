@@ -33,6 +33,8 @@ export default function AppHeader() {
 
   function switchMarket(next: "eco" | "rural") {
     if (next === market) return;
+    const label = next === "eco" ? "生态市场（持有效认证的农场）" : "农家市场（未经认证的持照农家）";
+    if (!window.confirm("切换到" + label + "？\n\n切换会改变商品与农场的检索边界，目录、搜索与 CSA 入口同步变化。")) return;
     const url = new URL(window.location.href);
     url.searchParams.set("market", next);
     url.searchParams.set("switched", "1");

@@ -21,6 +21,8 @@ export type ActivityData = {
 
 export type ProductData = {
   kind?: "product" | "share";
+  farmAcceptsRice?: boolean;
+  farmCreditRating?: "A" | "B" | "C" | "D";
   id: string;
   title: string;
   cat3: string;

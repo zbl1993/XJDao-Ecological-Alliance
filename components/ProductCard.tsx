@@ -16,7 +16,12 @@ export default function ProductCard({ product }: { product: ProductData }) {
       <Link href={"/shop/" + product.farmId} className="relative block">
         <ProductArt id={product.id} name={product.title} fullWidth size={140} />
         {supported ? (
-          <span className="absolute left-2 top-2 rounded bg-[#E08A2E] px-1.5 py-0.5 text-[11px] text-white">联盟扶持</span>
+          <span className="absolute right-2 top-2 rounded bg-[#E08A2E] px-1.5 py-0.5 text-[11px] text-white">联盟扶持</span>
+        ) : null}
+        {product.farmAcceptsRice ? (
+          <span className="absolute left-2 top-2 rounded bg-[#2F7D4F] px-1.5 py-0.5 text-[11px] text-white" title="该农场已开通稻米收款">
+            稻米
+          </span>
         ) : null}
       </Link>
       <div className="flex flex-1 flex-col gap-1 p-3">

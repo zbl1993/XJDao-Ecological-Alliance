@@ -1,8 +1,9 @@
 import Link from "next/link";
 import FarmScoreExplainer from "@/components/FarmScoreExplainer";
 import ShopContent from "@/components/ShopContent";
-import { getFarm, productsOfFarm, sharesOfFarm, sortProductsSeasonalFirst, toFarmData } from "@/lib/catalog";
+import { getFarm, productsOfFarm, sharesOfFarm, sortProductsShopScore, toFarmData } from "@/lib/catalog";
 import { readDb } from "@/lib/db";
+import { REVIEWS } from "@/seed/reviews";
 import type { ActivityData, FarmData, ProductData } from "@/components/types";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function ShopPage({ params }: { params: Promise<{ farmId: s
   }
 
   const db = readDb();
-  const products = sortProductsSeasonalFirst(productsOfFarm(farm.id)) as ProductData[];
+  const products = sortProductsShopScore(productsOfFarm(farm.id)) as ProductData[];
   const activities: ActivityData[] = db.activities
     .filter((a) => a.scope === "farm" && a.farmId === farm.id)
     .sort((a, b) => new Date(b.startsAt).getTime() - new Date(a.startsAt).getTime())
@@ -57,6 +58,7 @@ export default async function ShopPage({ params }: { params: Promise<{ farmId: s
         activities={activities}
         shares={shares}
         primaryShareId={shares[0]?.id ?? null}
+        reviews={REVIEWS.filter((r) => r.farmId === farm.id)}
       />
       <FarmScoreExplainer farm={farm} />
     </div>

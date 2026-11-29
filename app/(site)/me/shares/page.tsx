@@ -23,8 +23,12 @@ export default async function MySharesPage() {
     );
   }
   const db = readDb();
-  const mine = (OWNER_SHARES[auth.user.sub] ?? []).map((id) => SHARES.find((s) => s.id === id)).filter(Boolean);
   const shareOrders = db.orders.filter((o) => o.userId === auth.user.id && o.items.some((i) => i.kind === "share"));
+  const purchasedIds = shareOrders
+    .filter((o) => o.status === "paid")
+    .flatMap((o) => o.items.filter((i) => i.kind === "share").map((i) => i.productId));
+  const ids = Array.from(new Set([...(OWNER_SHARES[auth.user.sub] ?? []), ...purchasedIds]));
+  const mine = ids.map((id) => SHARES.find((s) => s.id === id)).filter(Boolean);
 
   return (
     <div className="mx-auto max-w-[1100px] px-6 py-6">

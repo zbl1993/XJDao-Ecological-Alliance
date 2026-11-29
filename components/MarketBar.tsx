@@ -21,6 +21,8 @@ export default function MarketBar() {
   const eco = market === "eco";
 
   function switchTo(next: "eco" | "rural") {
+    const label = next === "eco" ? "生态市场" : "农家市场";
+    if (!window.confirm("切换到" + label + "？切换会改变检索边界。")) return;
     const url = new URL(window.location.href);
     url.searchParams.set("market", next);
     url.searchParams.set("switched", "1");

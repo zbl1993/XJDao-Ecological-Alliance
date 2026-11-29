@@ -13,6 +13,8 @@ export type ProductWithFarm = Product & {
   farmServiceQuality: number;
   farmCreditValue: number;
   farmReviewNorm: number;
+  farmAcceptsRice: boolean;
+  farmCreditRating: "A" | "B" | "C" | "D";
 };
 
 export function getFarm(id: string): Farm | undefined {
@@ -49,6 +51,8 @@ export function withFarm(p: Product): ProductWithFarm {
     farmServiceQuality: farm?.serviceQuality ?? 0,
     farmCreditValue: farm ? creditValue(farm.creditRating) : 0.6,
     farmReviewNorm: farm ? reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline) : 0.8,
+    farmAcceptsRice: farm?.acceptsRice ?? false,
+    farmCreditRating: farm?.creditRating ?? "B",
   };
 }
 
@@ -99,6 +103,8 @@ export function shareAsProduct(share: (typeof SHARES)[number]): ProductWithFarm 
     farmServiceQuality: farm?.serviceQuality ?? 0,
     farmCreditValue: farm ? creditValue(farm.creditRating) : 0.6,
     farmReviewNorm: farm ? reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline) : 0.8,
+    farmAcceptsRice: farm?.acceptsRice ?? false,
+    farmCreditRating: farm?.creditRating ?? "B",
     kind: "share",
   } as ProductWithFarm;
 }
@@ -166,6 +172,16 @@ export function farmScore(farm: Farm): number {
     0.25 * farm.productPower +
     0.15 * reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline)
   );
+}
+
+/** 店内固定排序（规划 §7.1）：0.40×时令 + 0.35×产品力 + 0.25×销量（近 30 天归一） */
+export function sortProductsShopScore(items: ProductWithFarm[], month = new Date().getMonth() + 1): ProductWithFarm[] {
+  const salesMax = Math.max(1, ...items.map((p) => p.sales));
+  return [...items].sort((a, b) => {
+    const score = (p: ProductWithFarm) =>
+      0.4 * (inSeason(p.cat3, month) ? 1 : 0.5) + 0.35 * p.farmProductPower + 0.25 * Math.min(1, p.sales / salesMax);
+    return score(b) - score(a);
+  });
 }
 
 export function sortFarms(farms: Farm[], key: SortKey = "default", order: "asc" | "desc" = "asc"): Farm[] {

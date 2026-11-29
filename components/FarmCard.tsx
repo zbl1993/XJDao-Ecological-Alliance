@@ -30,6 +30,8 @@ export default function FarmCard({ farm, compact = false }: { farm: FarmData; co
           <span>{farm.distanceKm} km</span>
           <span>好评 {farm.rating.toFixed(1)}</span>
           {!compact && farm.csa ? <span className="text-[#E08A2E]">CSA</span> : null}
+          <span className="rounded bg-[#EAF3EE] px-1 text-[10px] text-[#2F7D4F]" title="联盟信用评级">信用 {farm.creditRating}</span>
+          {farm.acceptsRice ? <span className="rounded bg-[#2F7D4F] px-1 text-[10px] text-white">稻米</span> : null}
         </span>
       </span>
       <span className="text-xs text-[#767C85]">›</span>

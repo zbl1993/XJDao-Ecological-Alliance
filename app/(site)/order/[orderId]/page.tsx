@@ -30,7 +30,7 @@ type OrderData = {
   totalCents?: number;
   shipping?: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[];
   fulfillment?: { status: string; carrier?: string; trackingNo?: string; shippedAt?: number; deliveredAt?: number; delayReason?: string };
-  afterSales?: { id: string; reason: string; status: string; createdAt: number; rejectReason?: string }[];
+  afterSales?: { id: string; reason: string; status: string; createdAt: number; rejectReason?: string; reply?: string }[];
 };
 
 const VERIFY_LABEL: Record<string, string> = {
@@ -285,6 +285,7 @@ export default function OrderPage() {
                   <span className="text-[#767C85]">{new Date(r.createdAt).toLocaleString("zh-CN")}</span>
                 </div>
                 <div className="mt-1 text-[#5F6672]">{r.reason}</div>
+                {r.reply ? <div className="mt-1 text-[#8C6A48]">处理说明：{r.reply}</div> : null}
               </div>
             ))}
           </div>

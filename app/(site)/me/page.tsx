@@ -117,6 +117,7 @@ function MeContent() {
           <Link href="/admin/cert" className="eco-btn eco-btn-ghost">资质审核台（演示）</Link>
           <Link href="/admin/orders" className="eco-btn eco-btn-ghost">发货台（演示）</Link>
           <Link href="/admin/commission" className="eco-btn eco-btn-ghost">佣金台账（演示）</Link>
+          <Link href="/admin/after-sales" className="eco-btn eco-btn-ghost">售后台（演示）</Link>
           <button type="button" onClick={logout} className="eco-btn eco-btn-ghost">退出登录</button>
         </div>
       </div>
