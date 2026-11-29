@@ -12,13 +12,26 @@ export default function LegalDocView({ doc }: { doc: LegalDoc }) {
         </div>
         <Link href="/" className="eco-btn eco-btn-ghost !py-1 text-xs">返回首页</Link>
       </div>
+      <div className="relative mb-5 overflow-hidden rounded-2xl bg-gradient-to-br from-[#2F7D4F] to-[#6f9a5f] px-8 py-7 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-25"
+          style={{ backgroundImage: "radial-gradient(circle at 85% 15%, rgba(255,255,255,0.55) 0, rgba(255,255,255,0) 42%), repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0 2px, transparent 2px 22px)" }}
+        />
+        <div className="relative">
+          <div className="text-xs tracking-widest text-white/70">生态联盟 · 规则与协议</div>
+          <h1 className="mt-1 text-[32px] font-semibold">{doc.title}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5">版本 {doc.version}</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-0.5">更新于 {doc.updatedAt}</span>
+            <span className="rounded-full bg-white/15 px-2.5 py-0.5">演示文本 · 上线前须律师复核</span>
+          </div>
+        </div>
+      </div>
+
       <div className="flex items-start gap-6">
         <article className="eco-card min-w-0 flex-1 px-8 py-7">
-          <h1 className="text-[32px] font-semibold text-[#23272E]">{doc.title}</h1>
-          <div className="mt-1 text-xs text-[#767C85]">
-            版本 {doc.version} · 更新于 {doc.updatedAt} · 演示环境文本，正式上线前须经执业律师复核
-          </div>
-          <p className="mt-4 rounded-md bg-[#FBF8F2] px-4 py-3 text-sm leading-6 text-[#5F6672]">{doc.intro}</p>
+          <p className="rounded-xl bg-[#FBF8F2] px-4 py-3 text-sm leading-7 text-[#5F6672]">{doc.intro}</p>
           <div className="mt-6 space-y-6">
             {doc.sections.map((section) => (
               <section key={section.heading} id={section.id ?? section.heading}>
