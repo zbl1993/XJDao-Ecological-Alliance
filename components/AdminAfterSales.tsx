@@ -12,6 +12,7 @@ export type AfterSalesItem = {
   status: string;
   createdAt: number;
   reply?: string;
+  history: { status: "pending" | "approved" | "rejected"; at: number; actorSub?: string; reply?: string }[];
 };
 
 const STATUS: Record<string, string> = { pending: "处理中", approved: "已受理", rejected: "已驳回" };
@@ -67,6 +68,23 @@ export default function AdminAfterSales({ items }: { items: AfterSalesItem[] }) 
             </div>
             <p className="mt-1 text-sm text-[#5F6672]">{r.reason}</p>
             {r.reply ? <p className="mt-1 text-xs text-[#8C6A48]">处理说明：{r.reply}</p> : null}
+            {r.history.length > 0 ? (
+              <div className="mt-2 rounded-lg bg-[#FBF8F2] px-3 py-2">
+                <div className="mb-1 text-[11px] text-[#7a746a]">处理流转（{r.history.length} 条）</div>
+                <div className="space-y-1">
+                  {r.history.map((h, i) => (
+                    <div key={i} className="flex flex-wrap items-center gap-2 text-[11px] text-[#5F6672]">
+                      <span className="w-32 shrink-0 text-[#7a746a]">{new Date(h.at).toLocaleString("zh-CN")}</span>
+                      <span className={"rounded-full px-2 py-0.5 " + (h.status === "approved" ? "bg-[#EAF3EE] text-[#2F7D4F]" : h.status === "rejected" ? "bg-[#fdecea] text-[#c0392b]" : "bg-[#fdf3e5] text-[#E08A2E]")}>
+                        {STATUS[h.status] ?? h.status}
+                      </span>
+                      {h.actorSub ? <span>操作人 {h.actorSub}</span> : null}
+                      {h.reply ? <span className="truncate">{h.reply}</span> : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             {r.status === "pending" ? (
               <div className="mt-2 flex gap-2">
                 <button type="button" disabled={busy === r.id} onClick={() => review(r.id, "approve")} className="eco-btn eco-btn-primary !py-1.5 text-xs">受理退款/补发</button>

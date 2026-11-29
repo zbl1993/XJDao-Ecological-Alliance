@@ -30,13 +30,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
   if (existing) {
     return NextResponse.json({ ok: false, error: { code: "already_pending", message: "该订单已有处理中的售后申请" } }, { status: 409 });
   }
+  const createdAt = Date.now();
   const record: AfterSalesRequest = {
     id: newId("as_"),
     orderId,
     sub: user.sub,
     reason: reason.slice(0, 300),
     status: "pending",
-    createdAt: Date.now(),
+    createdAt,
+    history: [{ status: "pending", at: createdAt, actorSub: user.sub }],
   };
   await mutate((d) => {
     d.afterSales.push(record);

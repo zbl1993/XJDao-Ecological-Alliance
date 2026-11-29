@@ -210,6 +210,19 @@ function migrate(db: Db): boolean {
     backfillOrderEvents(db);
     dirty = true;
   }
+  for (const record of db.afterSales) {
+    if (!Array.isArray(record.history)) {
+      record.history = [
+        {
+          status: record.status,
+          at: record.reviewedAt ?? record.createdAt,
+          actorSub: record.reviewerSub,
+          reply: record.reply,
+        },
+      ];
+      dirty = true;
+    }
+  }
   return dirty;
 }
 

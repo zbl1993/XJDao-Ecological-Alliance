@@ -7,6 +7,7 @@
 
 | # | 数据域 | 结构 | 状态 | 合并 | 证据 |
 | --- | --- | --- | --- | --- | --- |
+| 3 | 售后处理历史 | `AfterSalesRequest.history`：每次提交/审核追加 {status,at,actorSub,reply} | ✅ | 待合并 | 提交时写 pending、审核时追加 approved/rejected；订单页售后卡与后台处理台展示「处理流转」；旧库 migrate 自动补 1 条历史。截图 `.qa/data-as-history.png` |
 | 2 | 订单状态事件 | `OrderEvent` + `Db.orderEvents`：orderId/type/at/actorSub/meta；下单/支付/支付失败/过期/发货/延迟/签收/退款/售后/评价全事件 | ✅ | 已合并 master `453e8fb` | API 返回 events；订单页时间线改由事件派生 + 可展开「订单事件记录」；旧库 migrate 自动回填（开发线 16 条/7 单，演示线回填 34 条；演示线通知 24 条）。3000 复验：demo 7/7 / roadmap 83 PASS / E2E 8/8。截图 `.qa/data-order-events.png` |
 | 1 | 通知 / 站内信 | `Notification` + `Db.notifications`：userId/sub/type/title/body/orderId/readAt/createdAt/channel/meta | ✅ | 2026-11-30 | 支付/发货/延迟/签收/售后提交/售后审核自动写入；`GET/POST /api/notifications`；消息页改为读结构 + 全部标记已读；悬浮条未读数；旧库 migrate 自动回填。截图 `.qa/data-ntf-messages.png` |
 
@@ -15,7 +16,7 @@
 | # | 数据域 | 计划结构 | 说明 |
 | --- | --- | --- | --- |
 
-| 3 | 售后处理历史 | `AfterSalesRequest.history: {status,at,reviewerSub,reply}[]` | 保留多次流转，而非只存最终状态 |
+| 3 | 售后处理历史 | `AfterSalesRequest.history: {status,at,actorSub,reply}[]` | 保留多次流转，而非只存最终状态 |
 | 4 | 额度/限售 | `QuotaRule` + `QuotaUsage` 落库（productId/limit/used/period） | 目前配额在 seed 静态表 + 按销量计算 |
 | 5 | 佣金结算 | `CommissionSettlement`（month/rows/totals/exportedAt） | 月结快照，支持历史月对账 |
 | 6 | 认证历史 | `CertificationHistory`（farmId/snapshot/at/reviewer） | 认证申请与审核留痕 |

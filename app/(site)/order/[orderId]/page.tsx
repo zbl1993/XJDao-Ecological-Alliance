@@ -34,7 +34,15 @@ type OrderData = {
   totalCents?: number;
   shipping?: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[];
   fulfillment?: { status: string; carrier?: string; trackingNo?: string; shippedAt?: number; deliveredAt?: number; delayReason?: string };
-  afterSales?: { id: string; reason: string; status: string; createdAt: number; rejectReason?: string; reply?: string }[];
+  afterSales?: {
+    id: string;
+    reason: string;
+    status: string;
+    createdAt: number;
+    rejectReason?: string;
+    reply?: string;
+    history?: { status: string; at: number; actorSub?: string; reply?: string }[];
+  }[];
   events?: { id: string; type: string; at: number; actorSub?: string; meta?: Record<string, unknown> }[];
 };
 
@@ -397,6 +405,20 @@ export default function OrderPage() {
                 </div>
                 <div className="mt-1 text-[#5F6672]">{r.reason}</div>
                 {r.reply ? <div className="mt-1 text-[#8C6A48]">处理说明：{r.reply}</div> : null}
+                {r.history && r.history.length > 0 ? (
+                  <div className="mt-1.5 space-y-0.5 border-t border-[#f5f0e6] pt-1.5">
+                    {r.history.map((h, i) => (
+                      <div key={i} className="flex flex-wrap items-center gap-2 text-[11px] text-[#7a746a]">
+                        <span>{new Date(h.at).toLocaleString("zh-CN")}</span>
+                        <span className={"rounded px-1.5 py-0.5 " + (h.status === "approved" ? "bg-[#EAF3EE] text-[#2F7D4F]" : h.status === "rejected" ? "bg-[#fdecea] text-[#c0392b]" : "bg-[#fdf3e5] text-[#E08A2E]")}>
+                          {h.status === "pending" ? "提交申请" : h.status === "approved" ? "已受理" : "已驳回"}
+                        </span>
+                        {h.actorSub ? <span>操作人 {h.actorSub}</span> : null}
+                        {h.reply ? <span className="truncate">{h.reply}</span> : null}
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             ))}
           </div>

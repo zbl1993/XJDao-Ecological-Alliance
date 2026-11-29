@@ -33,6 +33,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     target.reviewedAt = Date.now();
     target.reviewerSub = user.sub;
     target.reply = String(body?.reply || (decision === "approve" ? "已受理，48 小时内按原路退款/补发" : "不符合售后条件，已驳回")).slice(0, 200);
+    target.history = [
+      ...(Array.isArray(target.history) ? target.history : []),
+      { status: decision === "approve" ? "approved" : "rejected", at: target.reviewedAt ?? Date.now(), actorSub: user.sub, reply: target.reply },
+    ];
     const order = d.orders.find((o) => o.id === target.orderId);
     if (order && decision === "approve") {
       order.fulfillment = { ...(order.fulfillment ?? { status: "shipped" }), status: "refunding" };

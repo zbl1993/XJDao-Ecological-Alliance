@@ -47,6 +47,13 @@ export type OrderFulfillment = {
   delayReason?: string;
 };
 
+export type AfterSalesHistoryEntry = {
+  status: "pending" | "approved" | "rejected";
+  at: number;
+  actorSub?: string;
+  reply?: string;
+};
+
 export type AfterSalesRequest = {
   id: string;
   orderId: string;
@@ -57,6 +64,7 @@ export type AfterSalesRequest = {
   reviewedAt?: number;
   reviewerSub?: string;
   reply?: string;
+  history: AfterSalesHistoryEntry[];
 };
 
 export type FarmCertification = {

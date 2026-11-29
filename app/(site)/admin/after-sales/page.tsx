@@ -58,6 +58,7 @@ export default async function AdminAfterSalesPage() {
     status: r.status,
     createdAt: r.createdAt,
     reply: r.reply,
+    history: Array.isArray(r.history) ? r.history : [],
   }));
 
   return (
