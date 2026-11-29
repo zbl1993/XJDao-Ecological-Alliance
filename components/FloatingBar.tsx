@@ -6,9 +6,9 @@ import Toast from "@/components/Toast";
 
 const ITEMS = [
   { key: "cart", label: "购物车", icon: "🛒", href: "/cart" },
-  { key: "message", label: "消息", icon: "✉️", href: null },
-  { key: "support", label: "联盟客服", icon: "🎧", href: null },
-  { key: "feedback", label: "反馈", icon: "💬", href: null },
+  { key: "message", label: "消息", icon: "✉️", href: "/messages" },
+  { key: "support", label: "联盟客服", icon: "🎧", href: "/support" },
+  { key: "feedback", label: "反馈", icon: "💬", href: "/feedback" },
 ];
 
 export default function FloatingBar() {

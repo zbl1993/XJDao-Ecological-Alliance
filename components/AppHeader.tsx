@@ -55,7 +55,7 @@ export default function AppHeader() {
         </div>
 
         <nav className="ml-auto flex items-center gap-4 text-sm">
-          <Link href="/csa" className="flex items-center gap-1 text-[#5F6672] hover:text-[#2F7D4F]">
+          <Link href="/me/shares" className="flex items-center gap-1 text-[#5F6672] hover:text-[#2F7D4F]">
             <span>我的CSA份额</span>
             <span className="text-[10px]">▾</span>
           </Link>

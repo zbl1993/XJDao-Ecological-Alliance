@@ -29,7 +29,7 @@ cd D:\WorkSpace\生态联盟
 # 类型检查
 & $node node_modules\typescript\bin\tsc --noEmit
 
-# ROADMAP 里程碑验收（开发线 3001）
+# ROADMAP 里程碑验收（开发线 3001；当前 70 PASS）
 & $node scripts\verify-roadmap.mjs http://127.0.0.1:3001
 
 # 浏览器端到端（可选；需先启动带调试端口的 Edge）

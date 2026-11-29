@@ -25,6 +25,10 @@ export default function Footer() {
           <Link href="/legal/rules" className="hover:text-[#2F7D4F]">社区与商户规范</Link>
           <span className="text-[#d8d2c6]">|</span>
           <Link href="/about" className="hover:text-[#2F7D4F]">关于联盟</Link>
+          <span className="text-[#d8d2c6]">|</span>
+          <Link href="/messages" className="hover:text-[#2F7D4F]">消息</Link>
+          <Link href="/support" className="hover:text-[#2F7D4F]">联盟客服</Link>
+          <Link href="/feedback" className="hover:text-[#2F7D4F]">反馈</Link>
         </div>
         <div>演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</div>
       </div>

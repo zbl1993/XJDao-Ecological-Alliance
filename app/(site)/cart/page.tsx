@@ -18,6 +18,7 @@ import type { ProductData } from "@/components/types";
 export default function CartPage() {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [quote, setQuote] = useState<{ goodsCents: number; shippingFeeCents: number; totalCents: number; lines: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[] } | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -30,10 +31,30 @@ export default function CartPage() {
     return onCartChanged(() => setLines(getCart()));
   }, []);
 
+  useEffect(() => {
+    if (lines.length === 0) return;
+    let cancelled = false;
+    fetch("/api/shipping/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })) }),
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!cancelled && j?.ok) setQuote(j.data);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [lines]);
+
   const rows = lines
     .map((line) => ({ line, product: products.find((p) => p.id === line.productId) }))
     .filter((row): row is { line: CartLine; product: ProductData } => Boolean(row.product));
-  const totalCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
+  const goodsCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
+  const shippingFeeCents = quote?.shippingFeeCents ?? 0;
+  const totalCents = goodsCents + shippingFeeCents;
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6">
@@ -93,8 +114,8 @@ export default function CartPage() {
             <div className="mb-3 text-sm font-semibold">结算信息</div>
             <div className="space-y-2 text-sm">
               <div className="flex justify-between"><span className="text-[#5F6672]">商品件数</span><span>{rows.reduce((s, r) => s + r.line.qty, 0)}</span></div>
-              <div className="flex justify-between"><span className="text-[#5F6672]">商品金额</span><span>¥{yuan(totalCents)}</span></div>
-              <div className="flex justify-between"><span className="text-[#5F6672]">运费</span><span>¥0.00</span></div>
+              <div className="flex justify-between"><span className="text-[#5F6672]">商品金额</span><span>¥{yuan(goodsCents)}</span></div>
+              <div className="flex justify-between"><span className="text-[#5F6672]">运费（估算）</span><span>¥{yuan(shippingFeeCents)}</span></div>
               <div className="eco-divider my-2" />
               <div className="flex items-baseline justify-between">
                 <span className="text-[#5F6672]">应付</span>

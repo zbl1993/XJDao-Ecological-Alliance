@@ -4,7 +4,16 @@ import type { Farm, Product } from "@/lib/types";
 import type { FarmData } from "@/components/types";
 import { effectiveMarket, farmsForMarket, productsForMarket, type Market } from "@/lib/market";
 
-export type ProductWithFarm = Product & { farmName: string; farmCity: string; farmMarket: Market };
+export type ProductWithFarm = Product & {
+  farmName: string;
+  farmCity: string;
+  farmMarket: Market;
+  farmDistanceKm: number;
+  farmProductPower: number;
+  farmServiceQuality: number;
+  farmCreditValue: number;
+  farmReviewNorm: number;
+};
 
 export function getFarm(id: string): Farm | undefined {
   return FARMS.find((f) => f.id === id);
@@ -18,6 +27,16 @@ export function toFarmData(farm: Farm): FarmData {
   return { ...farm, market: effectiveMarket(farm) };
 }
 
+const CREDIT_VALUE: Record<string, number> = { A: 1, B: 0.8, C: 0.6, D: 0.4 };
+
+export function creditValue(rating: string): number {
+  return CREDIT_VALUE[rating] ?? 0.6;
+}
+
+export function reviewNorm(online: number, offline: number): number {
+  return Math.min(1, Math.max(0, (online * 0.7 + offline * 0.3) / 5));
+}
+
 export function withFarm(p: Product): ProductWithFarm {
   const farm = getFarm(p.farmId);
   return {
@@ -25,6 +44,11 @@ export function withFarm(p: Product): ProductWithFarm {
     farmName: farm?.name ?? "未知农场",
     farmCity: farm?.city ?? "",
     farmMarket: farm ? effectiveMarket(farm) : "rural",
+    farmDistanceKm: farm?.distanceKm ?? 999,
+    farmProductPower: farm?.productPower ?? 0,
+    farmServiceQuality: farm?.serviceQuality ?? 0,
+    farmCreditValue: farm ? creditValue(farm.creditRating) : 0.6,
+    farmReviewNorm: farm ? reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline) : 0.8,
   };
 }
 
@@ -70,6 +94,11 @@ export function shareAsProduct(share: (typeof SHARES)[number]): ProductWithFarm 
     farmName: farm?.name ?? "未知农场",
     farmCity: farm?.city ?? "",
     farmMarket: farm ? effectiveMarket(farm) : "eco",
+    farmDistanceKm: farm?.distanceKm ?? 999,
+    farmProductPower: farm?.productPower ?? 0,
+    farmServiceQuality: farm?.serviceQuality ?? 0,
+    farmCreditValue: farm ? creditValue(farm.creditRating) : 0.6,
+    farmReviewNorm: farm ? reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline) : 0.8,
     kind: "share",
   } as ProductWithFarm;
 }
@@ -110,8 +139,46 @@ export function shareDeliveryPeriods(shareId: string, from: Date = new Date()): 
   return periods;
 }
 
-export function productScore(p: Product): number {
-  return p.rating * 20 + p.sales * 0.05;
+/** 商品默认分（规划 §7.1 五因子）：0.45×产品力 + 0.30×服务质量 + 0.15×信用 + 0.10×好评率 */
+export function productScore(p: ProductWithFarm): number {
+  return (
+    0.45 * p.farmProductPower +
+    0.3 * p.farmServiceQuality +
+    0.15 * p.farmCreditValue +
+    0.1 * p.farmReviewNorm
+  );
+}
+
+export type SortKey = "default" | "power" | "distance" | "price" | "support";
+
+export function sortProducts(items: ProductWithFarm[], key: SortKey = "default", order: "asc" | "desc" = "asc", month = new Date().getMonth() + 1): ProductWithFarm[] {
+  if (key === "default" || key === "support") return sortProductsSeasonalFirst(items, month);
+  if (key === "power") return [...items].sort((a, b) => b.farmProductPower - a.farmProductPower || productScore(b) - productScore(a));
+  if (key === "distance") return [...items].sort((a, b) => a.farmDistanceKm - b.farmDistanceKm || productScore(b) - productScore(a));
+  return [...items].sort((a, b) => (order === "asc" ? a.priceCents - b.priceCents : b.priceCents - a.priceCents) || productScore(b) - productScore(a));
+}
+
+/** 农场默认分（规划 §7.1）：0.35×社会贡献度 + 0.25×信用 + 0.25×产品力 + 0.15×好评率 */
+export function farmScore(farm: Farm): number {
+  return (
+    0.35 * farm.socialContribution +
+    0.25 * creditValue(farm.creditRating) +
+    0.25 * farm.productPower +
+    0.15 * reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline)
+  );
+}
+
+export function sortFarms(farms: Farm[], key: SortKey = "default", order: "asc" | "desc" = "asc"): Farm[] {
+  if (key === "power") return [...farms].sort((a, b) => b.productPower - a.productPower || farmScore(b) - farmScore(a));
+  if (key === "distance") return [...farms].sort((a, b) => a.distanceKm - b.distanceKm || farmScore(b) - farmScore(a));
+  if (key === "price") {
+    const minPrice = (farm: Farm) => {
+      const prices = SHARES.filter((s) => s.farmId === farm.id).map((s) => s.priceCents);
+      return prices.length ? Math.min(...prices) : Number.MAX_SAFE_INTEGER;
+    };
+    return [...farms].sort((a, b) => (order === "asc" ? minPrice(a) - minPrice(b) : minPrice(b) - minPrice(a)) || farmScore(b) - farmScore(a));
+  }
+  return [...farms].sort((a, b) => farmScore(b) - farmScore(a));
 }
 
 export function inSeason(cat3Name: string, month = new Date().getMonth() + 1): boolean {

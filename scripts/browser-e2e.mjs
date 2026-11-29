@@ -16,7 +16,8 @@ import { fileURLToPath } from "node:url";
 const CDP_HTTP = process.argv[2] || "http://127.0.0.1:9222";
 const APP = (process.argv[3] || "http://127.0.0.1:3000").replace(/\/$/, "");
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const DB_PATH = path.join(ROOT, "data", "db.json");
+const DB_FILE = process.env.DB_FILE || (APP.includes(":3001") ? "db.evo.json" : "db.json");
+const DB_PATH = path.join(ROOT, "data", DB_FILE);
 
 function ensureWallet(sub, balance) {
   try {
@@ -226,16 +227,21 @@ try {
   await sleep(500);
   await clickByText("购物车", "a");
   await waitUrl("/cart", "进入购物车");
-  await waitText("25.60");
+  await waitText("37.60");
   const cartText = await bodyText();
-  if (!cartText.includes("256 稻米")) throw new Error("购物车未显示 256 稻米");
-  step(true, "D2 加购与小计正确", "¥25.60 / 256 稻米");
+  if (!cartText.includes("376 稻米")) throw new Error("购物车未显示 376 稻米（含运费）");
+  step(true, "D2 加购与小计正确", "¥25.60 + 运费 → ¥37.60 / 376 稻米");
 
   await clickByText("去结算", "a");
   await waitUrl("/checkout", "进入结算");
-  await waitText("256 稻米");
+  await waitText("376 稻米");
   await screenshot("e2e-checkout.png");
-  await clickByText("稻米支付", "button");
+  // 勾选协议后点「稻米支付」提交（页面上还有同名的支付方式选择按钮，需精确匹配提交按钮）
+  const agreedClick = await evalJs("(() => { const cb = document.querySelector('input[type=checkbox]'); if (!cb) return 'NO'; cb.click(); return 'OK'; })()");
+  if (agreedClick !== "OK") throw new Error("结算页未找到协议勾选框");
+  await sleep(300);
+  const submitClick = await evalJs("(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === '稻米支付'); if (!b) return 'NO'; b.click(); return 'OK'; })()");
+  if (submitClick !== "OK") throw new Error("未找到稻米支付提交按钮");
   await waitUrl("/point-checkout/", "跳到收银台");
   await waitText("模拟收银台");
   await clickByText("确认支付", "button");

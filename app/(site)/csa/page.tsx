@@ -1,21 +1,42 @@
 import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
 import SortBar from "@/components/SortBar";
-import { farmsWithShares, sharesOfFarm, toFarmData } from "@/lib/catalog";
+import { farmsWithShares, sharesOfFarm, sortFarms, toFarmData, type SortKey } from "@/lib/catalog";
 import { resolveMarket } from "@/lib/market";
 import type { FarmData } from "@/components/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function CsaPage({ searchParams }: { searchParams: Promise<{ market?: string }> }) {
-  const market = await resolveMarket(await searchParams);
-  const csaFarms = farmsWithShares(market);
+export default async function CsaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ market?: string; sort?: string; order?: string }>;
+}) {
+  const sp = await searchParams;
+  const market = await resolveMarket(sp);
+  const sortKey = (["default", "power", "distance", "price"].includes(sp.sort ?? "") ? sp.sort : "default") as SortKey;
+  const order = sp.order === "desc" ? "desc" : "asc";
+  const csaFarms = sortFarms(farmsWithShares(market), sortKey, order);
   const rows = csaFarms.map((farm) => ({ farm, shares: sharesOfFarm(farm.id) }));
-  const stars = csaFarms
-    .slice()
-    .sort((a, b) => b.rating - a.rating)
-    .slice(0, 4)
-    .map(toFarmData);
+  // 右栏「CSA 明星农场」始终按四维默认排序，不跟随用户切换（规划 §6.2/§7.2）
+  const stars = sortFarms(farmsWithShares(market), "default").slice(0, 4).map(toFarmData);
+  const hrefFor = (extra: Record<string, string>) => {
+    const params = new URLSearchParams();
+    if (market === "rural") params.set("market", "rural");
+    Object.entries(extra).forEach(([k, v]) => params.set(k, v));
+    const qs = params.toString();
+    return "/csa" + (qs ? "?" + qs : "");
+  };
+  const sortLinks = [
+    { label: "默认排序", href: hrefFor({}), active: sortKey === "default" },
+    { label: "产品力 ↓", href: hrefFor({ sort: "power" }), active: sortKey === "power" },
+    { label: "距离 ↑", href: hrefFor({ sort: "distance" }), active: sortKey === "distance" },
+    {
+      label: "价格（最低份额）" + (sortKey === "price" ? (order === "asc" ? " ↑" : " ↓") : ""),
+      href: hrefFor({ sort: "price", order: sortKey === "price" && order === "asc" ? "desc" : "asc" }),
+      active: sortKey === "price",
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-6">
@@ -27,7 +48,7 @@ export default async function CsaPage({ searchParams }: { searchParams: Promise<
       </div>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <SortBar note="演示版只开放默认排序（距离 / 价格 / 产品力见 ROADMAP）" />
+          <SortBar links={sortLinks} note={sortKey === "default" ? "默认：四维农场分 0.35/0.25/0.25/0.15" : "已切换排序，默认分仅作并列 tie-breaker"} explainHref="/legal/rules#metrics" />
           {market === "rural" ? (
             <div className="eco-card mb-4 px-6 py-10 text-center">
               <p className="text-sm text-[#5F6672]">CSA 份额只对持有效认证的生态农场开放，农家市场暂不提供份额。</p>

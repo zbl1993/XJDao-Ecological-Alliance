@@ -2,7 +2,7 @@ import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
 import ProductCard from "@/components/ProductCard";
 import SortBar from "@/components/SortBar";
-import { findCat3, nearbyFarms, productsByCat3, sortProductsSeasonalFirst, toFarmData } from "@/lib/catalog";
+import { findCat3, nearbyFarms, productsByCat3, sortProducts, toFarmData, type SortKey } from "@/lib/catalog";
 import { marketLabel, resolveMarket } from "@/lib/market";
 import type { ProductData } from "@/components/types";
 
@@ -21,10 +21,13 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ cat3: string }>;
-  searchParams: Promise<{ market?: string }>;
+  searchParams: Promise<{ market?: string; sort?: string; order?: string }>;
 }) {
   const { cat3 } = await params;
-  const market = await resolveMarket(await searchParams);
+  const sp = await searchParams;
+  const market = await resolveMarket(sp);
+  const sortKey = (["default", "power", "distance", "price", "support"].includes(sp.sort ?? "") ? sp.sort : "default") as SortKey;
+  const order = sp.order === "desc" ? "desc" : "asc";
   const name = safeDecode(cat3);
   const found = findCat3(name);
   const farms = nearbyFarms(5, market).map(toFarmData);
@@ -39,7 +42,27 @@ export default async function CategoryPage({
     );
   }
 
-  const items = sortProductsSeasonalFirst(productsByCat3(found.cat3.name, market)) as ProductData[];
+  const baseItems = productsByCat3(found.cat3.name, market);
+  const items = sortProducts(baseItems, sortKey, order) as ProductData[];
+  const selfPath = "/category/" + encodeURIComponent(found.cat3.name);
+  const hrefFor = (extra: Record<string, string>) => {
+    const params = new URLSearchParams();
+    if (market === "rural") params.set("market", "rural");
+    Object.entries(extra).forEach(([k, v]) => params.set(k, v));
+    const qs = params.toString();
+    return selfPath + (qs ? "?" + qs : "");
+  };
+  const sortLinks = [
+    { label: "默认排序", href: hrefFor({}), active: sortKey === "default" },
+    { label: "产品力 ↓", href: hrefFor({ sort: "power" }), active: sortKey === "power" },
+    { label: "距离 ↑", href: hrefFor({ sort: "distance" }), active: sortKey === "distance" },
+    {
+      label: "价格 " + (sortKey === "price" ? (order === "asc" ? "↑" : "↓") : "↕"),
+      href: hrefFor({ sort: "price", order: sortKey === "price" && order === "asc" ? "desc" : "asc" }),
+      active: sortKey === "price",
+    },
+    { label: "联盟扶持", href: hrefFor({ sort: "support" }), active: sortKey === "support", title: "只做接口不做逻辑：当前不影响排序" },
+  ];
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 py-6">
@@ -58,7 +81,11 @@ export default async function CategoryPage({
       </div>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
-          <SortBar note="排序条仅默认排序可用（演示版）" explainHref="/legal/rules#metrics" />
+          <SortBar
+            links={sortLinks}
+            note={sortKey === "support" ? "联盟扶持：接口已预留，当前不改变排序" : sortKey === "default" ? "默认：当季优先 + 商品默认分（五因子）" : "已切换排序，时令分组不再生效"}
+            explainHref="/legal/rules#metrics"
+          />
           {items.length === 0 ? (
             <div className="eco-card py-16 text-center">
               <p className="text-sm text-[#5F6672]">「{found.cat3.name}」在{marketLabel(market)}暂无供给。</p>

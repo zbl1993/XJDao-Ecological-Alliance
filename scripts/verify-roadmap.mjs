@@ -324,6 +324,36 @@ async function main() {
   } catch (e) {
     check(false, "M8", e.message);
   }
+
+  // ---------- 排序（P2/P3）与 P5 页面 ----------
+  try {
+    const asc = await get("/category/" + encodeURIComponent("西红柿") + "?sort=price&order=asc");
+    const desc = await get("/category/" + encodeURIComponent("西红柿") + "?sort=price&order=desc");
+    const posAsc = { cheap: asc.text.indexOf("露天西红柿"), pricey: asc.text.indexOf("小番茄") };
+    const posDesc = { cheap: desc.text.indexOf("露天西红柿"), pricey: desc.text.indexOf("小番茄") };
+    check(posAsc.cheap >= 0 && posAsc.pricey >= 0 && posAsc.cheap < posAsc.pricey, "P3 价格升序排序生效");
+    check(posDesc.cheap >= 0 && posDesc.pricey >= 0 && posDesc.pricey < posDesc.cheap, "P3 价格降序排序生效");
+    check(asc.text.includes("sort=power") && asc.text.includes("sort=distance"), "P3 产品力/距离排序入口存在");
+    const csa = await get("/csa?sort=price&order=asc");
+    check(csa.text.includes("sort=power") && csa.text.includes("sort=price"), "P2 份额农园排序入口存在");
+    const home = await get("/");
+    check(home.text.includes("联盟公示"), "首页联盟公示栏");
+    check(home.text.includes("/messages"), "悬浮条消息入口链接到 /messages");
+
+    const aaron = await loginAs("aaron");
+    const sharesPage = await get("/me/shares", aaron);
+    check(sharesPage.status === 200 && sharesPage.text.includes("我的CSA份额") && sharesPage.text.includes("剩余配送"), "P5a 我的CSA份额页");
+    const anonShares = await get("/me/shares");
+    check(anonShares.text.includes("乡建DAO 登录"), "P5 未登录访问份额页引导登录");
+    const messages = await get("/messages", aaron);
+    check(messages.status === 200 && messages.text.includes("站内信"), "P5c 消息页");
+    const support = await get("/support");
+    check(support.status === 200 && support.text.includes("联盟客服"), "P5d 联盟客服页");
+    const feedback = await get("/feedback");
+    check(feedback.status === 200 && feedback.text.includes("提交反馈"), "P5e 反馈页");
+  } catch (e) {
+    check(false, "排序/P5", e.message);
+  }
 }
 
 try {
