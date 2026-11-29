@@ -346,6 +346,30 @@ export type SearchAlias = {
   updatedAt: number;
 };
 
+export type FeedbackType = "product" | "logistics" | "aftersales" | "feature" | "other";
+export type FeedbackStatus = "pending" | "in_progress" | "resolved" | "closed";
+
+export type FeedbackReply = {
+  at: number;
+  actorSub?: string;
+  content: string;
+};
+
+export type FeedbackTicket = {
+  id: string;
+  userId: string | null;
+  sub: string | null;
+  type: FeedbackType;
+  content: string;
+  orderId?: string;
+  contact?: string;
+  status: FeedbackStatus;
+  createdAt: number;
+  updatedAt: number;
+  handledAt?: number;
+  replies: FeedbackReply[];
+};
+
 export type Address = {
   id: string;
   userId: string;
@@ -544,6 +568,7 @@ export type Db = {
   searchAliases: SearchAlias[];
   legalDocuments: LegalDocument[];
   addresses: Address[];
+  feedbackTickets: FeedbackTicket[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];
