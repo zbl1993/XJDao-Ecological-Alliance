@@ -22,3 +22,9 @@
 3. P5a~P5e、P6、P7 按 §1 降级为占位/提示；/search 给占位页避免 404。
 4. 真实 xjdao / 真实稻米未接（需外部资质与 HTTPS 域名），切换只改 .env.local。
 5. 商品覆盖 6 个二级目录（指南 §3.4 允许），蔬菜菌菇目录全量 16/12/79。
+
+## 开发线进展（evolution / 3001）
+
+> 冻结后按 ROADMAP M1~M8 推进；每项先跑 `node scripts/verify-demo.mjs http://127.0.0.1:3001` 7/7 PASS 再提交。
+
+- 2026-11-30 00:41 | M1 | 合规四页 /legal/terms、/legal/privacy、/legal/trade、/legal/rules + /about；页脚协议链接；结算页协议勾选（前端禁用 + 后端 422 强制），协议版本写入订单；回归门 7/7 PASS | 无 | M2 双市场开关 + 认证闸门

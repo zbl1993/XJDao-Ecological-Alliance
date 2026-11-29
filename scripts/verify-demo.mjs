@@ -250,7 +250,7 @@ async function main() {
     const jar = session.jar;
     const checkout = await request(
       BASE + "/api/checkout",
-      { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [{ productId: "p001", qty: 1 }], payWith: "rice" }) },
+      { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ items: [{ productId: "p001", qty: 1 }], payWith: "rice", agreed: true }) },
       jar,
     );
     const checkoutJson = await jsonBody(checkout);

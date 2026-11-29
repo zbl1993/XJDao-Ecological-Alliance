@@ -4,6 +4,7 @@ import { currentSession } from "@/lib/session";
 import { amountRiceFor, buildOrderItems } from "@/lib/orders";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
+import { AGREEMENT_VERSION } from "@/lib/legal-content";
 
 export const dynamic = "force-dynamic";
 

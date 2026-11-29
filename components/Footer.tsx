@@ -15,6 +15,17 @@ export default function Footer() {
           <span className="text-[#d8d2c6]">|</span>
           <span>演示环境标识</span>
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/legal/terms" className="hover:text-[#2F7D4F]">用户协议</Link>
+          <span className="text-[#d8d2c6]">|</span>
+          <Link href="/legal/privacy" className="hover:text-[#2F7D4F]">隐私政策</Link>
+          <span className="text-[#d8d2c6]">|</span>
+          <Link href="/legal/trade" className="hover:text-[#2F7D4F]">交易规则</Link>
+          <span className="text-[#d8d2c6]">|</span>
+          <Link href="/legal/rules" className="hover:text-[#2F7D4F]">社区与商户规范</Link>
+          <span className="text-[#d8d2c6]">|</span>
+          <Link href="/about" className="hover:text-[#2F7D4F]">关于联盟</Link>
+        </div>
         <div>演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</div>
       </div>
     </footer>

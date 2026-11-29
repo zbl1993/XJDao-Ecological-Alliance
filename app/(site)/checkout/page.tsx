@@ -45,7 +45,7 @@ export default function CheckoutPage() {
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })), payWith: "rice" }),
+        body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })), payWith: "rice", agreed: true }),
       });
       const json = await res.json().catch(() => null);
       if (res.status === 401) {
