@@ -49,3 +49,14 @@
 ## 7. 收尾（30s）
 
 「演示线是为了今天的演示冻结的；开发线按 ROADMAP M1~M8 推进，验收脚本 70 PASS，三演示回归 7/7。是否把开发线内容合入演示线，由你决定。」
+
+## 演示截图（本地缓存，01:56 抓取）
+
+- `.qa/evo-home-eco.png` 生态市场首页（市场条 + 公示栏）
+- `.qa/evo-home-rural.png` 农家市场首页（无供给分类置灰）
+- `.qa/evo-search.png` 搜索「番茄」：商品/目录分组 + 另一市场命中
+- `.qa/evo-share.png` 份额详情 + 12 期配送日历
+- `.qa/evo-rules.png` 五因子指标公示
+- `.qa/evo-apple-rural.png` 农家市场商品页（彝乡苹果）
+- `.qa/evo-share-detail.png` 份额详情（勾选协议后）
+- `.qa/e2e-home.png` / `e2e-order.png` / `e2e-me.png`（浏览器 E2E 截图）

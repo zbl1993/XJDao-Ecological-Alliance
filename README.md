@@ -85,6 +85,7 @@ $edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 ## 重置演示数据
 
 ```powershell
-Remove-Item data\db.json
+& $node scripts\reset-demo.mjs            # 演示线
+& $node scripts\reset-demo.mjs db.evo.json # 开发线
 ```
 刷新页面后自动按种子重建（mock 钱包回到 1000 / 500 稻米）。
