@@ -19,7 +19,7 @@
 | 1 | 通知 / 站内信 | `Notification` + `Db.notifications`：userId/sub/type/title/body/orderId/readAt/createdAt/channel/meta | ✅ | 2026-11-30 | 支付/发货/延迟/签收/售后提交/售后审核自动写入；`GET/POST /api/notifications`；消息页改为读结构 + 全部标记已读；悬浮条未读数；旧库 migrate 自动回填。截图 `.qa/data-ntf-messages.png` |
 
 
-| 12 | 反馈工单 | `FeedbackTicket`（userId/sub/type/content/orderId/contact/status/createdAt/updatedAt/handledAt/replies[]）+ `Db.feedbackTickets` | ✅ | 待合并 | 反馈表单落库 + 工单号回显；`GET/POST /api/feedback`、管理列表/状态回复 PATCH；反馈页「我的反馈工单」展示状态与客服回复。实测提交→lisi 标记已回复并回复→用户端可见。截图 `.qa/data-feedback-tickets.png` |
+| 12 | 反馈工单 | `FeedbackTicket`（userId/sub/type/content/orderId/contact/status/createdAt/updatedAt/handledAt/replies[]）+ `Db.feedbackTickets` | ✅ | 已合并 master `da2ae5b` | 反馈表单落库 + 工单号回显；`GET/POST /api/feedback`、管理列表/状态回复 PATCH；反馈页「我的反馈工单」展示状态与客服回复。实测提交→lisi 标记已回复并回复→用户端可见。截图 `.qa/data-feedback-tickets.png` |
 | 11 | 地址簿 | `Address`（userId/receiverName/phone/province/city/district/detail/isDefault）+ `Db.addresses`；订单快照 `deliveryAddress` | ✅ | 已合并 master `50be267` | `GET/POST /api/addresses`、`POST /api/addresses/[id]/default`；结算页地址卡可选/默认标记，下单写入订单地址快照；订单详情展示收货地址。实测创建地址→下单→订单快照一致。截图 `.qa/data-address-checkout.png` |
 
 ## 待补齐（按顺序）
