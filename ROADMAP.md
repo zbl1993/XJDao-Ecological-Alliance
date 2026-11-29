@@ -20,3 +20,6 @@
 - 演示线 = `D:\WorkSpace\生态联盟`（端口 3000，数据 data/db.json，冻结后不再改）
 - 开发线 = `D:\WorkSpace\生态联盟-evo`（端口 3001，数据 data/db.evo.json，素材同源）
 - 开发线永不自动合并回演示线；是否升级由用户看完演示决定。
+- 开发线已搭好并冒烟：`git worktree` + `evolution` 分支 + 端口 3001 + `data/db.evo.json`；
+  回归门 `node scripts/verify-demo.mjs http://127.0.0.1:3001` 当前 **7/7 PASS**。
+- 开发线启动：`cd ..\生态联盟-evo` → `& $node $pnpm dev:evo`（node_modules 已用 junction 指向演示线）。

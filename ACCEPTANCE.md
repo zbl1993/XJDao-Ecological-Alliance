@@ -74,7 +74,19 @@ BROWSER SUMMARY 8 PASS / 0 FAIL; console errors=0
 | 双市场（生态/农家） | 仅保留切换 UI + 提示 | v0.5 的认证闸门属 ROADMAP M2；农家市场未开放 |
 | next build / 生产部署 | 无 | 演示窗口内不跑 build（§15.5） |
 
-## 6. 复跑方式
+## 6. 开发线（evolution / 3001）冒烟
+
+按指南 §15.1~15.2 建立开发线并跑一次回归门：
+
+```
+D:\WorkSpace\生态联盟-evo   （git worktree，分支 evolution，端口 3001，DB_FILE=db.evo.json）
+GET http://127.0.0.1:3001/api/health → {"ok":true,"mode":"mock","db":"ok"}
+& $node scripts\verify-demo.mjs http://127.0.0.1:3001 → SUMMARY 7/7 PASS in 10.6s，exit=0
+```
+
+冒烟结束后已关闭 3001 与 headless Edge，只保留 3000 演示进程（遵守 §15.5 演示窗口硬规则）。
+
+## 7. 复跑方式
 
 ```powershell
 cd D:\WorkSpace\生态联盟

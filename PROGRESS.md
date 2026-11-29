@@ -13,6 +13,7 @@
 - 2026-11-30 00:19 | S6 | `node scripts/verify-demo.mjs` → **7/7 PASS，退出码 0**；新增 Edge headless + CDP 浏览器 E2E → **8/8 PASS，控制台 0 异常**；tsc --noEmit 0 error | 降级：next build 未执行（保护 3000 demo dev 进程；指南称 build 仅加分项）；sharp 可选构建脚本忽略 | 冻结
 - 2026-11-30 00:22 | S6 | 修复浏览器实测发现的跨 host 回跳丢 cookie 缺陷（回跳改用请求 Host，不再用 Next dev 的 localhost origin）；修正商品-三级目录映射后重跑全绿 | 无 | 冻结
 - 2026-11-30 00:26 | S7 | 冻结：git commit + tag `demo-freeze`；创建 evolution 分支与 `..\生态联盟-evo` worktree（3001，data/db.evo.json）；DEMO/README/ROADMAP/ACCEPTANCE 交付 | 无 | 08:00 演示
+- 2026-11-30 00:29 | S7 | 开发线冒烟：3001 启动成功（DB_FILE=db.evo.json），回归门 `node scripts/verify-demo.mjs http://127.0.0.1:3001` → **7/7 PASS**；随后关闭 3001 与 headless Edge，只保留 3000 演示进程 | 无 | 交给 08:00 验收
 
 ## 与指南的差异（均已在 ACCEPTANCE.md 记录）
 
