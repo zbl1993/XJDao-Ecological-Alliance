@@ -22,6 +22,9 @@ function initialDb(): Db {
     activities: SEED_ACTIVITIES.map((a) => ({ ...a, publish: { status: "idle" as const } })),
     publishRecords: [],
     deliveries: [],
+    certRequests: [],
+    farmOverrides: [],
+    afterSales: [],
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -36,7 +39,7 @@ function initialDb(): Db {
 function migrate(db: Db): boolean {
   let dirty = false;
   const dbAny = db as unknown as Record<string, unknown>;
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries"]) {
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;

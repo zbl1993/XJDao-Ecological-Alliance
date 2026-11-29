@@ -111,6 +111,35 @@ export default function ShopContent({
       ) : null}
 
       <div className="eco-card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-[20px] font-semibold">配送与运费</h2>
+          <Link href="/legal/trade" className="text-xs text-[#8C6A48] hover:underline">交易规则 ›</Link>
+        </div>
+        <div className="grid grid-cols-3 gap-3 text-sm">
+          <div className="rounded bg-[#FBF8F2] px-3 py-2">
+            <div className="text-xs text-[#767C85]">配送方式</div>
+            <div className="mt-0.5 text-[#23272E]">
+              {farm.delivery.modes
+                .map((m) => ({ express: "快递", "same-city": "同城配送", pickup: "自提点", "share-cycle": "份额配送" } as Record<string, string>)[m] ?? m)
+                .join(" / ")}
+              {farm.delivery.coldChain ? " · 冷链" : " · 常温"}
+            </div>
+          </div>
+          <div className="rounded bg-[#FBF8F2] px-3 py-2">
+            <div className="text-xs text-[#767C85]">预计时效</div>
+            <div className="mt-0.5 text-[#23272E]">{farm.delivery.leadTimeDays} 天内发货 · 可配送 {farm.delivery.rangeCodes.length} 个行政区</div>
+          </div>
+          <div className="rounded bg-[#FBF8F2] px-3 py-2">
+            <div className="text-xs text-[#767C85]">运费模板</div>
+            <div className="mt-0.5 text-[#23272E]">
+              {farm.shippingRules.map((r) => (r.region === "*" ? "其他地区" : r.region) + " 首件 ¥" + (r.firstCents / 100) + (r.freeOverCents ? "，满 ¥" + (r.freeOverCents / 100) + " 包邮" : "")).join("；")}
+            </div>
+          </div>
+        </div>
+        <div className="mt-2 text-xs text-[#767C85]">退换货：生鲜不支持七天无理由，质量问题 48h 内审核可退；运费不计佣金基数。</div>
+      </div>
+
+      <div className="eco-card p-4">
         <h2 className="mb-3 text-[20px] font-semibold">门店告示</h2>
         <div className="hide-scrollbar flex gap-3 overflow-x-auto pb-1">
           {farm.notices.map((n) => (

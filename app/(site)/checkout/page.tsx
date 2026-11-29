@@ -15,6 +15,7 @@ export default function CheckoutPage() {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [quote, setQuote] = useState<{ goodsCents: number; shippingFeeCents: number; totalCents: number; lines: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,10 +34,30 @@ export default function CheckoutPage() {
       .catch(() => setProducts([]));
   }, []);
 
+  useEffect(() => {
+    if (lines.length === 0) return;
+    let cancelled = false;
+    fetch("/api/shipping/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ items: lines.map((l) => ({ productId: l.productId, qty: l.qty })) }),
+    })
+      .then((r) => r.json())
+      .then((j) => {
+        if (!cancelled && j?.ok) setQuote(j.data);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [lines]);
+
   const rows = lines
     .map((line) => ({ line, product: products.find((p) => p.id === line.productId) }))
     .filter((row): row is { line: CartLine; product: ProductData } => Boolean(row.product));
-  const totalCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
+  const goodsCents = rows.reduce((sum, row) => sum + row.product.priceCents * row.line.qty, 0);
+  const shippingFeeCents = quote?.shippingFeeCents ?? 0;
+  const totalCents = goodsCents + shippingFeeCents;
 
   const hasShare = rows.some((row) => row.product.kind === "share");
 
@@ -130,9 +151,19 @@ export default function CheckoutPage() {
                   <div className="w-24 text-right text-sm">¥{yuan(product.priceCents * line.qty)}</div>
                 </div>
               ))}
+              <div className="mt-3 rounded bg-[#FBF8F2] px-3 py-2 text-xs text-[#5F6672]">
+                <div className="mb-1 font-medium text-[#23272E]">按农场拆单与运费（云南首件 8 元、满 99 包邮）</div>
+                {(quote?.lines ?? []).map((l) => (
+                  <div key={l.farmId} className="flex justify-between">
+                    <span>{l.farmName} · 商品 ¥{yuan(l.goodsCents)} · 预计 {l.leadTimeDays} 天送达</span>
+                    <span>运费 ¥{yuan(l.shippingCents)}</span>
+                  </div>
+                ))}
+                {(quote?.lines ?? []).length === 0 ? <div>正在计算运费…</div> : null}
+              </div>
               <div className="mt-2 space-y-1 text-sm">
-                <div className="flex justify-between"><span className="text-[#5F6672]">商品金额</span><span>¥{yuan(totalCents)}</span></div>
-                <div className="flex justify-between"><span className="text-[#5F6672]">运费</span><span>¥0.00</span></div>
+                <div className="flex justify-between"><span className="text-[#5F6672]">商品金额</span><span>¥{yuan(goodsCents)}</span></div>
+                <div className="flex justify-between"><span className="text-[#5F6672]">运费</span><span>¥{yuan(shippingFeeCents)}</span></div>
                 <div className="flex justify-between font-medium"><span>应付</span><span className="text-[#2F7D4F]">¥{yuan(totalCents)}</span></div>
               </div>
             </div>

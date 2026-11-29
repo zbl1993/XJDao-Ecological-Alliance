@@ -4,7 +4,25 @@
  * 用法：node scripts/verify-roadmap.mjs [http://127.0.0.1:3001]
  * 与 verify-demo.mjs（三演示 7 case）分开：这里只验 ROADMAP 里程碑。
  */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const BASE = (process.argv[2] || process.env.APP_BASE_URL || "http://127.0.0.1:3001").replace(/\/$/, "");
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const DB_FILE = process.env.DB_FILE || (BASE.includes(":3001") ? "db.evo.json" : "db.json");
+const DB_PATH = path.join(ROOT, "data", DB_FILE);
+
+function ensureWallet(sub = "aaron", balance = 20000) {
+  const db = JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
+  const wallet = db.mock.wallets.find((w) => w.sub === sub);
+  if (wallet) wallet.balance = Math.max(wallet.balance, balance);
+  else db.mock.wallets.push({ sub, balance, updatedAt: Date.now() });
+  const user = db.mock.users.find((u) => u.sub === sub);
+  if (user) user.riceBalance = wallet ? wallet.balance : balance;
+  fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
+}
+
 let pass = 0;
 let fail = 0;
 
@@ -38,6 +56,10 @@ async function get(path, jar) {
 async function getJson(path, jar) {
   const res = await request(BASE + path, {}, jar);
   return { status: res.status, json: await res.json().catch(() => null) };
+}
+async function postForm(path, formData, jar) {
+  const res = await request(BASE + path, { method: "POST", body: formData }, jar);
+  return { status: res.status, json: await res.json().catch(() => null), text: "" };
 }
 async function postJson(path, body, jar) {
   const res = await request(BASE + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }, jar);
@@ -176,7 +198,88 @@ async function main() {
     check(false, "M4", e.message);
   }
 
-  console.log("SKIP M5~M8（尚未实现）");
+  // ---------- M5 P7 资质上传 + 审核 + 市场切换 ----------
+  try {
+    const aaron = await loginAs("aaron");
+    const certPage = await get("/me/cert", aaron);
+    check(certPage.status === 200 && certPage.text.includes("彝乡果园"), "M5 P7 我的农场资质页可访问");
+
+    const form = new FormData();
+    form.append("kind", "alliance");
+    form.append("certNo", "EA-TEST-" + Date.now());
+    form.append("issuer", "生态联盟");
+    form.append("validFrom", "2026-01-01");
+    form.append("validTo", "2027-12-31");
+    form.append("file", new File([Buffer.from("demo certificate content")], "cert.pdf", { type: "application/pdf" }));
+    const upload = await postForm("/api/farms/farm5/certifications", form, aaron);
+    check(upload.status === 200 && upload.json?.ok && upload.json?.data?.status === "pending", "M5 资质上传 → 审核中", "request=" + (upload.json?.data?.requestId ?? "?"));
+    const requestId = upload.json?.data?.requestId;
+
+    const lisi = await loginAs("lisi");
+    const adminPage = await get("/admin/cert", lisi);
+    check(adminPage.status === 200 && adminPage.text.includes("彝乡果园"), "M5 运营审核台可见待审申请");
+    const review = requestId ? await postJson("/api/admin/cert-requests/" + requestId + "/review", { decision: "approve" }, lisi) : null;
+    check(review?.status === 200 && review?.json?.ok, "M5 运营审核通过");
+
+    const denied = await postJson("/api/farms/farm5/market", { market: "eco" }, lisi);
+    check(denied.status === 403, "M5 非农场主不能切换市场（权限校验）");
+
+    const switchEco = await postJson("/api/farms/farm5/market", { market: "eco", confirmed: true }, aaron);
+    check(switchEco.status === 200 && switchEco.json?.data?.market === "eco", "M5 审核通过后可切换生态市场");
+    const ecoFarms = await getJson("/api/farms?market=eco");
+    check((ecoFarms.json?.data?.items ?? []).some((f) => f.id === "farm5"), "M5 切换后无证农场出现在生态市场");
+
+    // 还原演示初始状态：把 farm5 切回农家市场（认证保留，供后续演示）
+    const revert = await postJson("/api/farms/farm5/market", { market: "rural", confirmed: true }, aaron);
+    check(revert.status === 200, "M5 已还原 farm5 至农家市场（演示初始状态）");
+  } catch (e) {
+    check(false, "M5", e.message);
+  }
+
+  // ---------- M6 运费 / 发货 / 物流 / 售后 ----------
+  try {
+    const aaron = await loginAs("aaron");
+    ensureWallet("aaron", 20000);
+    const checkout = await postJson("/api/checkout", { items: [{ productId: "p001", qty: 1 }], payWith: "rice", agreed: true }, aaron);
+    const orderId = checkout.json?.data?.orderId;
+    check(checkout.status === 200 && Boolean(orderId), "M6 下单成功");
+    const detail0 = orderId ? (await getJson("/api/orders/" + orderId, aaron)).json : null;
+    check((detail0?.data?.shippingFeeCents ?? 0) > 0, "M6 订单含运费（按农场拆单计费）", "fee=" + (detail0?.data?.shippingFeeCents ?? "?"));
+    check(
+      (detail0?.data?.totalCents ?? 0) === (detail0?.data?.goodsCents ?? 0) + (detail0?.data?.shippingFeeCents ?? 0),
+      "M6 应付 = 商品 + 运费",
+    );
+    check((detail0?.data?.shipping ?? []).length >= 1 && Boolean(detail0?.data?.shipping?.[0]?.farmName), "M6 运费按农场子订单展示");
+
+    // 支付该订单
+    const payUrl = checkout.json?.data?.redirectUrl;
+    const confirm = await request(payUrl + (payUrl.includes("?") ? "&" : "?") + "confirm=1", { method: "POST" }, aaron);
+    if (confirm.status !== 302) throw new Error("确认支付状态 " + confirm.status);
+    const back = await request(new URL(confirm.headers.get("location"), BASE).toString(), {}, aaron);
+    check(back.status === 302, "M6 支付回跳");
+    const paid = (await getJson("/api/orders/" + orderId, aaron)).json;
+    check(paid?.data?.status === "paid", "M6 订单已支付");
+
+    const notAdminShip = await postJson("/api/admin/orders/" + orderId + "/ship", { carrier: "x", trackingNo: "123456" }, aaron);
+    check(notAdminShip.status === 403, "M6 非运营账号不能发货");
+    const lisi = await loginAs("lisi");
+    const ship = await postJson("/api/admin/orders/" + orderId + "/ship", { carrier: "顺丰（演示）", trackingNo: "SF1234567890" }, lisi);
+    check(ship.status === 200 && ship.json?.data?.status === "shipped", "M6 运营发货成功");
+    const shipped = (await getJson("/api/orders/" + orderId, aaron)).json;
+    check(shipped?.data?.fulfillment?.status === "shipped" && shipped?.data?.fulfillment?.trackingNo === "SF1234567890", "M6 订单详情显示物流单号");
+
+    const afterSales = await postJson("/api/orders/" + orderId + "/after-sales", { reason: "西红柿到货有两颗破损，申请处理" }, aaron);
+    check(afterSales.status === 200 && afterSales.json?.data?.status === "pending", "M6 售后申请提交成功");
+    const withAs = (await getJson("/api/orders/" + orderId, aaron)).json;
+    check((withAs?.data?.afterSales ?? []).length >= 1, "M6 订单详情显示售后记录");
+
+    const shop = await get("/shop/farm1");
+    check(shop.text.includes("配送与运费") && shop.text.includes("运费模板"), "M6 商品页展示配送与运费信息");
+  } catch (e) {
+    check(false, "M6", e.message);
+  }
+
+  console.log("SKIP M7~M8（尚未实现）");
 }
 
 try {

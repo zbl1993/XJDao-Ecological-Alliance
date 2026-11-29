@@ -54,4 +54,5 @@ export type FarmData = {
   serviceQuality: number;
   acceptsRice: boolean;
   delivery: { modes: string[]; rangeCodes: string[]; leadTimeDays: number; coldChain: boolean; pickupAddress?: string };
+  shippingRules: { region: string; firstCents: number; additionalCents: number; freeOverCents: number }[];
 };

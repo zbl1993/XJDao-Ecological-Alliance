@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { mutate } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { amountRiceFor, buildOrderItems } from "@/lib/orders";
+import { quoteOrderItems } from "@/lib/shipping";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import { AGREEMENT_VERSION } from "@/lib/legal-content";
@@ -42,7 +43,8 @@ export async function POST(req: NextRequest) {
       { status: 422 },
     );
   }
-  const amountRice = amountRiceFor(built.amountCents);
+  const quote = quoteOrderItems(built.items);
+  const amountRice = amountRiceFor(quote.totalCents);
   if (!/^\d+$/.test(amountRice) || Number(amountRice) <= 0) {
     return NextResponse.json({ ok: false, error: { code: "amount_too_small", message: "金额过小" } }, { status: 422 });
   }
@@ -58,10 +60,15 @@ export async function POST(req: NextRequest) {
       userId: session.userId as string,
       items: built.items,
       amountCents: built.amountCents,
+      goodsCents: quote.goodsCents,
+      shippingFeeCents: quote.shippingFeeCents,
+      totalCents: quote.totalCents,
+      shipping: quote.lines,
       status: "unpaid",
       ricePaymentId: null,
       transactionId: null,
       fulfillmentStatus: "pending",
+      fulfillment: { status: "pending" },
       createdAt: now,
       agreementVersion: AGREEMENT_VERSION,
       agreementAcceptedAt: now,
@@ -124,6 +131,14 @@ export async function POST(req: NextRequest) {
 
   return NextResponse.json({
     ok: true,
-    data: { orderId, redirectUrl: checkoutUrl, amountCents: built.amountCents, amountRice },
+    data: {
+      orderId,
+      redirectUrl: checkoutUrl,
+      amountCents: built.amountCents,
+      goodsCents: quote.goodsCents,
+      shippingFeeCents: quote.shippingFeeCents,
+      totalCents: quote.totalCents,
+      amountRice,
+    },
   });
 }

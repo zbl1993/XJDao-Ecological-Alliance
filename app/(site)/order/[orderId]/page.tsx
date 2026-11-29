@@ -24,6 +24,12 @@ type OrderData = {
   };
   attempt: { externalOrderId: string; status: string; amountRice: string } | null;
   mode: string;
+  goodsCents?: number;
+  shippingFeeCents?: number;
+  totalCents?: number;
+  shipping?: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[];
+  fulfillment?: { status: string; carrier?: string; trackingNo?: string; shippedAt?: number; deliveredAt?: number; delayReason?: string };
+  afterSales?: { id: string; reason: string; status: string; createdAt: number; rejectReason?: string }[];
 };
 
 const VERIFY_LABEL: Record<string, string> = {
@@ -56,6 +62,9 @@ export default function OrderPage() {
   const [loading, setLoading] = useState(true);
   const [repaying, setRepaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  const [afterSalesReason, setAfterSalesReason] = useState("");
+  const [afterSalesBusy, setAfterSalesBusy] = useState(false);
+  const [afterSalesMessage, setAfterSalesMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!orderId) return;
@@ -103,6 +112,31 @@ export default function OrderPage() {
     }
   }
 
+  async function submitAfterSales() {
+    if (!orderId || afterSalesBusy) return;
+    setAfterSalesBusy(true);
+    setAfterSalesMessage(null);
+    try {
+      const res = await fetch("/api/orders/" + encodeURIComponent(orderId as string) + "/after-sales", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ reason: afterSalesReason }),
+      });
+      const json = await res.json().catch(() => null);
+      if (json?.ok) {
+        setAfterSalesMessage("售后申请已提交，联盟将在 48 小时内审核");
+        setAfterSalesReason("");
+        setTimeout(() => window.location.reload(), 800);
+      } else {
+        setAfterSalesMessage(json?.error?.message || "提交失败");
+      }
+    } catch {
+      setAfterSalesMessage("网络异常，请重试");
+    } finally {
+      setAfterSalesBusy(false);
+    }
+  }
+
   if (loading) {
     return <div className="mx-auto max-w-[900px] px-6 py-16 text-center text-sm text-[#767C85]">正在查询订单与支付状态…</div>;
   }
@@ -136,8 +170,8 @@ export default function OrderPage() {
             <p className="mt-1 text-sm text-[#5F6672]">{view.desc}</p>
           </div>
           <div className="text-right">
-            <div className="text-xs text-[#767C85]">应付金额</div>
-            <div className="text-2xl font-semibold text-[#23272E]">¥{yuan(data.amountCents)}</div>
+            <div className="text-xs text-[#767C85]">应付金额（含运费 ¥{yuan(data.shippingFeeCents ?? 0)}）</div>
+            <div className="text-2xl font-semibold text-[#23272E]">¥{yuan(data.totalCents ?? data.amountCents)}</div>
             <div className="text-xs text-[#8C6A48]">{data.amountRice ?? riceOf(data.amountCents)} 稻米</div>
           </div>
         </div>
@@ -190,6 +224,90 @@ export default function OrderPage() {
           {payError ? <div className="mt-2 text-xs text-[#c0392b]">{payError}</div> : null}
         </div>
       ) : null}
+      <div className="eco-card mb-4 p-4">
+        <h2 className="mb-2 text-sm font-semibold">运费与配送</h2>
+        {(data.shipping ?? []).length === 0 ? (
+          <div className="text-xs text-[#767C85]">该订单为份额订单，配送费含在份额价格内。</div>
+        ) : (
+          <div className="space-y-1 text-sm">
+            {(data.shipping ?? []).map((line) => (
+              <div key={line.farmId} className="flex flex-wrap justify-between gap-2 border-b border-[#f5f0e6] py-1 last:border-b-0">
+                <span>{line.farmName} · 商品 ¥{yuan(line.goodsCents)} · 预计 {line.leadTimeDays} 天送达</span>
+                <span className="text-[#5F6672]">运费 ¥{yuan(line.shippingCents)}</span>
+              </div>
+            ))}
+            <div className="flex justify-between pt-1 text-xs text-[#767C85]">
+              <span>商品金额 ¥{yuan(data.goodsCents ?? data.amountCents)}</span>
+              <span>运费合计 ¥{yuan(data.shippingFeeCents ?? 0)}</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="eco-card mb-4 p-4">
+        <h2 className="mb-2 text-sm font-semibold">物流状态</h2>
+        {(() => {
+          const f = data.fulfillment ?? { status: "pending" };
+          const labels: Record<string, string> = { pending: "待发货", shipped: "已发货", delivered: "已签收", refunding: "退款处理中" };
+          return (
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between">
+                <span className="text-[#767C85]">状态</span>
+                <span className={"rounded px-2 py-0.5 text-xs " + (f.status === "shipped" || f.status === "delivered" ? "bg-[#EAF3EE] text-[#2F7D4F]" : "bg-[#fdf3e5] text-[#E08A2E]")}>
+                  {labels[f.status] ?? f.status}
+                </span>
+              </div>
+              {f.status === "shipped" || f.status === "delivered" ? (
+                <>
+                  <div className="flex justify-between"><span className="text-[#767C85]">承运商</span><span>{f.carrier ?? "-"}</span></div>
+                  <div className="flex justify-between"><span className="text-[#767C85]">物流单号</span><span className="font-mono">{f.trackingNo ?? "-"}</span></div>
+                </>
+              ) : (
+                <div className="text-xs text-[#767C85]">常温 48h 内发货 / 冷链 24h 内发货；超时未发货会告警运营。</div>
+              )}
+              {f.delayReason ? <div className="text-xs text-[#8C6A48]">延迟发货原因：{f.delayReason}</div> : null}
+            </div>
+          );
+        })()}
+      </div>
+
+      <div className="eco-card mb-4 p-4">
+        <h2 className="mb-2 text-sm font-semibold">售后</h2>
+        {(data.afterSales ?? []).length > 0 ? (
+          <div className="mb-3 space-y-2">
+            {(data.afterSales ?? []).map((r) => (
+              <div key={r.id} className="rounded border border-[#f0ece2] px-3 py-2 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className={"rounded px-1.5 py-0.5 " + (r.status === "pending" ? "bg-[#fdf3e5] text-[#E08A2E]" : r.status === "approved" ? "bg-[#EAF3EE] text-[#2F7D4F]" : "bg-[#fdecea] text-[#c0392b]")}>
+                    {r.status === "pending" ? "处理中" : r.status === "approved" ? "已受理" : "已驳回"}
+                  </span>
+                  <span className="text-[#767C85]">{new Date(r.createdAt).toLocaleString("zh-CN")}</span>
+                </div>
+                <div className="mt-1 text-[#5F6672]">{r.reason}</div>
+              </div>
+            ))}
+          </div>
+        ) : null}
+        {data.status === "paid" ? (
+          <div>
+            <div className="text-xs text-[#767C85]">生鲜不支持七天无理由，但腐烂/破损/缺斤少两可在 48h 内申请售后（拍照请走联盟客服）。</div>
+            <textarea
+              value={afterSalesReason}
+              onChange={(e) => setAfterSalesReason(e.target.value)}
+              rows={2}
+              placeholder="请描述售后原因（至少 5 个字）"
+              className="eco-input mt-2 w-full text-sm"
+            />
+            <button type="button" disabled={afterSalesBusy} onClick={submitAfterSales} className="eco-btn eco-btn-ghost mt-2 !py-1.5 text-xs">
+              {afterSalesBusy ? "提交中…" : "申请售后"}
+            </button>
+            {afterSalesMessage ? <span className="ml-2 text-xs text-[#8C6A48]">{afterSalesMessage}</span> : null}
+          </div>
+        ) : (
+          <div className="text-xs text-[#767C85]">订单支付后可申请售后。</div>
+        )}
+      </div>
+
       <div className="flex justify-center gap-3">
         <Link href="/" className="eco-btn eco-btn-primary">返回首页</Link>
         <Link href="/me" className="eco-btn eco-btn-ghost">查看我的订单</Link>

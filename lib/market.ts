@@ -1,10 +1,40 @@
 import type { NextRequest } from "next/server";
-import type { Farm } from "@/lib/types";
+import type { Farm, FarmOverride } from "@/lib/types";
 import { FARMS, PRODUCTS } from "@/seed/content";
+import { readDb } from "@/lib/db";
+import type { FarmCertification } from "@/lib/types";
 
 export type Market = "eco" | "rural";
 
 export const MARKET_COOKIE = "market";
+
+let overridesApplied = false;
+
+/** 把 db.farmOverrides（认证审核结果、市场切换）合并进内存种子；
+ *  页面/接口在每次请求的关键入口调用 ensureFarmOverrides()，改完后调用 syncFarmOverrides() 立即生效。 */
+export function syncFarmOverrides(): void {
+  try {
+    const db = readDb();
+    for (const override of db.farmOverrides ?? []) {
+      const farm = FARMS.find((f) => f.id === override.farmId);
+      if (!farm) continue;
+      if (override.marketChoice === "eco" || override.marketChoice === "rural") {
+        farm.marketChoice = override.marketChoice;
+      }
+      if (Array.isArray(override.certifications)) {
+        farm.certifications = override.certifications as FarmCertification[];
+      }
+      farm.market = effectiveMarket(farm);
+    }
+  } catch {
+    /* 首次启动 db 尚未建立时忽略 */
+  }
+  overridesApplied = true;
+}
+
+export function ensureFarmOverrides(): void {
+  if (!overridesApplied) syncFarmOverrides();
+}
 
 /** 生态市场准入：持有效认证（联盟参与式认证 / 国家认可认证），未过期且审核通过 */
 export function canEco(farm: Farm, now: number = Date.now()): boolean {
@@ -18,12 +48,22 @@ export function effectiveMarket(farm: Farm): Market {
 }
 
 export function farmsForMarket(market: Market): Farm[] {
+  ensureFarmOverrides();
   return FARMS.filter((f) => effectiveMarket(f) === market);
 }
 
 export function productsForMarket(market: Market) {
   const ids = new Set(farmsForMarket(market).map((f) => f.id));
   return PRODUCTS.filter((p) => ids.has(p.farmId));
+}
+
+export function updateFarmOverride(farmId: string, patch: Partial<FarmOverride>): void {
+  // 由 API 在 mutate 内调用：写 db 后同步内存种子
+  const farm = FARMS.find((f) => f.id === farmId);
+  if (!farm) return;
+  if (patch.marketChoice) farm.marketChoice = patch.marketChoice;
+  if (patch.certifications) farm.certifications = patch.certifications;
+  farm.market = effectiveMarket(farm);
 }
 
 export function marketLabel(market: Market): string {

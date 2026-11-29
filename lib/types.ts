@@ -22,6 +22,43 @@ export type Session = {
   expiresAt: number;
 };
 
+export type ShippingRule = {
+  region: string;
+  firstCents: number;
+  additionalCents: number;
+  freeOverCents: number;
+};
+
+export type ShippingLine = {
+  farmId: string;
+  farmName: string;
+  goodsCents: number;
+  shippingCents: number;
+  leadTimeDays: number;
+  modes: string[];
+};
+
+export type OrderFulfillment = {
+  status: "pending" | "shipped" | "delivered" | "refunding";
+  carrier?: string;
+  trackingNo?: string;
+  shippedAt?: number;
+  deliveredAt?: number;
+  delayReason?: string;
+};
+
+export type AfterSalesRequest = {
+  id: string;
+  orderId: string;
+  sub: string;
+  reason: string;
+  status: "pending" | "approved" | "rejected";
+  createdAt: number;
+  reviewedAt?: number;
+  reviewerSub?: string;
+  reply?: string;
+};
+
 export type FarmCertification = {
   id: string;
   kind: "organic" | "alliance";
@@ -35,6 +72,7 @@ export type FarmCertification = {
 
 export type Farm = {
   id: string;
+  ownerSub?: string;
   name: string;
   province: string;
   city: string;
@@ -56,6 +94,7 @@ export type Farm = {
   acceptsRice: boolean;
   capacity: { areaMu?: number; seasonOutputKg?: number; deliverableHouseholds?: number };
   delivery: { modes: string[]; rangeCodes: string[]; leadTimeDays: number; coldChain: boolean; pickupAddress?: string };
+  shippingRules: ShippingRule[];
   slogan: string;
   description: string;
   notices: string[];
@@ -139,6 +178,11 @@ export type Order = {
   agreementVersion?: string;
   agreementAcceptedAt?: number;
   shareAgreementVersion?: string;
+  goodsCents?: number;
+  shippingFeeCents?: number;
+  totalCents?: number;
+  shipping?: ShippingLine[];
+  fulfillment?: OrderFulfillment;
   lastVerification?: { ok: boolean; checks: VerifyChecks; at: number };
 };
 
@@ -227,6 +271,31 @@ export type MockPost = {
   idemKey: string;
 };
 
+export type CertRequest = {
+  id: string;
+  farmId: string;
+  sub: string;
+  kind: "organic" | "alliance";
+  certNo: string;
+  issuer: string;
+  validFrom: string;
+  validTo: string;
+  fileName: string;
+  fileSize: number;
+  storedName: string;
+  status: "pending" | "approved" | "rejected";
+  submittedAt: number;
+  reviewedAt?: number;
+  reviewerSub?: string;
+  rejectReason?: string;
+};
+
+export type FarmOverride = {
+  farmId: string;
+  marketChoice?: "eco" | "rural";
+  certifications?: FarmCertification[];
+};
+
 export type Db = {
   users: User[];
   sessions: Session[];
@@ -235,6 +304,9 @@ export type Db = {
   activities: Activity[];
   publishRecords: PublishRecord[];
   deliveries: Delivery[];
+  certRequests: CertRequest[];
+  farmOverrides: FarmOverride[];
+  afterSales: AfterSalesRequest[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

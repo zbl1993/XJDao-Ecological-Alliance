@@ -112,7 +112,12 @@ function MeContent() {
           <h1 className="text-[32px] font-semibold text-[#23272E]">我的</h1>
           <p className="mt-1 text-sm text-[#5F6672]">身份来自乡建DAO，站点只保存服务端会话与令牌，不下发浏览器。</p>
         </div>
-        <button type="button" onClick={logout} className="eco-btn eco-btn-ghost">退出登录</button>
+        <div className="flex items-center gap-2">
+          <Link href="/me/cert" className="eco-btn eco-btn-ghost">我的农场资质</Link>
+          <Link href="/admin/cert" className="eco-btn eco-btn-ghost">资质审核台（演示）</Link>
+          <Link href="/admin/orders" className="eco-btn eco-btn-ghost">发货台（演示）</Link>
+          <button type="button" onClick={logout} className="eco-btn eco-btn-ghost">退出登录</button>
+        </div>
       </div>
 
       {authError ? (
