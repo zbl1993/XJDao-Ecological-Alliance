@@ -7,7 +7,7 @@
 
 | # | 数据域 | 结构 | 状态 | 合并 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| 6 | 认证历史 | `CertificationHistoryEntry`（farmId/requestId/action/at/actorSub/snapshot/note/meta）+ `Db.certificationHistory` | ✅ | 待合并 | 提交认证/审核通过/驳回/市场切换自动留痕；后台审核台「认证变更历史」与我的资质页展示；旧库从 certRequests 迁移回填。截图 `.qa/data-cert-history.png` |
+| 6 | 认证历史 | `CertificationHistoryEntry`（farmId/requestId/action/at/actorSub/snapshot/note/meta）+ `Db.certificationHistory` | ✅ | 已合并 master `6d72f32` | 提交认证/审核通过/驳回/市场切换自动留痕；后台审核台「认证变更历史」与我的资质页展示；旧库从 certRequests 迁移回填。截图 `.qa/data-cert-history.png` |
 | 5 | 佣金结算 | `CommissionSettlement`（month/generatedAt/generatedBy/rows/totals/exportedAt/exportCount）+ `Db.commissionSettlements` | ✅ | 已合并 master `4186fb7` | POST/ GET /api/admin/commission/settlement；导出 CSV 前生成/刷新快照并记录导出次数；后台增加月结快照卡与最近快照列表；刷新快照覆盖同月并保留导出记录。截图 `.qa/data-commission-settlement.png` |
 | 4 | 额度/限售 | `QuotaRule`（farmId/cat3/limit/period）+ `QuotaUsage`（periodKey/used）落库 | ✅ | 已合并 master `08ed06a` | 规则由 seed 迁移进 DB；支付成功累计用量（稻米核验/法币）；分类/结算校验读 DB 规则 + 订单实时用量；`GET /api/admin/quota` 返回规则/镜像用量/订单对账三方数据。quotaUsages 迁移时从已支付订单重建。 |
 | 3 | 售后处理历史 | `AfterSalesRequest.history`：每次提交/审核追加 {status,at,actorSub,reply} | ✅ | 已合并 master `41f1af7` | 提交时写 pending、审核时追加 approved/rejected；订单页售后卡与后台处理台展示「处理流转」；旧库 migrate 自动补 1 条历史。截图 `.qa/data-as-history.png` |
