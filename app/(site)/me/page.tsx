@@ -131,7 +131,7 @@ function MeContent() {
           <div className="mt-1 text-sm text-[#5F6672]">
             sub：<span className="font-mono">{me.sub}</span> · 身份来自乡建DAO，令牌只保存在服务端
           </div>
-          <div className="mt-1 text-xs text-[#9a938a]">
+          <div className="mt-1 text-xs text-[#7a746a]">
             scope：{me.scopes.join(" ") || "-"} · 令牌过期 {fmtTime(me.tokenExpiresAt)}
           </div>
         </div>
@@ -209,13 +209,13 @@ function MeContent() {
                 className="group flex flex-wrap items-center gap-3 rounded-lg border border-[#f0ece2] px-4 py-2.5 text-sm transition hover:border-[#2F7D4F]/40 hover:bg-[#FBFDF9]"
               >
                 <span className="font-mono text-xs text-[#23272E]">{o.id}</span>
-                <span className="text-xs text-[#9a938a]">{fmtTime(o.createdAt)}</span>
+                <span className="text-xs text-[#7a746a]">{fmtTime(o.createdAt)}</span>
                 <span className="ml-auto font-medium text-[#23272E]">¥{(o.amountCents / 100).toFixed(2)}</span>
                 <span className={"rounded-full px-2 py-0.5 text-xs " + (STATUS_LABEL[o.status]?.cls ?? "bg-[#FBF8F2] text-[#767C85]")}>
                   {STATUS_LABEL[o.status]?.text ?? o.status}
                 </span>
-                <span className="w-[74px] text-right text-xs text-[#9a938a]">交付 {o.deliveryCount} 次</span>
-                <span className="text-[#b3ada1] transition group-hover:translate-x-0.5 group-hover:text-[#2F7D4F]">›</span>
+                <span className="w-[74px] text-right text-xs text-[#7a746a]">交付 {o.deliveryCount} 次</span>
+                <span className="text-[#8a8378] transition group-hover:translate-x-0.5 group-hover:text-[#2F7D4F]">›</span>
               </Link>
             ))}
           </div>
@@ -234,7 +234,7 @@ function MeContent() {
           ].map((tool) => (
             <Link key={tool.href} href={tool.href} className="rounded-lg border border-[#f0ece2] px-3 py-2.5 transition hover:border-[#2F7D4F] hover:bg-[#FBFDF9]">
               <div className="text-sm font-medium text-[#23272E]">{tool.title}</div>
-              <div className="mt-0.5 text-[11px] text-[#9a938a]">{tool.desc}</div>
+              <div className="mt-0.5 text-[11px] text-[#7a746a]">{tool.desc}</div>
             </Link>
           ))}
         </div>

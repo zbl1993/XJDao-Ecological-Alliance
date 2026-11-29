@@ -139,7 +139,7 @@ export default function CheckoutPage() {
             <div className="eco-card p-4">
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">收货信息（演示假数据）</h2>
-                <span className="text-xs text-[#b3ada1]">不支持修改 · 演示环境</span>
+                <span className="text-xs text-[#8a8378]">不支持修改 · 演示环境</span>
               </div>
               <div className="grid grid-cols-3 gap-3 text-sm text-[#5F6672]">
                 <div>收货人：阿荣</div>
@@ -247,7 +247,7 @@ export default function CheckoutPage() {
             >
               {submitting ? "正在创建支付单…" : agreed ? (payWith === "rice" ? "稻米支付" : "法币支付（演示）") : "请先勾选协议"}
             </button>
-            <div className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] text-[#9a938a]">
+            <div className="mt-2 flex items-center justify-center gap-1 text-center text-[11px] text-[#7a746a]">
               <span>🔒</span>
               <span>登录账号：{me?.handle ?? "…"} · 演示环境不扣真实资金</span>
             </div>

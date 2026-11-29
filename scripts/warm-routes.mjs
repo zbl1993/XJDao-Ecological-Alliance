@@ -37,6 +37,12 @@ const ROUTES = [
   "/admin/commission",
   "/mock-xjdao/feed",
   "/api/health",
+  "/api/me",
+  "/api/products?withShares=1",
+  "/api/activities",
+  "/api/orders/ord_warmup_probe",
+  "/api/cert/requests",
+  "/api/admin/commission?month=2026-11",
 ];
 
 const deadline = Date.now() + timeoutSec * 1000;

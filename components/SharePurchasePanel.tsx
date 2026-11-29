@@ -73,9 +73,9 @@ export default function SharePurchasePanel({
         >
           {agreed ? "确认，去结算" : "请先勾选份额协议"}
         </button>
-        <div className="mt-2 text-center text-[11px] text-[#9a938a]">购买份额需先经乡建DAO 登录；本演示不产生真实资金往来。</div>
+        <div className="mt-2 text-center text-[11px] text-[#7a746a]">购买份额需先经乡建DAO 登录；本演示不产生真实资金往来。</div>
         <Link href="/csa" className="mt-2 block text-center text-xs text-[#8C6A48] hover:underline">返回份额农园列表</Link>
-        <div className="mt-3 rounded-lg bg-[#FBF8F2] px-2.5 py-1.5 text-[10px] text-[#9a938a]">协议版本 {AGREEMENT_VERSION} · 下单时写入订单，可核对</div>
+        <div className="mt-3 rounded-lg bg-[#FBF8F2] px-2.5 py-1.5 text-[10px] text-[#7a746a]">协议版本 {AGREEMENT_VERSION} · 下单时写入订单，可核对</div>
       </div>
     </div>
   );

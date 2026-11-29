@@ -34,7 +34,7 @@ export default function CategorySidebar({
                   "rounded-md border px-2 py-2 text-xs leading-tight transition " +
                   (fullWidth ? "col-span-2 " : "") +
                   (empty
-                    ? "cursor-not-allowed border-transparent bg-[#f5f2ea] text-[#b3ada1]"
+                    ? "cursor-not-allowed border-transparent bg-[#f5f2ea] text-[#8a8378]"
                     : active
                       ? "border-[#2F7D4F] bg-[#EAF3EE] font-semibold text-[#2F7D4F]"
                       : "border-transparent bg-[#FBF8F2] text-[#23272E] hover:-translate-y-0.5 hover:border-[#d8d2c6]")

@@ -17,12 +17,12 @@ export default function CheckoutSteps({ current }: { current: 1 | 2 | 3 | 4 }) {
                     ? "bg-[#2F7D4F] text-white"
                     : active
                       ? "bg-[#2F7D4F] text-white shadow-[0_0_0_4px_rgba(47,125,79,0.15)]"
-                      : "bg-[#EFEBE0] text-[#9a938a]")
+                      : "bg-[#EFEBE0] text-[#7a746a]")
                 }
               >
                 {done ? "✓" : step}
               </span>
-              <span className={"text-xs " + (active ? "font-semibold text-[#2F7D4F]" : done ? "text-[#2F7D4F]" : "text-[#9a938a]")}>{label}</span>
+              <span className={"text-xs " + (active ? "font-semibold text-[#2F7D4F]" : done ? "text-[#2F7D4F]" : "text-[#7a746a]")}>{label}</span>
             </div>
             {step < STEPS.length ? <span className={"h-px flex-1 " + (step < current ? "bg-[#2F7D4F]" : "bg-[#e5dfd2]")} /> : null}
           </div>

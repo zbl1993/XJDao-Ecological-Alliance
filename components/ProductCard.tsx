@@ -51,15 +51,15 @@ export default function ProductCard({ product }: { product: ProductData }) {
             <span className="text-[13px]">¥</span>
             {yuan(product.priceCents)}
           </span>
-          <span className="text-xs text-[#9a938a]">/{product.unit}</span>
+          <span className="text-xs text-[#7a746a]">/{product.unit}</span>
         </div>
         <div className="flex items-center justify-between text-xs">
           <span className="flex items-center gap-1">
             <span className="text-[#E08A2E]">★</span>
             <span className="font-medium text-[#5F6672]">{product.rating.toFixed(1)}</span>
-            <span className="text-[#9a938a]">好评</span>
+            <span className="text-[#7a746a]">好评</span>
           </span>
-          <span className="text-[#9a938a]">已售 {product.sales}</span>
+          <span className="text-[#7a746a]">已售 {product.sales}</span>
         </div>
         <button
           type="button"
@@ -68,7 +68,7 @@ export default function ProductCard({ product }: { product: ProductData }) {
           className={
             "mt-1 w-full rounded-md border py-1.5 text-xs transition " +
             (limited
-              ? "cursor-not-allowed border-[#e5dfd2] bg-[#F5F2EA] text-[#9a938a]"
+              ? "cursor-not-allowed border-[#e5dfd2] bg-[#F5F2EA] text-[#7a746a]"
               : "border-[#2F7D4F]/35 bg-[#F3F8F4] text-[#2F7D4F] hover:border-[#2F7D4F] hover:bg-[#2F7D4F] hover:text-white")
           }
           onClick={() => {

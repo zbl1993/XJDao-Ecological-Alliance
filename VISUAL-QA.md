@@ -55,7 +55,7 @@
 
 ## 回归证据
 
-> 改完代码后先跑 `node scripts/warm-routes.mjs http://127.0.0.1:3001` 预热 25 条路由，再跑 verifier；若 E2E 首次仍报 `Connection closed`（Next dev RSC 编译产物），重跑一次即可（已验证）。
+> 改完代码后先跑 `node scripts/warm-routes.mjs http://127.0.0.1:3001` 预热 31 条路由（含 /api/me、/api/products 等 API 探针），再跑 verifier；若 E2E 首次仍报 `Connection closed`（Next dev RSC 编译产物），重跑一次即可（已验证）。
 
 - `scripts/verify-roadmap.mjs`（3001）：83 PASS / 0 FAIL
 - `scripts/verify-demo.mjs`（3001）：7/7 PASS

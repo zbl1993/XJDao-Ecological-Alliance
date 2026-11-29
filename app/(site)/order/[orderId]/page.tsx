@@ -208,13 +208,13 @@ export default function OrderPage() {
                     <span
                       className={
                         "flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold " +
-                        (s.done ? "bg-[#2F7D4F] text-white" : "border border-[#e5dfd2] bg-white text-[#b3ada1]")
+                        (s.done ? "bg-[#2F7D4F] text-white" : "border border-[#e5dfd2] bg-white text-[#8a8378]")
                       }
                     >
                       {s.done ? "✓" : i + 1}
                     </span>
-                    <span className={"text-xs " + (s.done ? "text-[#23272E]" : "text-[#9a938a]")}>{s.label}</span>
-                    <span className="text-[10px] text-[#9a938a]">{s.time ? fmt(s.time) : "—"}</span>
+                    <span className={"text-xs " + (s.done ? "text-[#23272E]" : "text-[#7a746a]")}>{s.label}</span>
+                    <span className="text-[10px] text-[#7a746a]">{s.time ? fmt(s.time) : "—"}</span>
                   </div>
                   {i < steps.length - 1 ? (
                     <span className={"mt-3.5 h-px flex-1 " + (steps[i + 1].done ? "bg-[#2F7D4F]" : "bg-[#e5dfd2]")} />

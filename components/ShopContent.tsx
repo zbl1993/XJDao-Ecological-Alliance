@@ -198,7 +198,7 @@ export default function ShopContent({
                     <span className={r.channel === "offline" ? "rounded-full bg-[#f7efe3] px-1.5 py-0.5 text-[#8C6A48]" : "rounded-full bg-[#EAF3EE] px-1.5 py-0.5 text-[#2F7D4F]"}>
                       {r.channel === "offline" ? "线下抽检" : "线上评价"}
                     </span>
-                    <span className="ml-auto text-[#9a938a]">{r.date}</span>
+                    <span className="ml-auto text-[#7a746a]">{r.date}</span>
                   </div>
                   <p className="mt-1 text-sm leading-6 text-[#5F6672]">{r.text}</p>
                 </div>

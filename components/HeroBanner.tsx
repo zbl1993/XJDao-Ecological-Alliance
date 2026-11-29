@@ -63,6 +63,17 @@ export default function HeroBanner({ onTip }: { onTip: (message: string) => void
         <div className="max-w-[520px] text-sm leading-6 text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">{slide.desc}</div>
       </div>
       <div className="absolute bottom-4 right-6 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label="上一张"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIndex((i) => (i - 1 + SLIDES.length) % SLIDES.length);
+          }}
+          className="flex h-6 w-6 items-center justify-center rounded-full bg-black/20 text-xs text-white/90 backdrop-blur transition hover:bg-black/35"
+        >
+          ‹
+        </button>
         {SLIDES.map((s, i) => (
           <button
             key={s.title}
@@ -75,6 +86,17 @@ export default function HeroBanner({ onTip }: { onTip: (message: string) => void
             className={"h-2 w-2 rounded-full " + (i === index ? "bg-white" : "bg-white/40")}
           />
         ))}
+        <button
+          type="button"
+          aria-label="下一张"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIndex((i) => (i + 1) % SLIDES.length);
+          }}
+          className="flex h-6 w-6 items-center justify-center rounded-full bg-black/20 text-xs text-white/90 backdrop-blur transition hover:bg-black/35"
+        >
+          ›
+        </button>
       </div>
     </div>
   );

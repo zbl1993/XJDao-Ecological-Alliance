@@ -151,7 +151,7 @@ export default async function CategoryPage({
                         className="rounded-full border border-[#e5dfd2] bg-white px-3 py-1.5 text-sm text-[#5F6672] transition hover:border-[#2F7D4F] hover:text-[#2F7D4F]"
                       >
                         {item.name}
-                        <span className={"ml-1.5 text-xs " + ((counts[item.name] ?? 0) > 0 ? "text-[#2F7D4F]" : "text-[#9a938a]")}>
+                        <span className={"ml-1.5 text-xs " + ((counts[item.name] ?? 0) > 0 ? "text-[#2F7D4F]" : "text-[#7a746a]")}>
                           {counts[item.name] ?? 0} 件
                         </span>
                       </Link>

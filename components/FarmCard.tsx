@@ -31,7 +31,7 @@ export default function FarmCard({ farm, compact = false }: { farm: FarmData; co
             <span>{farm.distanceKm} km</span>
           </span>
         </span>
-        <span className="shrink-0 text-sm text-[#b3ada1] transition group-hover:translate-x-0.5 group-hover:text-[#2F7D4F]">›</span>
+        <span className="shrink-0 text-sm text-[#8a8378] transition group-hover:translate-x-0.5 group-hover:text-[#2F7D4F]">›</span>
       </div>
       <div className="flex flex-wrap items-center gap-1 text-[10px]">
         <span className="rounded bg-[#FBF8F2] px-1.5 py-0.5 text-[#5F6672]">好评 {farm.rating.toFixed(1)}</span>

@@ -11,7 +11,7 @@ export default function Footer() {
               <span className="text-lg font-semibold text-[#23272E]">生态联盟</span>
             </div>
             <p className="mt-2 text-xs leading-6 text-[#767C85]">守护边界，共同成长。让独立生态农场以组织的方式获得传播、交易与技术能力。</p>
-            <p className="mt-2 text-[11px] text-[#9a938a]">演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</p>
+            <p className="mt-2 text-[11px] text-[#7a746a]">演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</p>
           </div>
 
           <div>
@@ -45,7 +45,7 @@ export default function Footer() {
         </div>
 
         <div className="eco-divider my-6" />
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9a938a]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7a746a]">
           <span>© 2026 生态联盟 · 开源声明：本站代码以开源方式接受社区监督</span>
           <span>演示环境标识 · 数据均为模拟 · 稻米为乡建DAO 积分</span>
         </div>

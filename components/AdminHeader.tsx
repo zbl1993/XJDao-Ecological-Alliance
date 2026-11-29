@@ -76,9 +76,9 @@ export function AdminStats({ items }: { items: { label: string; value: string | 
     <div className="mb-4 grid grid-cols-4 gap-3">
       {items.map((item) => (
         <div key={item.label} className="eco-card px-4 py-3">
-          <div className="text-xs text-[#9a938a]">{item.label}</div>
+          <div className="text-xs text-[#7a746a]">{item.label}</div>
           <div className={"mt-1 text-2xl font-semibold " + toneCls[item.tone ?? "plain"]}>{item.value}</div>
-          {item.hint ? <div className="mt-0.5 text-[11px] text-[#b3ada1]">{item.hint}</div> : null}
+          {item.hint ? <div className="mt-0.5 text-[11px] text-[#8a8378]">{item.hint}</div> : null}
         </div>
       ))}
     </div>
@@ -90,7 +90,7 @@ export function AdminEmpty({ icon, title, desc }: { icon: string; title: string;
     <div className="eco-card px-6 py-14 text-center">
       <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FBF8F2] text-2xl">{icon}</div>
       <div className="text-sm font-medium text-[#23272E]">{title}</div>
-      <p className="mx-auto mt-1 max-w-[460px] text-xs leading-6 text-[#9a938a]">{desc}</p>
+      <p className="mx-auto mt-1 max-w-[460px] text-xs leading-6 text-[#7a746a]">{desc}</p>
     </div>
   );
 }

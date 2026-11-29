@@ -130,7 +130,7 @@ export default async function MessagesPage({ searchParams }: { searchParams: Pro
                   <div className="flex flex-wrap items-center gap-2">
                     <span className={"rounded-full px-2 py-0.5 text-[11px] " + meta.cls}>{meta.label}</span>
                     <span className="text-sm font-medium text-[#23272E]">{m.title}</span>
-                    <span className="ml-auto text-[11px] text-[#9a938a]">{new Date(m.time).toLocaleString("zh-CN")}</span>
+                    <span className="ml-auto text-[11px] text-[#7a746a]">{new Date(m.time).toLocaleString("zh-CN")}</span>
                   </div>
                   <p className="mt-1 text-sm leading-6 text-[#5F6672]">{m.body}</p>
                   {m.orderId ? (

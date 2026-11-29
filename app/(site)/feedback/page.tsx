@@ -42,7 +42,7 @@ export default async function FeedbackPage() {
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EAF3EE] text-[11px] font-semibold text-[#2F7D4F]">{index + 1}</span>
                   <div>
                     <div className="text-sm text-[#23272E]">{step.title}</div>
-                    <div className="mt-0.5 text-[11px] leading-5 text-[#9a938a]">{step.desc}</div>
+                    <div className="mt-0.5 text-[11px] leading-5 text-[#7a746a]">{step.desc}</div>
                   </div>
                 </li>
               ))}

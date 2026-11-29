@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AdminHeader } from "@/components/AdminHeader";
+import { AdminEmpty, AdminHeader } from "@/components/AdminHeader";
 import { isAdminSub } from "@/lib/admin";
 import { commissionRows, commissionTotals, currentMonthKey } from "@/lib/commission";
 import { readDb } from "@/lib/db";
@@ -104,7 +104,13 @@ export default async function AdminCommissionPage({
           <span>履约</span>
         </div>
         {rows.length === 0 ? (
-          <div className="px-4 py-12 text-center text-sm text-[#767C85]">该月暂无已支付订单</div>
+          <div className="p-4">
+            <AdminEmpty
+              icon="📊"
+              title="该月暂无已支付订单"
+              desc="换个月份查询，或先在 3001 演示下单（稻米/法币支付）后回到本页，即可看到按农场拆分的佣金行。"
+            />
+          </div>
         ) : (
           rows.map((r) => (
             <div key={r.orderId + r.farmId} className="grid grid-cols-[1.4fr_1fr_1fr_70px_90px_70px_80px_90px_70px] items-center gap-2 border-b border-[#f5f0e6] px-4 py-2 text-xs last:border-b-0">

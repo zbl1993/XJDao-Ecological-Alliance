@@ -39,7 +39,7 @@ export default function DeliveryCalendar({ periods }: { periods: DeliveryPeriod[
           <div className="text-sm font-semibold text-[#23272E]">
             {current.year} 年 {current.month} 月 · 配送日历
           </div>
-          <div className="mt-0.5 text-[11px] text-[#9a938a]">已配送 {delivered} / {periods.length} 期</div>
+          <div className="mt-0.5 text-[11px] text-[#7a746a]">已配送 {delivered} / {periods.length} 期</div>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -50,7 +50,7 @@ export default function DeliveryCalendar({ periods }: { periods: DeliveryPeriod[
           >
             ‹ 上一月
           </button>
-          <span className="text-[11px] text-[#9a938a]">{cursor + 1}/{months.length}</span>
+          <span className="text-[11px] text-[#7a746a]">{cursor + 1}/{months.length}</span>
           <button
             type="button"
             disabled={cursor >= months.length - 1}
@@ -73,22 +73,22 @@ export default function DeliveryCalendar({ periods }: { periods: DeliveryPeriod[
             className={
               "rounded-xl border px-2 py-2.5 text-center transition " +
               (p.status === "delivered"
-                ? "border-[#ece6da] bg-[#FBF8F2] text-[#9a938a]"
+                ? "border-[#ece6da] bg-[#FBF8F2] text-[#7a746a]"
                 : "border-[#2F7D4F]/30 bg-[#F3F8F4] text-[#2F7D4F] hover:border-[#2F7D4F]")
             }
           >
             <div className="text-[10px] opacity-70">第 {p.index} 期</div>
             <div className="mt-0.5 text-lg font-semibold leading-none">{String(p.day).padStart(2, "0")}</div>
             <div className="mt-0.5 text-[10px]">{p.month} 月</div>
-            <div className={"mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] " + (p.status === "delivered" ? "bg-[#EFEBE0] text-[#9a938a]" : "bg-[#2F7D4F] text-white")}>
+            <div className={"mt-1 inline-block rounded-full px-1.5 py-0.5 text-[10px] " + (p.status === "delivered" ? "bg-[#EFEBE0] text-[#7a746a]" : "bg-[#2F7D4F] text-white")}>
               {p.status === "delivered" ? "已配送" : "待配送"}
             </div>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[#9a938a]">
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-[11px] text-[#7a746a]">
         <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#2F7D4F]" /> 待配送</span>
-        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#b3ada1]" /> 已配送</span>
+        <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-[#8a8378]" /> 已配送</span>
         <span>共 {periods.length} 期 · 演示环境为模拟配送计划，实际日期以农场确认为准。</span>
       </div>
     </div>

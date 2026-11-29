@@ -54,7 +54,7 @@ export default function SupportPage() {
                 <div className="text-xs text-[#5F6672]">{c.desc}</div>
               </div>
             </div>
-            <div className="mt-2 text-[11px] text-[#9a938a]">{c.note}</div>
+            <div className="mt-2 text-[11px] text-[#7a746a]">{c.note}</div>
           </div>
         ))}
       </div>
@@ -62,7 +62,7 @@ export default function SupportPage() {
       <div className="mt-6">
         <div className="mb-3 flex items-end justify-between">
           <h2 className="border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">常见问题</h2>
-          <span className="text-xs text-[#9a938a]">点击展开答案</span>
+          <span className="text-xs text-[#7a746a]">点击展开答案</span>
         </div>
         <div className="space-y-2">
           {FAQS.map((f) => (
@@ -70,7 +70,7 @@ export default function SupportPage() {
               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3.5 transition hover:bg-[#FBFDF9]">
                 <span className="rounded-full bg-[#EAF3EE] px-2 py-0.5 text-[11px] text-[#2F7D4F]">{f.tag}</span>
                 <span className="flex-1 text-sm font-medium text-[#23272E]">{f.q}</span>
-                <span className="text-lg text-[#b3ada1] transition group-open:rotate-45">+</span>
+                <span className="text-lg text-[#8a8378] transition group-open:rotate-45">+</span>
               </summary>
               <div className="border-t border-[#f5f0e6] px-4 py-3 text-sm leading-7 text-[#5F6672]">{f.a}</div>
             </details>

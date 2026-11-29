@@ -42,7 +42,7 @@ export default async function SearchPage({
           <form action="/search" className="mt-4 flex max-w-[720px] items-center gap-2">
             <input type="hidden" name="market" value={market} />
             <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9a938a]">🔍</span>
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#7a746a]">🔍</span>
               <input
                 name="q"
                 defaultValue={q}
@@ -67,7 +67,7 @@ export default async function SearchPage({
         <div className="eco-card px-6 py-16 text-center">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-[#FBF8F2] text-2xl">🔎</div>
           <div className="text-sm text-[#5F6672]">输入关键词开始搜索，或点上面的热门词试试。</div>
-          <div className="mt-3 text-xs text-[#9a938a]">试试「番茄」会同时搜到西红柿、小番茄等别名商品。</div>
+          <div className="mt-3 text-xs text-[#7a746a]">试试「番茄」会同时搜到西红柿、小番茄等别名商品。</div>
         </div>
       ) : null}
 
@@ -96,7 +96,7 @@ export default async function SearchPage({
               去{marketLabel(result.otherMarket)}查看 {result.otherCount} 条结果
             </Link>
           ) : (
-            <p className="mt-2 text-xs text-[#9a938a]">可以换个关键词，或回首页按目录浏览。</p>
+            <p className="mt-2 text-xs text-[#7a746a]">可以换个关键词，或回首页按目录浏览。</p>
           )}
         </div>
       ) : null}
@@ -136,7 +136,7 @@ export default async function SearchPage({
                     className="rounded-full border border-[#d8d2c6] bg-white px-3 py-1.5 text-sm text-[#23272E] transition hover:border-[#2F7D4F] hover:text-[#2F7D4F]"
                   >
                     {c.cat1} / {c.cat2} / <b>{c.name}</b>
-                    <span className={"ml-1.5 text-xs " + (c.count > 0 ? "text-[#2F7D4F]" : "text-[#9a938a]")}>
+                    <span className={"ml-1.5 text-xs " + (c.count > 0 ? "text-[#2F7D4F]" : "text-[#7a746a]")}>
                       {c.count > 0 ? "在售 " + c.count : "已售空"}
                     </span>
                   </Link>
