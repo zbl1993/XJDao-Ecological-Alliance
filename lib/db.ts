@@ -38,6 +38,7 @@ function initialDb(): Db {
       updatedAt: now,
     })),
     quotaUsages: [],
+    commissionSettlements: [],
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -192,7 +193,7 @@ function migrate(db: Db): boolean {
   const hadNotifications = Array.isArray(dbAny["notifications"]);
   const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
   const hadQuotaRules = Array.isArray(dbAny["quotaRules"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages"]) {
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;

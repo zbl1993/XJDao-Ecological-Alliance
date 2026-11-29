@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { commissionCsv, commissionRows, currentMonthKey } from "@/lib/commission";
+import { commissionCsv, currentMonthKey, exportSettlement } from "@/lib/commission";
 import { readDb } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
@@ -13,7 +13,8 @@ export async function GET(req: NextRequest) {
   const user = db.users.find((u) => u.id === session.userId);
   if (!user || !isAdminSub(user.sub)) return new Response("forbidden", { status: 403 });
   const month = req.nextUrl.searchParams.get("month") || currentMonthKey();
-  const csv = commissionCsv(commissionRows(db.orders, month));
+  const settlement = await exportSettlement(month);
+  const csv = commissionCsv(settlement.rows);
   return new Response(csv, {
     headers: {
       "content-type": "text/csv; charset=utf-8",

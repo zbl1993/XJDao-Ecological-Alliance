@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { AdminEmpty, AdminHeader } from "@/components/AdminHeader";
 import { isAdminSub } from "@/lib/admin";
-import { commissionRows, commissionTotals, currentMonthKey } from "@/lib/commission";
+import { commissionRows, commissionTotals, currentMonthKey, findSettlement, listSettlements } from "@/lib/commission";
+import CommissionSnapshotButton from "@/components/CommissionSnapshotButton";
 import { readDb } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import type { Metadata } from "next";
@@ -56,6 +57,8 @@ export default async function AdminCommissionPage({
   const db = readDb();
   const rows = commissionRows(db.orders, month);
   const totals = commissionTotals(rows);
+  const settlement = findSettlement(month);
+  const settlements = listSettlements().slice(0, 6);
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6">
@@ -75,6 +78,30 @@ export default async function AdminCommissionPage({
           </a>
         </div>
       </AdminHeader>
+
+      <div className="eco-card mb-4 flex flex-wrap items-center justify-between gap-3 p-4">
+        <div>
+          <div className="text-sm font-semibold text-[#23272E]">月结快照</div>
+          {settlement ? (
+            <div className="mt-1 text-xs leading-6 text-[#5F6672]">
+              已生成：{new Date(settlement.generatedAt).toLocaleString("zh-CN")}
+              {settlement.generatedBy ? " · 操作人 " + settlement.generatedBy : ""}
+              <span className="mx-2 text-[#e5dfd2]">|</span>
+              {settlement.totals.rows} 行 · 佣金 ¥{yuan(settlement.totals.commissionCents)}
+              <span className="mx-2 text-[#e5dfd2]">|</span>
+              导出 {settlement.exportCount ?? 0} 次{settlement.exportedAt ? " · 最近 " + new Date(settlement.exportedAt).toLocaleString("zh-CN") : ""}
+            </div>
+          ) : (
+            <div className="mt-1 text-xs leading-6 text-[#5F6672]">尚未生成快照；导出 CSV 会自动生成并记录导出时间。可先预览实时台账，再生成快照对账。</div>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <CommissionSnapshotButton month={month} hasSnapshot={Boolean(settlement)} />
+          <a href={"/api/admin/commission/export?month=" + encodeURIComponent(month)} className="rounded-lg bg-[#2F7D4F] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#266742]">
+            导出快照 CSV（{month}）
+          </a>
+        </div>
+      </div>
 
       <div className="mb-4 grid grid-cols-5 gap-3">
         {[
@@ -130,6 +157,23 @@ export default async function AdminCommissionPage({
           ))
         )}
       </div>
+
+      {settlements.length > 0 ? (
+        <div className="eco-card mt-4 p-4">
+          <div className="mb-2 text-sm font-semibold text-[#23272E]">最近月结快照</div>
+          <div className="grid grid-cols-2 gap-2">
+            {settlements.map((s) => (
+              <div key={s.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-[#f0ece2] px-3 py-2 text-xs text-[#5F6672]">
+                <span className="font-mono text-[#23272E]">{s.month}</span>
+                <span>{s.totals.rows} 行</span>
+                <span>佣金 ¥{yuan(s.totals.commissionCents)}</span>
+                <span className="text-[#7a746a]">{new Date(s.generatedAt).toLocaleDateString("zh-CN")}</span>
+                <span className="ml-auto rounded-full bg-[#FBF8F2] px-2 py-0.5 text-[#8C6A48]">导出 {s.exportCount ?? 0} 次</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <div className="eco-card mt-4 p-4 text-xs leading-6 text-[#5F6672]">
         <div className="mb-1 text-sm font-semibold text-[#23272E]">结算口径</div>

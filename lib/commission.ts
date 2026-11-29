@@ -1,21 +1,11 @@
-import type { Order } from "@/lib/types";
+import { mutate, readDb } from "@/lib/db";
+import { newId } from "@/lib/util";
+import type { CommissionRow, CommissionSettlement, CommissionTotals, Order } from "@/lib/types";
+
+export type { CommissionRow, CommissionSettlement, CommissionTotals };
 
 export const COMMISSION_RATE_FIAT = 0.03;
 export const COMMISSION_RATE_RICE = 0;
-
-export type CommissionRow = {
-  orderId: string;
-  paidAt: number;
-  farmId: string;
-  farmName: string;
-  channel: "rice" | "fiat";
-  goodsCents: number;
-  shippingFeeCents: number;
-  baseCents: number;
-  rate: number;
-  commissionCents: number;
-  status: string;
-};
 
 export function monthKeyOf(ts: number): string {
   const d = new Date(ts);
@@ -64,7 +54,7 @@ export function commissionRows(orders: Order[], monthKey: string): CommissionRow
   return rows.sort((a, b) => b.paidAt - a.paidAt);
 }
 
-export function commissionTotals(rows: CommissionRow[]) {
+export function commissionTotals(rows: CommissionRow[]): CommissionTotals {
   return {
     rows: rows.length,
     goodsCents: rows.reduce((s, r) => s + r.goodsCents, 0),
@@ -90,4 +80,70 @@ export function commissionCsv(rows: CommissionRow[]): string {
     r.status,
   ]);
   return "\uFEFF" + [header, ...lines].map((cols) => cols.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")).join("\r\n") + "\r\n";
+}
+
+
+/** 生成快照（不落库），供页面/导出复用 */
+export function buildCommissionSettlement(month: string, rows: CommissionRow[]): CommissionSettlement {
+  const totals = commissionTotals(rows);
+  return {
+    id: newId("cs_"),
+    month,
+    generatedAt: Date.now(),
+    rows,
+    totals,
+  };
+}
+
+export function findSettlement(month: string): CommissionSettlement | undefined {
+  return readDb().commissionSettlements.find((s) => s.month === month);
+}
+
+export function listSettlements(): CommissionSettlement[] {
+  return [...readDb().commissionSettlements].sort((a, b) => (a.month < b.month ? 1 : -1));
+}
+
+/** 生成或刷新某月快照（写库，同一月份覆盖旧快照但保留 id 与导出记录） */
+export async function refreshSettlement(month: string, generatedBy?: string): Promise<CommissionSettlement> {
+  return mutate((db) => {
+    const rows = commissionRows(db.orders, month);
+    const totals = commissionTotals(rows);
+    const existing = db.commissionSettlements.find((s) => s.month === month);
+    if (existing) {
+      existing.rows = rows;
+      existing.totals = totals;
+      existing.generatedAt = Date.now();
+      existing.generatedBy = generatedBy;
+      return existing;
+    }
+    const settlement: CommissionSettlement = {
+      id: newId("cs_"),
+      month,
+      generatedAt: Date.now(),
+      generatedBy,
+      rows,
+      totals,
+    };
+    db.commissionSettlements.push(settlement);
+    return settlement;
+  });
+}
+
+/** 确保某月快照存在；不存在则创建 */
+export async function ensureSettlement(month: string, generatedBy?: string): Promise<CommissionSettlement> {
+  const existing = findSettlement(month);
+  if (existing) return existing;
+  return refreshSettlement(month, generatedBy);
+}
+
+/** 导出前调用：确保快照为最新并记录导出时间/次数 */
+export async function exportSettlement(month: string): Promise<CommissionSettlement> {
+  const settlement = await refreshSettlement(month);
+  return mutate((db) => {
+    const target = db.commissionSettlements.find((s) => s.month === month);
+    if (!target) return settlement;
+    target.exportedAt = Date.now();
+    target.exportCount = (target.exportCount ?? 0) + 1;
+    return target;
+  });
 }

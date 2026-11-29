@@ -312,6 +312,40 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type CommissionRow = {
+  orderId: string;
+  paidAt: number;
+  farmId: string;
+  farmName: string;
+  channel: "rice" | "fiat";
+  goodsCents: number;
+  shippingFeeCents: number;
+  baseCents: number;
+  rate: number;
+  commissionCents: number;
+  status: string;
+};
+
+export type CommissionTotals = {
+  rows: number;
+  goodsCents: number;
+  shippingFeeCents: number;
+  fiatBaseCents: number;
+  riceBaseCents: number;
+  commissionCents: number;
+};
+
+export type CommissionSettlement = {
+  id: string;
+  month: string;
+  generatedAt: number;
+  generatedBy?: string;
+  rows: CommissionRow[];
+  totals: CommissionTotals;
+  exportedAt?: number;
+  exportCount?: number;
+};
+
 export type QuotaRule = {
   id: string;
   farmId: string;
@@ -392,6 +426,7 @@ export type Db = {
   orderEvents: OrderEvent[];
   quotaRules: QuotaRule[];
   quotaUsages: QuotaUsage[];
+  commissionSettlements: CommissionSettlement[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];
