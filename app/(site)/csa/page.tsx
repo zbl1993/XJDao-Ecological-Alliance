@@ -1,4 +1,5 @@
 import Link from "next/link";
+import FarmBannerArt from "@/components/FarmBannerArt";
 import FarmCard from "@/components/FarmCard";
 import SortBar from "@/components/SortBar";
 import { farmsWithShares, sharesOfFarm, sortFarms, toFarmData, type SortKey } from "@/lib/catalog";
@@ -67,6 +68,9 @@ export default async function CsaPage({
                     className="pointer-events-none absolute inset-0 opacity-25"
                     style={{ backgroundImage: "radial-gradient(circle at 88% 20%, rgba(255,255,255,0.6) 0, rgba(255,255,255,0) 45%), repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 20px)" }}
                   />
+                  <div className="pointer-events-none absolute inset-y-0 right-0 w-[46%] opacity-30">
+                    <FarmBannerArt hue={farm.hue} className="h-full w-full" />
+                  </div>
                   <div className="relative flex items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-base font-semibold">
                       {farm.name.slice(0, 1)}

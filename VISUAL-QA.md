@@ -55,6 +55,8 @@
 
 ## 回归证据
 
+> 改完代码后先跑 `node scripts/warm-routes.mjs http://127.0.0.1:3001` 预热 25 条路由，再跑 verifier，避免 Next dev on-demand 编译造成 fetch failed / Connection closed 假失败。
+
 - `scripts/verify-roadmap.mjs`（3001）：83 PASS / 0 FAIL
 - `scripts/verify-demo.mjs`（3001）：7/7 PASS
 - `scripts/browser-e2e.mjs`：8/8 PASS，console/page errors = 0

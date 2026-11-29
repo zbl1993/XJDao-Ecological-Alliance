@@ -1,5 +1,6 @@
 import Link from "next/link";
 import FarmCard from "@/components/FarmCard";
+import FarmBannerArt from "@/components/FarmBannerArt";
 import ProductCard from "@/components/ProductCard";
 import SortBar from "@/components/SortBar";
 import { CATEGORIES, findCat3, nearbyFarms, productCounts, productsByCat3, sortProducts, toFarmData, type SortKey } from "@/lib/catalog";
@@ -134,6 +135,9 @@ export default async function CategoryPage({
                   className="pointer-events-none absolute inset-0 opacity-25"
                   style={{ backgroundImage: "radial-gradient(circle at 85% 20%, rgba(255,255,255,0.6) 0, rgba(255,255,255,0) 45%), repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 2px, transparent 2px 22px)" }}
                 />
+                <div className="pointer-events-none absolute inset-y-0 right-0 w-[36%] opacity-25">
+                  <FarmBannerArt hue={130} className="h-full w-full" />
+                </div>
                 <div className="relative flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="text-lg font-semibold">想按周吃当季菜？</div>

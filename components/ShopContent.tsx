@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import ActivityList from "@/components/ActivityList";
 import ProductCard from "@/components/ProductCard";
+import FarmBannerArt from "@/components/FarmBannerArt";
 import ShareFarmCard from "@/components/ShareFarmCard";
 import Toast from "@/components/Toast";
 import type { ActivityData, FarmData, ProductData } from "@/components/types";
@@ -43,9 +44,12 @@ export default function ShopContent({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-30"
+          className="pointer-events-none absolute inset-0 opacity-25"
           style={{ backgroundImage: "radial-gradient(circle at 82% 18%, rgba(255,255,255,0.55) 0, rgba(255,255,255,0) 42%), repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 22px)" }}
         />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-[48%] opacity-30">
+          <FarmBannerArt hue={farm.hue} className="h-full w-full" />
+        </div>
         <div className="relative flex flex-wrap items-start gap-4">
           <span
             className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/30 bg-white/15 text-2xl font-semibold backdrop-blur"
