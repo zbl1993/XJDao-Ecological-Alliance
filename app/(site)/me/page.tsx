@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { PageSkeleton } from "@/components/Skeleton";
 
 type MeOrder = {
   id: string;
@@ -84,7 +85,7 @@ function MeContent() {
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-[1000px] px-6 py-16 text-center text-sm text-[#767C85]">加载中…</div>;
+    return <PageSkeleton rows={4} />;
   }
 
   if (notLoggedIn || !me) {
@@ -242,7 +243,7 @@ function MeContent() {
 
 export default function MePage() {
   return (
-    <Suspense fallback={<div className="mx-auto max-w-[1000px] px-6 py-16 text-center text-sm text-[#767C85]">加载中…</div>}>
+    <Suspense fallback={<PageSkeleton rows={4} />}>
       <MeContent />
     </Suspense>
   );

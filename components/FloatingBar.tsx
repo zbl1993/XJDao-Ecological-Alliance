@@ -64,7 +64,7 @@ export default function FloatingBar() {
 
   return (
     <>
-      <div className="fixed right-3 top-[240px] z-40 flex w-[76px] flex-col overflow-hidden rounded-2xl border border-[#e5dfd2] bg-white shadow-[0_12px_28px_rgba(35,39,46,0.10)]">
+      <div className="fixed right-3 top-1/2 z-40 flex w-[76px] -translate-y-1/2 flex-col overflow-hidden rounded-2xl border border-[#e5dfd2] bg-white shadow-[0_12px_28px_rgba(35,39,46,0.10)]">
         {ITEMS.map((item) => (
           <Link
             key={item.key}

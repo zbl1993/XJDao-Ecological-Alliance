@@ -53,10 +53,28 @@ export default function AppHeader() {
         </div>
 
         <nav className="ml-auto flex items-center gap-4 text-sm">
-          <Link href="/me/shares" className="flex items-center gap-1 text-[#5F6672] hover:text-[#2F7D4F]">
-            <span>我的CSA份额</span>
-            <span className="text-[10px]">▾</span>
-          </Link>
+          <div className="group relative">
+            <button type="button" className="flex items-center gap-1 text-[#5F6672] transition hover:text-[#2F7D4F]" aria-haspopup="menu">
+              <span>我的CSA份额</span>
+              <span className="text-[10px] transition group-hover:rotate-180">▾</span>
+            </button>
+            <div className="invisible absolute right-0 top-full z-50 mt-2 w-44 translate-y-1 rounded-xl border border-[#ece6da] bg-white p-1.5 opacity-0 shadow-[0_12px_30px_rgba(35,39,46,0.12)] transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              {[
+                { href: "/me/shares", label: "我的 CSA 份额" },
+                { href: "/me/cert", label: "我的农场资质" },
+                { href: "/me", label: "我的订单" },
+                { href: "/me", label: "身份与自检" },
+              ].map((item) => (
+                <Link key={item.label} href={item.href} className="block rounded-lg px-3 py-2 text-xs text-[#5F6672] transition hover:bg-[#F3F8F4] hover:text-[#2F7D4F]">
+                  {item.label}
+                </Link>
+              ))}
+              <div className="my-1 h-px bg-[#f5f0e6]" />
+              <Link href="/admin/orders" className="block rounded-lg px-3 py-2 text-xs text-[#8C6A48] transition hover:bg-[#f7efe3]">
+                运营工具（演示）
+              </Link>
+            </div>
+          </div>
           <Link href="/messages" className="flex items-center text-[#5F6672] hover:text-[#2F7D4F]" title="消息（站内信）">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />

@@ -142,3 +142,59 @@ a {
 .eco-fade-in {
   animation: eco-fade-in 0.2s ease-out;
 }
+
+/* ---------- 微交互与可访问性（UI Round 8） ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .eco-fade-in {
+    animation: none;
+  }
+}
+
+::selection {
+  background: rgba(47, 125, 79, 0.18);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid rgba(47, 125, 79, 0.45);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.eco-card {
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.eco-card:hover {
+  box-shadow: 0 8px 24px rgba(35, 39, 46, 0.08);
+}
+
+.eco-btn:active:not([disabled]) {
+  transform: translateY(1px);
+}
+
+.eco-btn-ghost:active:not([disabled]) {
+  background: #f7f4ec;
+}
+
+/* 页面主体淡入（仅首屏，不影响滚动性能） */
+main.eco-main {
+  animation: eco-fade-in 0.24s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.eco-main {
+    animation: none;
+  }
+}

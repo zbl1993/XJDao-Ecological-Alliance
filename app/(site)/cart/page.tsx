@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import CheckoutSteps from "@/components/CheckoutSteps";
+import { PageSkeleton } from "@/components/Skeleton";
 import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
 import {
