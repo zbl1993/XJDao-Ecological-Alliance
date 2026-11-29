@@ -3,6 +3,7 @@ import { getIntent, verifyPaid, type RiceIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import type { VerifyChecks } from "@/lib/types";
 import { appendNotification } from "@/lib/notifications";
+import { appendOrderEvent } from "@/lib/order-events";
 
 export type ReconcileStatus = "paid" | "pending" | "expired" | "verify_failed" | "unknown";
 
@@ -49,6 +50,7 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
       const user = o ? d.users.find((u) => u.id === o.userId) : undefined;
       if (o && o.status === "unpaid") {
         o.status = "expired";
+        appendOrderEvent(d, { orderId, type: "payment_expired", at: Date.now() });
         if (user) {
           appendNotification(d, {
             userId: user.id,
@@ -87,8 +89,15 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
       const o = d.orders.find((x) => x.id === orderId);
       if (!o) return 0;
       o.lastVerification = { ok: false, checks: verdict.checks, at: Date.now() };
+      if (!expired && intent.status !== "pending") {
+        const already = d.orderEvents.some?.((e) => e.orderId === orderId && e.type === "payment_failed") ?? false;
+        if (!already) {
+          appendOrderEvent(d, { orderId, type: "payment_failed", at: Date.now(), meta: { verifyStatus: intent.status } });
+        }
+      }
       if (expired && o.status === "unpaid") {
         o.status = "expired";
+        appendOrderEvent(d, { orderId, type: "payment_expired", at: Date.now() });
         const user = d.users.find((u) => u.id === o.userId);
         if (user) {
           appendNotification(d, {
@@ -132,6 +141,7 @@ export async function reconcileOrder(orderId: string): Promise<ReconcileResult> 
     a.status = "succeeded";
     a.transactionId = tx;
     d.deliveries.push({ id: newId("dlv_"), orderId, attemptId: a.id, transactionId: tx, at: Date.now() });
+    appendOrderEvent(d, { orderId, type: "paid", at: o.paidAt ?? Date.now(), meta: { channel: "rice", transactionId: tx } });
     const buyer = d.users.find((u) => u.id === o.userId);
     if (buyer) {
       appendNotification(d, {

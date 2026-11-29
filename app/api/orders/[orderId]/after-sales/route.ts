@@ -4,6 +4,7 @@ import { currentSession } from "@/lib/session";
 import { newId } from "@/lib/util";
 import type { AfterSalesRequest } from "@/lib/types";
 import { appendNotification } from "@/lib/notifications";
+import { appendOrderEvent } from "@/lib/order-events";
 
 export const dynamic = "force-dynamic";
 
@@ -48,6 +49,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
       orderId,
       createdAt: record.createdAt,
     });
+    appendOrderEvent(d, { orderId, type: "after_sales_submitted", at: record.createdAt, actorSub: user.sub, meta: { reason: record.reason } });
   });
   return NextResponse.json({ ok: true, data: { id: record.id, status: "pending" } });
 }

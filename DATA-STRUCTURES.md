@@ -7,13 +7,14 @@
 
 | # | 数据域 | 结构 | 状态 | 合并 | 证据 |
 | --- | --- | --- | --- | --- | --- |
+| 2 | 订单状态事件 | `OrderEvent` + `Db.orderEvents`：orderId/type/at/actorSub/meta；下单/支付/支付失败/过期/发货/延迟/签收/退款/售后/评价全事件 | ✅ | 待合并 | API 返回 events；订单页时间线改由事件派生 + 可展开「订单事件记录」；旧库 migrate 自动回填（开发线回填 16 条 / 7 单）。截图 `.qa/data-order-events.png` |
 | 1 | 通知 / 站内信 | `Notification` + `Db.notifications`：userId/sub/type/title/body/orderId/readAt/createdAt/channel/meta | ✅ | 2026-11-30 | 支付/发货/延迟/签收/售后提交/售后审核自动写入；`GET/POST /api/notifications`；消息页改为读结构 + 全部标记已读；悬浮条未读数；旧库 migrate 自动回填。截图 `.qa/data-ntf-messages.png` |
 
 ## 待补齐（按顺序）
 
 | # | 数据域 | 计划结构 | 说明 |
 | --- | --- | --- | --- |
-| 2 | 订单状态事件 | `OrderEvent`（orderId/type/at/actor/meta）+ 时间线由事件派生 | 替代从 paidAt/shippedAt 推断；下单/支付/发货/延迟/签收/售后各写事件 |
+
 | 3 | 售后处理历史 | `AfterSalesRequest.history: {status,at,reviewerSub,reply}[]` | 保留多次流转，而非只存最终状态 |
 | 4 | 额度/限售 | `QuotaRule` + `QuotaUsage` 落库（productId/limit/used/period） | 目前配额在 seed 静态表 + 按销量计算 |
 | 5 | 佣金结算 | `CommissionSettlement`（month/rows/totals/exportedAt） | 月结快照，支持历史月对账 |

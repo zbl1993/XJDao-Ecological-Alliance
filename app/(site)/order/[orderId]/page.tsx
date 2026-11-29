@@ -35,6 +35,7 @@ type OrderData = {
   shipping?: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[];
   fulfillment?: { status: string; carrier?: string; trackingNo?: string; shippedAt?: number; deliveredAt?: number; delayReason?: string };
   afterSales?: { id: string; reason: string; status: string; createdAt: number; rejectReason?: string; reply?: string }[];
+  events?: { id: string; type: string; at: number; actorSub?: string; meta?: Record<string, unknown> }[];
 };
 
 const VERIFY_LABEL: Record<string, string> = {
@@ -51,6 +52,21 @@ function fmt(ts?: number | null): string {
   const p = (n: number) => String(n).padStart(2, "0");
   return (d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
+
+const EVENT_LABEL: Record<string, string> = {
+  created: "提交订单",
+  paid: "完成支付",
+  payment_failed: "支付核验失败",
+  payment_expired: "支付已过期",
+  shipped: "农场发货",
+  delayed: "延迟发货",
+  delivered: "确认收货",
+  refunding: "退款处理中",
+  after_sales_submitted: "提交售后",
+  after_sales_approved: "售后已受理",
+  after_sales_rejected: "售后被驳回",
+  reviewed: "提交评价",
+};
 
 const CHECK_LABELS: [string, string][] = [
   ["id", "支付单 ID 一致"],
@@ -189,11 +205,16 @@ export default function OrderPage() {
 
       <div className="eco-card mb-4 px-6 py-4">
         {(() => {
-          const created = data.order.createdAt;
-          const paid = data.order.status === "paid" ? (data.order as unknown as { paidAt?: number }).paidAt ?? created : null;
+          const events = data.events ?? [];
+          const eventAt = (...types: string[]): number | null => {
+            const found = events.find((e) => types.includes(e.type));
+            return found ? found.at : null;
+          };
           const f = data.fulfillment ?? { status: "pending" };
-          const shipped = f.status === "shipped" || f.status === "delivered" ? f.shippedAt ?? null : null;
-          const delivered = f.status === "delivered" ? f.deliveredAt ?? null : null;
+          const created = eventAt("created") ?? data.order.createdAt;
+          const paid = eventAt("paid") ?? (data.order.status === "paid" ? (data.order as unknown as { paidAt?: number }).paidAt ?? created : null);
+          const shipped = eventAt("shipped") ?? (f.status === "shipped" || f.status === "delivered" ? f.shippedAt ?? null : null);
+          const delivered = eventAt("delivered") ?? (f.status === "delivered" ? f.deliveredAt ?? null : null);
           const steps = [
             { label: "提交订单", time: created, done: true },
             { label: "完成支付", time: paid, done: Boolean(paid) },
@@ -225,6 +246,28 @@ export default function OrderPage() {
           );
         })()}
       </div>
+
+      {data.events && data.events.length > 0 ? (
+        <details className="eco-card mb-4 px-6 py-3">
+          <summary className="cursor-pointer list-none text-sm font-medium text-[#23272E]">
+            订单事件记录（{data.events.length} 条）
+            <span className="ml-2 text-xs font-normal text-[#7a746a]">从 orderEvents 结构读取，可展开查看</span>
+          </summary>
+          <div className="mt-3 space-y-2 border-t border-[#f0ece2] pt-3">
+            {data.events.map((e) => (
+              <div key={e.id} className="flex flex-wrap items-center gap-2 text-xs text-[#5F6672]">
+                <span className="w-36 shrink-0 text-[#7a746a]">{new Date(e.at).toLocaleString("zh-CN")}</span>
+                <span className="rounded-full bg-[#EAF3EE] px-2 py-0.5 text-[#2F7D4F]">{EVENT_LABEL[e.type] ?? e.type}</span>
+                {e.actorSub ? <span className="text-[#7a746a]">操作人 {e.actorSub}</span> : null}
+                {e.meta && Object.keys(e.meta).length > 0 ? (
+                  <span className="truncate font-mono text-[10px] text-[#7a746a]">{JSON.stringify(e.meta)}</span>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : null}
+
       <div className={"eco-card mb-4 p-6 " + view.bg}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>

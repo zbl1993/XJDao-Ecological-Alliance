@@ -304,6 +304,29 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type OrderEventType =
+  | "created"
+  | "paid"
+  | "payment_failed"
+  | "payment_expired"
+  | "shipped"
+  | "delayed"
+  | "delivered"
+  | "refunding"
+  | "after_sales_submitted"
+  | "after_sales_approved"
+  | "after_sales_rejected"
+  | "reviewed";
+
+export type OrderEvent = {
+  id: string;
+  orderId: string;
+  type: OrderEventType;
+  at: number;
+  actorSub?: string;
+  meta?: Record<string, string | number | boolean>;
+};
+
 export type NotificationType = "payment" | "logistics" | "aftersales" | "system";
 
 export type Notification = {
@@ -339,6 +362,7 @@ export type Db = {
   afterSales: AfterSalesRequest[];
   reviews: ReviewRecord[];
   notifications: Notification[];
+  orderEvents: OrderEvent[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

@@ -3,6 +3,7 @@ import { mutate, readDb } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { newId } from "@/lib/util";
 import type { ReviewRecord } from "@/lib/types";
+import { appendOrderEvent } from "@/lib/order-events";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,13 @@ export async function POST(req: NextRequest) {
   };
   await mutate((d) => {
     d.reviews.push(record);
+    appendOrderEvent(d, {
+      orderId,
+      type: "reviewed",
+      at: record.createdAt,
+      actorSub: user.sub,
+      meta: { productId, rating },
+    });
   });
   return NextResponse.json({ ok: true, data: { id: record.id, farmId: record.farmId, rating: record.rating } });
 }

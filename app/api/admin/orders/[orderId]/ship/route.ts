@@ -3,6 +3,7 @@ import { mutate, readDb } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
 import { appendNotification } from "@/lib/notifications";
+import { appendOrderEvent } from "@/lib/order-events";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
       const target = d.orders.find((o) => o.id === orderId);
       if (!target) return;
       target.fulfillment = { ...(target.fulfillment ?? { status: "pending" }), status: "delayed", delayReason: reason.slice(0, 120) };
+      appendOrderEvent(d, { orderId, type: "delayed", at: Date.now(), actorSub: user.sub, meta: { reason: reason.slice(0, 120) } });
       const buyer = d.users.find((u) => u.id === target.userId);
       if (buyer) {
         appendNotification(d, {
@@ -56,6 +58,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
       if (!target) return;
       target.fulfillment = { status: "shipped", carrier, trackingNo, shippedAt: Date.now() };
       target.fulfillmentStatus = "done";
+      appendOrderEvent(d, { orderId, type: "shipped", at: target.fulfillment.shippedAt ?? Date.now(), actorSub: user.sub, meta: { carrier, trackingNo } });
       const buyer = d.users.find((u) => u.id === target.userId);
       if (buyer) {
         appendNotification(d, {
@@ -74,6 +77,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: s
     const target = d.orders.find((o) => o.id === orderId);
     if (!target) return;
     target.fulfillment = { ...(target.fulfillment ?? { status: "shipped" }), status: "delivered", deliveredAt: Date.now() };
+    appendOrderEvent(d, { orderId, type: "delivered", at: target.fulfillment.deliveredAt ?? Date.now(), actorSub: user.sub });
     const buyer = d.users.find((u) => u.id === target.userId);
     if (buyer) {
       appendNotification(d, {

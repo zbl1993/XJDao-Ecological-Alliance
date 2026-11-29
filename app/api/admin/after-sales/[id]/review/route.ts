@@ -3,6 +3,7 @@ import { mutate, readDb } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
 import { appendNotification } from "@/lib/notifications";
+import { appendOrderEvent } from "@/lib/order-events";
 
 export const dynamic = "force-dynamic";
 
@@ -35,7 +36,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     const order = d.orders.find((o) => o.id === target.orderId);
     if (order && decision === "approve") {
       order.fulfillment = { ...(order.fulfillment ?? { status: "shipped" }), status: "refunding" };
+      appendOrderEvent(d, { orderId: target.orderId, type: "refunding", at: Date.now(), actorSub: user.sub });
     }
+    appendOrderEvent(d, {
+      orderId: target.orderId,
+      type: decision === "approve" ? "after_sales_approved" : "after_sales_rejected",
+      at: target.reviewedAt ?? Date.now(),
+      actorSub: user.sub,
+      meta: target.reply ? { reply: target.reply } : undefined,
+    });
     const buyer = d.users.find((u) => u.sub === target.sub);
     if (buyer) {
       appendNotification(d, {

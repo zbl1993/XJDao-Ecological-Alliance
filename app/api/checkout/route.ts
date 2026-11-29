@@ -7,6 +7,7 @@ import { checkQuotaForOrder } from "@/lib/quota";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import { appendNotification } from "@/lib/notifications";
+import { appendOrderEvent } from "@/lib/order-events";
 import { AGREEMENT_VERSION } from "@/lib/legal-content";
 import { mode as xjdaoMode } from "@/lib/xjdao";
 import crypto from "node:crypto";
@@ -109,6 +110,8 @@ export async function POST(req: NextRequest) {
         transactionId: fiatTx,
         at: now,
       });
+      appendOrderEvent(db, { orderId, type: "created", at: now });
+      appendOrderEvent(db, { orderId, type: "paid", at: now, meta: { channel: "fiat", transactionId: fiatTx } });
       const buyer = db.users.find((u) => u.id === session.userId);
       if (buyer) {
         appendNotification(db, {
@@ -172,6 +175,7 @@ export async function POST(req: NextRequest) {
       expiresAt: now + 30 * 60 * 1000,
       createdAt: now,
     });
+    appendOrderEvent(db, { orderId, type: "created", at: now, meta: { channel: "rice", amountRice } });
     const buyer = db.users.find((u) => u.id === session.userId);
     if (buyer) {
       appendNotification(db, {

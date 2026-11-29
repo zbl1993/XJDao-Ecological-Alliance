@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Db, MockUser } from "@/lib/types";
+import type { Db, MockUser, OrderEvent } from "@/lib/types";
 import { SEED_ACTIVITIES } from "@/seed/content";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -27,6 +27,7 @@ function initialDb(): Db {
     afterSales: [],
     reviews: [],
     notifications: [],
+    orderEvents: [],
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -117,11 +118,44 @@ function backfillNotifications(db: Db): void {
   }
 }
 
+function backfillOrderEvents(db: Db): void {
+  const push = (orderId: string, type: OrderEvent["type"], at: number, actorSub?: string, meta?: OrderEvent["meta"]) => {
+    db.orderEvents.push({ id: "oe_bf_" + Math.random().toString(16).slice(2), orderId, type, at, actorSub, meta });
+  };
+  for (const order of db.orders) {
+    push(order.id, "created", order.createdAt);
+    if (order.status === "paid") {
+      push(order.id, "paid", order.paidAt ?? order.createdAt, undefined, order.transactionId ? { transactionId: order.transactionId } : undefined);
+    } else if (order.status === "expired") {
+      push(order.id, "payment_expired", order.paidAt ?? order.createdAt);
+    }
+    const f = order.fulfillment;
+    if (f) {
+      if (f.status === "delayed") push(order.id, "delayed", f.shippedAt ?? order.paidAt ?? order.createdAt, undefined, f.delayReason ? { reason: f.delayReason } : undefined);
+      if (f.status === "shipped" || f.status === "delivered" || f.status === "refunding") {
+        push(order.id, "shipped", f.shippedAt ?? order.paidAt ?? order.createdAt, undefined, f.trackingNo ? { carrier: f.carrier ?? "", trackingNo: f.trackingNo } : undefined);
+      }
+      if (f.status === "delivered") push(order.id, "delivered", f.deliveredAt ?? order.paidAt ?? order.createdAt);
+      if (f.status === "refunding") push(order.id, "refunding", f.shippedAt ?? order.paidAt ?? order.createdAt);
+    }
+    for (const record of db.afterSales.filter((r) => r.orderId === order.id)) {
+      push(order.id, "after_sales_submitted", record.createdAt, record.sub, { reason: record.reason });
+      if (record.status !== "pending" && record.reviewedAt) {
+        push(order.id, record.status === "approved" ? "after_sales_approved" : "after_sales_rejected", record.reviewedAt, record.reviewerSub, record.reply ? { reply: record.reply } : undefined);
+      }
+    }
+    for (const review of db.reviews.filter((r) => r.orderId === order.id)) {
+      push(order.id, "reviewed", review.createdAt, review.sub, { productId: review.productId, rating: review.rating });
+    }
+  }
+}
+
 function migrate(db: Db): boolean {
   let dirty = false;
   const dbAny = db as unknown as Record<string, unknown>;
   const hadNotifications = Array.isArray(dbAny["notifications"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications"]) {
+  const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;
@@ -170,6 +204,10 @@ function migrate(db: Db): boolean {
   }
   if (!hadNotifications) {
     backfillNotifications(db);
+    dirty = true;
+  }
+  if (!hadOrderEvents) {
+    backfillOrderEvents(db);
     dirty = true;
   }
   return dirty;
