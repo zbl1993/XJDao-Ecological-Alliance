@@ -65,9 +65,25 @@ export default function CartPage() {
       {!loaded ? (
         <div className="eco-card py-16 text-center text-sm text-[#767C85]">加载中…</div>
       ) : rows.length === 0 ? (
-        <div className="eco-card py-16 text-center">
-          <p className="text-sm text-[#5F6672]">购物车还是空的</p>
-          <Link href="/" className="eco-btn eco-btn-primary mt-4">去首页逛逛</Link>
+        <div>
+          <div className="eco-card py-14 text-center">
+            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#FBF8F2] text-2xl">🛒</div>
+            <p className="text-sm text-[#5F6672]">购物车还是空的，去挑点当季好菜吧。</p>
+            <div className="mt-4 flex justify-center gap-2">
+              <Link href="/" className="eco-btn eco-btn-primary">去首页逛逛</Link>
+              <Link href="/csa" className="eco-btn eco-btn-ghost">看看份额农园</Link>
+            </div>
+          </div>
+          {products.length > 0 ? (
+            <div className="mt-6">
+              <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">大家都在买</h2>
+              <div className="grid grid-cols-4 gap-4">
+                {products.filter((p) => p.kind !== "share").slice(0, 4).map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : (
         <div className="flex items-start gap-4">
@@ -130,7 +146,7 @@ export default function CartPage() {
           </aside>
         </div>
       )}
-      {loaded && products.length > 0 ? (
+      {loaded && products.length > 0 && rows.length > 0 ? (
         <div className="mt-6">
           <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">你可能还需要</h2>
           <div className="grid grid-cols-4 gap-4">

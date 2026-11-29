@@ -26,7 +26,22 @@ export default function FieldIllustration() {
         </linearGradient>
       </defs>
       <rect width="1200" height="420" fill="url(#sky)" />
-      <circle cx="1020" cy="70" r="42" fill="#f6e3a1" opacity="0.9" />
+      <circle cx="1020" cy="70" r="44" fill="#f6e3a1" opacity="0.55" />
+      <circle cx="1020" cy="70" r="34" fill="#f7e9b8" opacity="0.95" />
+      {/* clouds */}
+      <g fill="#ffffff" opacity="0.8">
+        <ellipse cx="210" cy="70" rx="54" ry="18" />
+        <ellipse cx="250" cy="60" rx="38" ry="16" />
+        <ellipse cx="170" cy="62" rx="30" ry="14" />
+        <ellipse cx="690" cy="52" rx="46" ry="15" />
+        <ellipse cx="726" cy="44" rx="32" ry="13" />
+      </g>
+      {/* birds */}
+      <g stroke="#6f7d6a" strokeWidth="2.2" fill="none" opacity="0.75">
+        <path d="M420 96 q8 -8 16 0 q8 -8 16 0" />
+        <path d="M462 82 q6 -6 12 0 q6 -6 12 0" />
+        <path d="M836 90 q7 -7 14 0 q7 -7 14 0" />
+      </g>
       <path d="M0 150 Q150 80 300 140 Q450 190 600 130 Q760 70 900 130 Q1040 185 1200 120 L1200 220 L0 220 Z" fill="url(#hill)" opacity="0.8" />
       <path d="M0 200 Q200 150 420 195 Q620 235 820 190 Q1000 150 1200 195 L1200 280 L0 280 Z" fill="#a8c884" opacity="0.9" />
       <rect y="250" width="1200" height="170" fill="url(#field)" />
@@ -78,6 +93,22 @@ export default function FieldIllustration() {
         [980, 350, 70, 22],
       ].map(([x, y, w, h], i) => (
         <ellipse key={i} cx={Number(x)} cy={Number(y)} rx={Number(w)} ry={Number(h)} fill={i % 2 ? "#d9c98a" : "#b8cf8e"} opacity="0.75" />
+      ))}
+      {/* flowers */}
+      {[
+        [120, 352, "#e7a2a2"],
+        [150, 360, "#f0d58a"],
+        [360, 372, "#d7a6c8"],
+        [520, 382, "#e7a2a2"],
+        [610, 376, "#f0d58a"],
+        [880, 372, "#d7a6c8"],
+        [930, 380, "#e7a2a2"],
+        [1120, 376, "#f0d58a"],
+      ].map(([x, y, color], i) => (
+        <g key={"f" + i}>
+          <circle cx={Number(x)} cy={Number(y)} r="5" fill={String(color)} opacity="0.85" />
+          <circle cx={Number(x)} cy={Number(y)} r="1.6" fill="#f7f0c8" />
+        </g>
       ))}
       {/* sheep / people dots */}
       {[

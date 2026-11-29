@@ -43,6 +43,13 @@ const VERIFY_LABEL: Record<string, string> = {
   unknown: "未知",
 };
 
+function fmt(ts?: number | null): string {
+  if (!ts) return "-";
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return (d.getMonth() + 1) + "/" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
 const CHECK_LABELS: [string, string][] = [
   ["id", "支付单 ID 一致"],
   ["external", "外部订单号一致"],
@@ -167,6 +174,45 @@ export default function OrderPage() {
   return (
     <div className="mx-auto max-w-[900px] px-6 py-6">
       <CheckoutSteps current={data.status === "paid" ? 4 : 3} />
+
+      <div className="eco-card mb-4 px-6 py-4">
+        {(() => {
+          const created = data.order.createdAt;
+          const paid = data.order.status === "paid" ? (data.order as unknown as { paidAt?: number }).paidAt ?? created : null;
+          const f = data.fulfillment ?? { status: "pending" };
+          const shipped = f.status === "shipped" || f.status === "delivered" ? f.shippedAt ?? null : null;
+          const delivered = f.status === "delivered" ? f.deliveredAt ?? null : null;
+          const steps = [
+            { label: "提交订单", time: created, done: true },
+            { label: "完成支付", time: paid, done: Boolean(paid) },
+            { label: f.status === "delayed" ? "延迟发货" : "农场发货", time: shipped, done: Boolean(shipped) },
+            { label: "确认收货", time: delivered, done: Boolean(delivered) },
+          ];
+          return (
+            <div className="flex items-start">
+              {steps.map((s, i) => (
+                <div key={s.label} className="flex flex-1 items-start">
+                  <div className="flex flex-1 flex-col items-center gap-1">
+                    <span
+                      className={
+                        "flex h-7 w-7 items-center justify-center rounded-full text-[11px] font-semibold " +
+                        (s.done ? "bg-[#2F7D4F] text-white" : "border border-[#e5dfd2] bg-white text-[#b3ada1]")
+                      }
+                    >
+                      {s.done ? "✓" : i + 1}
+                    </span>
+                    <span className={"text-xs " + (s.done ? "text-[#23272E]" : "text-[#9a938a]")}>{s.label}</span>
+                    <span className="text-[10px] text-[#9a938a]">{s.time ? fmt(s.time) : "—"}</span>
+                  </div>
+                  {i < steps.length - 1 ? (
+                    <span className={"mt-3.5 h-px flex-1 " + (steps[i + 1].done ? "bg-[#2F7D4F]" : "bg-[#e5dfd2]")} />
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+      </div>
       <div className={"eco-card mb-4 p-6 " + view.bg}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
