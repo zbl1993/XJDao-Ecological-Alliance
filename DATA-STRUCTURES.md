@@ -7,7 +7,7 @@
 
 | # | 数据域 | 结构 | 状态 | 合并 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| 2 | 订单状态事件 | `OrderEvent` + `Db.orderEvents`：orderId/type/at/actorSub/meta；下单/支付/支付失败/过期/发货/延迟/签收/退款/售后/评价全事件 | ✅ | 待合并 | API 返回 events；订单页时间线改由事件派生 + 可展开「订单事件记录」；旧库 migrate 自动回填（开发线回填 16 条 / 7 单）。截图 `.qa/data-order-events.png` |
+| 2 | 订单状态事件 | `OrderEvent` + `Db.orderEvents`：orderId/type/at/actorSub/meta；下单/支付/支付失败/过期/发货/延迟/签收/退款/售后/评价全事件 | ✅ | 已合并 master `453e8fb` | API 返回 events；订单页时间线改由事件派生 + 可展开「订单事件记录」；旧库 migrate 自动回填（开发线 16 条/7 单，演示线回填 34 条；演示线通知 24 条）。3000 复验：demo 7/7 / roadmap 83 PASS / E2E 8/8。截图 `.qa/data-order-events.png` |
 | 1 | 通知 / 站内信 | `Notification` + `Db.notifications`：userId/sub/type/title/body/orderId/readAt/createdAt/channel/meta | ✅ | 2026-11-30 | 支付/发货/延迟/签收/售后提交/售后审核自动写入；`GET/POST /api/notifications`；消息页改为读结构 + 全部标记已读；悬浮条未读数；旧库 migrate 自动回填。截图 `.qa/data-ntf-messages.png` |
 
 ## 待补齐（按顺序）
