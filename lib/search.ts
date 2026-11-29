@@ -1,5 +1,5 @@
 import { allCat3 } from "@/seed/catalog";
-import { expandQuery } from "@/seed/aliases";
+import { expandQuery } from "@/lib/aliases";
 import { productCounts, toFarmData, withFarm } from "@/lib/catalog";
 import { farmsForMarket, productsForMarket, type Market } from "@/lib/market";
 import type { FarmData, ProductData } from "@/components/types";

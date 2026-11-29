@@ -7,6 +7,7 @@
 
 | # | 数据域 | 结构 | 状态 | 合并 | 证据 |
 | --- | --- | --- | --- | --- | --- |
+| 9 | 搜索别名 | `SearchAlias`（alias/targets/weight/enabled/updatedAt）+ `Db.searchAliases` | ✅ | 待合并 | 迁移时从 seed 落库 22 条；搜索扩展改为读 DB；`GET/POST /api/admin/search-aliases` 可启停/维护。实测关闭「番茄」别名后搜不到露天西红柿，恢复后恢复命中。 |
 | 8 | 配送计划实例 | `DeliverySchedule`（userId/orderId/shareId/farmId/periodIndex/plannedDate/plannedAt/actualAt/status/note）+ `Db.deliverySchedules` | ✅ | 已合并 master `8a1eda9` | 份额支付成功（稻米核验/法币）自动生成逐期计划（与份额详情日历同源）；订单详情新增「配送计划（N 期）」卡片；实测 s1 生成 12 期（2026-12-04 起）。截图 `.qa/data-delivery-schedule.png` |
 | 7 | 通知偏好 | `NotificationPreference`（userId/channel/type/enabled/updatedAt）+ `Db.notificationPreferences` | ✅ | 已合并 master `9232c10` | 3 渠道 × 5 类型矩阵；消息页开关 UI；`GET/POST /api/notifications/preferences`；appendNotification 写入前读取偏好（类型优先于 all，默认开启）。实测关闭 payment/inbox 后下单，通知数不变 118→118。截图 `.qa/data-notification-prefs.png` |
 | 6 | 认证历史 | `CertificationHistoryEntry`（farmId/requestId/action/at/actorSub/snapshot/note/meta）+ `Db.certificationHistory` | ✅ | 已合并 master `6d72f32` | 提交认证/审核通过/驳回/市场切换自动留痕；后台审核台「认证变更历史」与我的资质页展示；旧库从 certRequests 迁移回填。截图 `.qa/data-cert-history.png` |
@@ -27,7 +28,7 @@
 
 
 
-| 9 | 搜索别名 | 将 `seed/aliases.ts` 落库 `SearchAlias`，支持后台维护 | 当前为静态数组 |
+
 | 10 | 合规文档 | `LegalDocument` 结构化（version/effectiveAt/sections[]） | 当前为 TS 常量 |
 
 ## 合并与回滚

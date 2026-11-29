@@ -312,6 +312,15 @@ export type CertRequest = {
   rejectReason?: string;
 };
 
+export type SearchAlias = {
+  id: string;
+  alias: string;
+  targets: string[];
+  weight: number;
+  enabled: boolean;
+  updatedAt: number;
+};
+
 export type DeliveryScheduleStatus = "planned" | "delivered" | "skipped" | "rescheduled";
 
 export type DeliverySchedule = {
@@ -483,6 +492,7 @@ export type Db = {
   certificationHistory: CertificationHistoryEntry[];
   notificationPreferences: NotificationPreference[];
   deliverySchedules: DeliverySchedule[];
+  searchAliases: SearchAlias[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];

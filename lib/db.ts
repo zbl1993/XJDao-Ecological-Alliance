@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Db, MockUser, OrderEvent } from "@/lib/types";
 import { SEED_ACTIVITIES } from "@/seed/content";
 import { QUOTA_CONFIG } from "@/seed/quota";
+import { SEARCH_ALIASES } from "@/seed/aliases";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 // 演示线用 db.json；开发线(3001)用 DB_FILE=db.evo.json，互不干扰
@@ -42,6 +43,14 @@ function initialDb(): Db {
     certificationHistory: [],
     notificationPreferences: [],
     deliverySchedules: [],
+    searchAliases: Object.entries(SEARCH_ALIASES).map(([alias, targets]) => ({
+      id: "sa_" + alias,
+      alias,
+      targets,
+      weight: 1,
+      enabled: true,
+      updatedAt: now,
+    })),
     mock: {
       users: MOCK_SEED_USERS.map((u) => ({ ...u })),
       tokens: [],
@@ -197,7 +206,7 @@ function migrate(db: Db): boolean {
   const hadOrderEvents = Array.isArray(dbAny["orderEvents"]);
   const hadQuotaRules = Array.isArray(dbAny["quotaRules"]);
   const hadCertHistory = Array.isArray(dbAny["certificationHistory"]);
-  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory", "notificationPreferences", "deliverySchedules"]) {
+  for (const key of ["users", "sessions", "orders", "paymentAttempts", "activities", "publishRecords", "deliveries", "certRequests", "farmOverrides", "afterSales", "reviews", "notifications", "orderEvents", "quotaRules", "quotaUsages", "commissionSettlements", "certificationHistory", "notificationPreferences", "deliverySchedules", "searchAliases"]) {
     if (!Array.isArray(dbAny[key])) {
       dbAny[key] = [];
       dirty = true;
@@ -309,6 +318,12 @@ function migrate(db: Db): boolean {
       }
     }
     dirty = true;
+  }
+  for (const [alias, targets] of Object.entries(SEARCH_ALIASES)) {
+    if (!db.searchAliases.find((a) => a.alias === alias)) {
+      db.searchAliases.push({ id: "sa_" + alias, alias, targets, weight: 1, enabled: true, updatedAt: Date.now() });
+      dirty = true;
+    }
   }
   for (const record of db.afterSales) {
     if (!Array.isArray(record.history)) {
