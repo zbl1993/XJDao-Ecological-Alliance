@@ -25,6 +25,7 @@ type OrderData = {
     amountCents: number;
     status: string;
     createdAt: number;
+    deliveryAddress?: { receiverName: string; phone: string; province: string; city: string; district: string; detail: string };
   };
   attempt: { externalOrderId: string; status: string; amountRice: string } | null;
   mode: string;
@@ -338,6 +339,18 @@ export default function OrderPage() {
           {payError ? <div className="mt-2 text-xs text-[#c0392b]">{payError}</div> : null}
         </div>
       ) : null}
+      {data.order.deliveryAddress ? (
+        <div className="eco-card mb-4 p-4">
+          <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">收货地址</h2>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[#5F6672]">
+            <span className="font-medium text-[#23272E]">{data.order.deliveryAddress.receiverName}</span>
+            <span>{data.order.deliveryAddress.phone}</span>
+            <span>{data.order.deliveryAddress.province} {data.order.deliveryAddress.city} {data.order.deliveryAddress.district}</span>
+            <span className="w-full text-xs text-[#7a746a]">{data.order.deliveryAddress.detail}</span>
+          </div>
+        </div>
+      ) : null}
+
       {data.deliverySchedules && data.deliverySchedules.length > 0 ? (
         <div className="eco-card mb-4 p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">

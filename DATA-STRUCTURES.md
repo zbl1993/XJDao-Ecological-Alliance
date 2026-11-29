@@ -18,6 +18,9 @@
 | 2 | 订单状态事件 | `OrderEvent` + `Db.orderEvents`：orderId/type/at/actorSub/meta；下单/支付/支付失败/过期/发货/延迟/签收/退款/售后/评价全事件 | ✅ | 已合并 master `453e8fb` | API 返回 events；订单页时间线改由事件派生 + 可展开「订单事件记录」；旧库 migrate 自动回填（开发线 16 条/7 单，演示线回填 34 条；演示线通知 24 条）。3000 复验：demo 7/7 / roadmap 83 PASS / E2E 8/8。截图 `.qa/data-order-events.png` |
 | 1 | 通知 / 站内信 | `Notification` + `Db.notifications`：userId/sub/type/title/body/orderId/readAt/createdAt/channel/meta | ✅ | 2026-11-30 | 支付/发货/延迟/签收/售后提交/售后审核自动写入；`GET/POST /api/notifications`；消息页改为读结构 + 全部标记已读；悬浮条未读数；旧库 migrate 自动回填。截图 `.qa/data-ntf-messages.png` |
 
+| 12 | 反馈工单 | `FeedbackTicket`（userId/type/content/orderId/status/handledAt/reply）+ `Db.feedbackTickets` | 反馈表单落库与状态流转，我的工单列表 |
+| 11 | 地址簿 | `Address`（userId/receiverName/phone/province/city/district/detail/isDefault）+ `Db.addresses`；订单快照 `deliveryAddress` | ✅ | 待合并 | `GET/POST /api/addresses`、`POST /api/addresses/[id]/default`；结算页地址卡可选/默认标记，下单写入订单地址快照；订单详情展示收货地址。实测创建地址→下单→订单快照一致。截图 `.qa/data-address-checkout.png` |
+
 ## 待补齐（按顺序）
 
 | # | 数据域 | 计划结构 | 说明 |

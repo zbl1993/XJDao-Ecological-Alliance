@@ -19,6 +19,8 @@ export default function CheckoutPage() {
   const [agreed, setAgreed] = useState(false);
   const [quote, setQuote] = useState<{ goodsCents: number; shippingFeeCents: number; totalCents: number; lines: { farmId: string; farmName: string; goodsCents: number; shippingCents: number; leadTimeDays: number }[] } | null>(null);
   const [payWith, setPayWith] = useState<"rice" | "fiat">("rice");
+  const [addresses, setAddresses] = useState<{ id: string; receiverName: string; phone: string; province: string; city: string; district: string; detail: string; isDefault: boolean }[]>([]);
+  const [addressId, setAddressId] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -64,6 +66,18 @@ export default function CheckoutPage() {
 
   const hasShare = rows.some((row) => row.product.kind === "share");
 
+  useEffect(() => {
+    fetch("/api/addresses", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const rows = j?.data?.addresses ?? [];
+        setAddresses(rows);
+        const def = rows.find((a: { isDefault: boolean }) => a.isDefault) ?? rows[0];
+        if (def) setAddressId(def.id);
+      })
+      .catch(() => setAddresses([]));
+  }, []);
+
   async function submit() {
     if (submitting) return;
     setSubmitting(true);
@@ -88,6 +102,7 @@ export default function CheckoutPage() {
           payWith,
           agreed: true,
           shareAgreed: hasShare ? shareAgreed : undefined,
+          addressId: addressId || undefined,
         }),
       });
       const json = await res.json().catch(() => null);
@@ -138,15 +153,43 @@ export default function CheckoutPage() {
           <div className="min-w-0 flex-1 space-y-4">
             <div className="eco-card p-4">
               <div className="mb-2 flex items-center justify-between">
-                <h2 className="border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">收货信息（演示假数据）</h2>
-                <span className="text-xs text-[#8a8378]">不支持修改 · 演示环境</span>
+                <h2 className="border-l-[3px] border-[#2F7D4F] pl-2 text-sm font-semibold">收货信息</h2>
+                <span className="text-xs text-[#8a8378]">{addresses.length > 0 ? "地址簿 · 可切换" : "未保存地址 · 使用演示地址"}</span>
               </div>
-              <div className="grid grid-cols-3 gap-3 text-sm text-[#5F6672]">
-                <div>收货人：阿荣</div>
-                <div>手机号：138****0000</div>
-                <div>地区：云南省 大理市</div>
-                <div className="col-span-3">详细地址：大理市古城区人民路 88 号（演示地址，不会真实发货）</div>
-              </div>
+              {addresses.length > 0 ? (
+                <div className="grid grid-cols-2 gap-2">
+                  {addresses.map((a) => {
+                    const active = addressId === a.id;
+                    return (
+                      <button
+                        key={a.id}
+                        type="button"
+                        onClick={() => setAddressId(a.id)}
+                        className={
+                          "rounded-xl border p-3 text-left text-sm transition " +
+                          (active ? "border-[#2F7D4F] bg-[#F3F8F4] ring-2 ring-[#2F7D4F]/15" : "border-[#e5dfd2] bg-white hover:border-[#c9c2b2]")
+                        }
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-[#23272E]">{a.receiverName}</span>
+                          <span className="text-xs text-[#7a746a]">{a.phone}</span>
+                          {a.isDefault ? <span className="rounded-full bg-[#EAF3EE] px-1.5 py-0.5 text-[10px] text-[#2F7D4F]">默认</span> : null}
+                        </div>
+                        <div className="mt-1 text-xs leading-5 text-[#5F6672]">
+                          {a.province} {a.city} {a.district} · {a.detail}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="grid grid-cols-3 gap-3 text-sm text-[#5F6672]">
+                  <div>收货人：阿荣</div>
+                  <div>手机号：138****0000</div>
+                  <div>地区：云南省 大理市</div>
+                  <div className="col-span-3">详细地址：大理市古城区人民路 88 号（演示地址，不会真实发货）</div>
+                </div>
+              )}
             </div>
 
             <div className="eco-card p-4">

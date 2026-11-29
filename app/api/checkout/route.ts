@@ -8,6 +8,7 @@ import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { newId } from "@/lib/util";
 import { appendNotification } from "@/lib/notifications";
 import { appendOrderEvent } from "@/lib/order-events";
+import { DEMO_DELIVERY_ADDRESS, resolveAddress, toAddressSnapshot } from "@/lib/addresses";
 import { recordDeliverySchedules } from "@/lib/delivery-schedule";
 import { AGREEMENT_VERSION } from "@/lib/legal-content";
 import { mode as xjdaoMode } from "@/lib/xjdao";
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
     payWith?: string;
     agreed?: boolean;
     shareAgreed?: boolean;
+    addressId?: string;
   } | null;
   if (!body) {
     return NextResponse.json({ ok: false, error: { code: "bad_request", message: "请求体不合法" } }, { status: 400 });
@@ -63,6 +65,11 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: { code: "amount_too_small", message: "金额过小" } }, { status: 422 });
   }
 
+  const savedAddress = resolveAddress(session.userId, body.addressId || undefined);
+  if (body.addressId && !savedAddress) {
+    return NextResponse.json({ ok: false, error: { code: "address_not_found", message: "收货地址不存在，请重新选择" } }, { status: 422 });
+  }
+  const deliveryAddress = savedAddress ? toAddressSnapshot(savedAddress) : DEMO_DELIVERY_ADDRESS;
   const orderId = newId("ord_");
   const attemptId = newId("att_");
   const externalOrderId = (payWith === "fiat" ? "fiat-eco-" : "eco-") + orderId + "-1";
@@ -88,6 +95,7 @@ export async function POST(req: NextRequest) {
         fulfillment: { status: "pending" },
         createdAt: now,
         paidAt: now,
+        deliveryAddress,
         agreementVersion: AGREEMENT_VERSION,
         agreementAcceptedAt: now,
         shareAgreementVersion: hasShare ? AGREEMENT_VERSION : undefined,
@@ -162,6 +170,7 @@ export async function POST(req: NextRequest) {
       fulfillmentStatus: "pending",
       fulfillment: { status: "pending" },
       createdAt: now,
+      deliveryAddress,
       agreementVersion: AGREEMENT_VERSION,
       agreementAcceptedAt: now,
       shareAgreementVersion: hasShare ? AGREEMENT_VERSION : undefined,

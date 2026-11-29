@@ -193,6 +193,7 @@ export type Order = {
   shipping?: ShippingLine[];
   fulfillment?: OrderFulfillment;
   lastVerification?: { ok: boolean; checks: VerifyChecks; at: number };
+  deliveryAddress?: DeliveryAddressSnapshot;
 };
 
 export type PaymentAttempt = {
@@ -343,6 +344,30 @@ export type SearchAlias = {
   weight: number;
   enabled: boolean;
   updatedAt: number;
+};
+
+export type Address = {
+  id: string;
+  userId: string;
+  receiverName: string;
+  phone: string;
+  province: string;
+  city: string;
+  district: string;
+  detail: string;
+  label?: string;
+  isDefault: boolean;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type DeliveryAddressSnapshot = {
+  receiverName: string;
+  phone: string;
+  province: string;
+  city: string;
+  district: string;
+  detail: string;
 };
 
 export type DeliveryScheduleStatus = "planned" | "delivered" | "skipped" | "rescheduled";
@@ -518,6 +543,7 @@ export type Db = {
   deliverySchedules: DeliverySchedule[];
   searchAliases: SearchAlias[];
   legalDocuments: LegalDocument[];
+  addresses: Address[];
   mock: {
     users: MockUser[];
     tokens: MockToken[];
