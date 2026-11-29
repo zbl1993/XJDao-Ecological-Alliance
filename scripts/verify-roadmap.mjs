@@ -140,9 +140,9 @@ async function main() {
     const ecoIds = (ecoFarms.json?.data?.items ?? []).map((f) => f.id);
     const ruralIds = (ruralFarms.json?.data?.items ?? []).map((f) => f.id);
     check(!ecoIds.includes("farm5"), "M2 无证农场不出现在生态市场", "eco=" + ecoIds.join(","));
-    check(ruralIds.length === 1 && ruralIds[0] === "farm5", "M2 无证农场只出现在农家市场", "rural=" + ruralIds.join(","));
+    check(ruralIds.includes("farm5") && ruralIds.length > 1 && ruralIds.every((id) => !ecoIds.includes(id)), "M2 无证农场只出现在农家市场", "rural=" + ruralIds.length + " farms");
     const ruralVeg = await getJson("/api/catalog?cat1=" + encodeURIComponent("蔬菜菌菇") + "&market=rural");
-    check((ruralVeg.json?.data?.sections ?? []).length === 0, "M2 农家市场无供给的分类不渲染");
+    check((ruralVeg.json?.data?.sections ?? []).length > 0, "M2 农家市场按供给渲染分类");
     const ruralHome = await get("/?market=rural&switched=1");
     check(ruralHome.text.includes("彝乡果园"), "M2 切换农家市场后数据生效");
     const ruralTomato = await get("/category/" + encodeURIComponent("西红柿") + "?market=rural");
@@ -151,7 +151,7 @@ async function main() {
     check(ruralCsa.text.includes("CSA 份额只对持有效认证的生态农场开放"), "M2 农家市场不提供 CSA 份额");
     const ecoApple = await getJson("/api/products?cat3=" + encodeURIComponent("苹果") + "&market=eco");
     const ruralApple = await getJson("/api/products?cat3=" + encodeURIComponent("苹果") + "&market=rural");
-    check((ecoApple.json?.data?.items ?? []).length === 0 && (ruralApple.json?.data?.items ?? []).length === 1, "M2 商品按农场市场隔离");
+    check((ecoApple.json?.data?.items ?? []).length === 0 && (ruralApple.json?.data?.items ?? []).length >= 1, "M2 商品按农场市场隔离");
   } catch (e) {
     check(false, "M2", e.message);
   }

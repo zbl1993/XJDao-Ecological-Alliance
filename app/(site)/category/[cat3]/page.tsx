@@ -181,7 +181,7 @@ export default async function CategoryPage({
         </div>
         <aside className="w-[240px] shrink-0">
           <div className="eco-card p-3">
-            <h2 className="mb-2 text-sm font-semibold text-[#23272E]">附近相关的生态农场</h2>
+            <h2 className="mb-2 text-sm font-semibold text-[#23272E]">附近相关的农场（{market === "eco" ? "生态" : "农家"}）</h2>
             <div className="space-y-2">
               {farms.map((farm) => (
                 <FarmCard key={farm.id} farm={farm} compact />

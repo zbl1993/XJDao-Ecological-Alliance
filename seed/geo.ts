@@ -237,3 +237,74 @@ export const GEN_SHARES: Share[] = GEN_FARMS.filter((_, i) => i % 5 === 0)
     deliveryRange: farm.province + farm.city + "（同城/自提）",
     refundRule: "未配送期数可按比例退款；已发生成本在份额协议中明确。",
   }));
+
+
+/** 农家市场（未经认证）的县级家庭农场与土货商品，覆盖与生态市场相同的省/市/县 */
+export const GEN_RURAL_FARMS: Farm[] = [];
+let ruralSeq = 1001;
+const RURAL_SUFFIX = ["农家小院", "家庭农场", "土货农庄", "山货农家", "田埂农场"];
+const RURAL_DESC = [
+  "家庭小农经营，自种自养，未申请联盟认证，商品按农家习惯分级。",
+  "自家菜园与散养畜禽，少量多余收成拿到联盟农家市场售卖。",
+  "山地小农，靠天吃饭，不施化学合成农药，但没有认证与检测报告。",
+  "返乡家庭农场，种养结合，主要供应当地时令土货。",
+];
+for (const province of GEO) {
+  for (const city of province.cities) {
+    for (const county of city.counties) {
+      const i = ruralSeq - 1001;
+      const short = county.replace(/(市|县|区|旗)$/, "").replace(/(土家族自治县|各族自治县|黎族自治县|壮族自治区)$/, "");
+      if (i % 2 === 1) { ruralSeq += 1; continue; }
+      GEN_RURAL_FARMS.push({
+        id: "farm" + ruralSeq,
+        name: short + RURAL_SUFFIX[i % RURAL_SUFFIX.length],
+        province: province.name,
+        city: city.name,
+        district: county,
+        distanceKm: Number((6 + ((i * 11) % 70) + 0.4).toFixed(1)),
+        rating: Number((4.3 + (i % 6) * 0.1).toFixed(1)),
+        hue: (120 + i * 29) % 360,
+        csa: false,
+        market: "rural",
+        marketChoice: "rural",
+        cert: "未认证",
+        certifications: [],
+        creditRating: "C",
+        socialContribution: Number((0.4 + (i % 5) * 0.04).toFixed(2)),
+        productPower: Number((0.45 + (i % 6) * 0.04).toFixed(2)),
+        serviceQuality: Number((0.5 + (i % 5) * 0.04).toFixed(2)),
+        reviewScoreOnline: Number((4.3 + (i % 6) * 0.1).toFixed(1)),
+        reviewScoreOffline: Number((4.2 + (i % 5) * 0.1).toFixed(1)),
+        acceptsRice: false,
+        capacity: { areaMu: 3 + (i * 2) % 15, seasonOutputKg: 300 + (i * 97) % 3000, deliverableHouseholds: 5 + (i * 3) % 30 },
+        delivery: { modes: ["express", "pickup"], rangeCodes: ["000000"], leadTimeDays: 3 + (i % 3), coldChain: false, pickupAddress: city.name + county + " 农家自提" },
+        shippingRules: [{ region: province.name, firstCents: 1000, additionalCents: 500, freeOverCents: 12900 }, { region: "*", firstCents: 1500, additionalCents: 700, freeOverCents: 22900 }],
+        slogan: "自家种的，吃得放心",
+        description: RURAL_DESC[i % RURAL_DESC.length] + "位于" + province.name + city.name + county + "。",
+        notices: ["自家当季土货，量少售完即止", "支持快递与自提"],
+      });
+      ruralSeq += 1;
+    }
+  }
+}
+
+const RURAL_CAT3 = ["大白菜", "小白菜", "萝卜", "土豆", "番薯", "西红柿", "黄瓜", "南瓜", "玉米", "干豆角", "土鸡蛋", "鸭蛋", "蜂蜜", "红薯干", "大米", "花生油", "苹果", "梨", "草莓", "香菇", "木耳", "笋干", "梅干菜", "大蒜", "姜", "辣椒面", "花椒", "茶叶"];
+export const GEN_RURAL_PRODUCTS: Product[] = [];
+let ruralProductSeq = 1001;
+for (const farm of GEN_RURAL_FARMS) {
+  const count = 2 + (ruralProductSeq % 2);
+  for (let k = 0; k < count; k += 1) {
+    const cat3 = RURAL_CAT3[(ruralProductSeq * 3 + k * 7) % RURAL_CAT3.length];
+    GEN_RURAL_PRODUCTS.push({
+      id: "rp" + ruralProductSeq,
+      title: "农家" + cat3 + (k === 0 ? "" : "·土法装"),
+      cat3,
+      priceCents: 600 + ((ruralProductSeq * 37 + k * 53) % 4200),
+      unit: ["500g", "份", "袋", "盒"][ruralProductSeq % 4],
+      rating: Number((4.2 + (ruralProductSeq % 5) * 0.1).toFixed(1)),
+      sales: 10 + (ruralProductSeq % 120),
+      farmId: farm.id,
+    });
+    ruralProductSeq += 1;
+  }
+}

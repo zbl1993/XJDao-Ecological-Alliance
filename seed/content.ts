@@ -1,4 +1,4 @@
-import { GEN_FARMS, GEN_PRODUCTS, GEN_SHARES } from "@/seed/geo";
+import { GEN_FARMS, GEN_PRODUCTS, GEN_RURAL_FARMS, GEN_RURAL_PRODUCTS, GEN_SHARES } from "@/seed/geo";
 import type { Farm, Product, SeedActivity, Share } from "@/lib/types";
 
 const BASE_FARMS: Farm[] = [
@@ -140,10 +140,11 @@ export const SEED_ACTIVITIES: SeedActivity[] = [
   { id: "a6", scope: "farm", farmId: "farm3", title: "洱海西岸冬日采摘", summary: "洱海西岸菜园本周开放冬日采摘时段，包含小番茄与秋葵，需提前在联盟预约。", startsAt: "2026-11-26T11:00:00+08:00" },
 ];
 
-export const FARMS: Farm[] = [...BASE_FARMS, ...GEN_FARMS];
+export const FARMS: Farm[] = [...BASE_FARMS, ...GEN_FARMS, ...GEN_RURAL_FARMS];
 export const PRODUCTS: Product[] = [
   ...BASE_PRODUCTS,
   ...GEN_PRODUCTS.filter((p) => p.cat3 !== "苹果" && !BASE_PRODUCTS.some((b) => b.cat3 === p.cat3)),
+  ...GEN_RURAL_PRODUCTS,
 ];
 export const SHARES: Share[] = [...BASE_SHARES, ...GEN_SHARES];
 
