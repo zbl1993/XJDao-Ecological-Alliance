@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminHeader, AdminStats } from "@/components/AdminHeader";
 import AdminReviewList, { type AdminRequestData } from "@/components/AdminReviewList";
 import { isAdminSub } from "@/lib/admin";
 import { readDb } from "@/lib/db";
@@ -32,6 +33,12 @@ export default async function AdminCertPage() {
     );
   }
   const db = readDb();
+  const certStats = {
+    pending: db.certRequests.filter((r) => r.status === "pending").length,
+    approved: db.certRequests.filter((r) => r.status === "approved").length,
+    rejected: db.certRequests.filter((r) => r.status === "rejected").length,
+    farms: new Set(db.certRequests.map((r) => r.farmId)).size,
+  };
   const pending: AdminRequestData[] = db.certRequests
     .filter((r) => r.status === "pending")
     .sort((a, b) => a.submittedAt - b.submittedAt)
@@ -54,19 +61,20 @@ export default async function AdminCertPage() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-6">
-      <div className="mb-4 flex items-end justify-between">
-        <div>
-          <h1 className="text-[32px] font-semibold text-[#23272E]">运营审核台 · 资质</h1>
-          <p className="mt-1 text-sm text-[#5F6672]">审核通过后，商户即可在「我的农场资质」切换生态市场。当前操作人：{auth.user.handle}。</p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/admin/orders" className="eco-btn eco-btn-ghost !py-1.5 text-xs">订单发货台</Link>
-          <Link href="/admin/after-sales" className="eco-btn eco-btn-ghost !py-1.5 text-xs">售后处理台</Link>
-          <Link href="/admin/commission" className="eco-btn eco-btn-ghost !py-1.5 text-xs">佣金台账</Link>
-          <Link href="/me/cert" className="eco-btn eco-btn-ghost !py-1.5 text-xs">我的农场资质</Link>
-          <Link href="/me" className="eco-btn eco-btn-ghost !py-1.5 text-xs">返回我的</Link>
-        </div>
-      </div>
+      <AdminHeader
+        title="运营审核台 · 资质"
+        subtitle="审核农场提交的认证材料：通过后商户可在「我的农场资质」切换生态市场，驳回需写清原因并回传给商户。"
+        active="cert"
+        operator={auth.user.handle}
+      />
+      <AdminStats
+        items={[
+          { label: "待审核", value: certStats.pending, hint: "按提交时间排队", tone: "amber" },
+          { label: "已通过", value: certStats.approved, tone: "green" },
+          { label: "已驳回", value: certStats.rejected, tone: "red" },
+          { label: "涉及农场", value: certStats.farms, hint: "去重后数量" },
+        ]}
+      />
       <AdminReviewList requests={pending} />
     </div>
   );

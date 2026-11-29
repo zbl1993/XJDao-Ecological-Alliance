@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminHeader } from "@/components/AdminHeader";
 import { isAdminSub } from "@/lib/admin";
 import { commissionRows, commissionTotals, currentMonthKey } from "@/lib/commission";
 import { readDb } from "@/lib/db";
@@ -46,25 +47,22 @@ export default async function AdminCommissionPage({
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-6">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h1 className="text-[32px] font-semibold text-[#23272E]">佣金台账 · 月结</h1>
-          <p className="mt-1 text-sm text-[#5F6672]">
-            法币段 3% 服务费、稻米段免佣；佣金基数不含运费。演示环境法币为 mock 通道。
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <AdminHeader
+        title="佣金台账 · 月结"
+        subtitle="法币段 3% 服务费、稻米段 0%；佣金基数不含运费。按订单 × 农场拆行，可与订单逐行核对后导出 CSV。"
+        active="commission"
+        operator={auth.user.handle}
+      >
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <form action="/admin/commission" className="flex items-center gap-2">
-            <input type="month" name="month" defaultValue={month} className="eco-input text-xs" />
-            <button type="submit" className="eco-btn eco-btn-ghost !py-1.5 text-xs">查询</button>
+            <input type="month" name="month" defaultValue={month} className="rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white [color-scheme:dark]" />
+            <button type="submit" className="rounded-lg bg-white/15 px-3 py-1.5 text-xs text-white transition hover:bg-white/25">查询</button>
           </form>
-          <a href={"/api/admin/commission/export?month=" + encodeURIComponent(month)} className="eco-btn eco-btn-primary !py-1.5 text-xs">
+          <a href={"/api/admin/commission/export?month=" + encodeURIComponent(month)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-[#2F7D4F] transition hover:bg-[#EAF3EE]">
             导出 CSV（{month}）
           </a>
-          <Link href="/admin/orders" className="eco-btn eco-btn-ghost !py-1.5 text-xs">发货台</Link>
-          <Link href="/admin/cert" className="eco-btn eco-btn-ghost !py-1.5 text-xs">资质审核</Link>
         </div>
-      </div>
+      </AdminHeader>
 
       <div className="mb-4 grid grid-cols-5 gap-3">
         {[

@@ -74,7 +74,7 @@ export default async function ShareDetailPage({
                 </div>
               </div>
             </div>
-            <h2 className="mt-5 text-[20px] font-semibold text-[#23272E]">份额包含</h2>
+            <h2 className="mt-5 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">份额包含</h2>
             <ul className="mt-2 grid grid-cols-2 gap-1.5 text-sm text-[#5F6672]">
               {share.includes.map((item) => (
                 <li key={item} className="flex items-start gap-1.5">
@@ -86,12 +86,12 @@ export default async function ShareDetailPage({
           </div>
 
           <div className="eco-card p-4">
-            <h2 className="mb-3 text-[20px] font-semibold text-[#23272E]">配送日历</h2>
+            <h2 className="mb-3 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">配送日历</h2>
             <DeliveryCalendar periods={periods} />
           </div>
 
           <div className="eco-card p-4">
-            <h2 className="mb-2 text-[20px] font-semibold text-[#23272E]">退改规则</h2>
+            <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">退改规则</h2>
             <p className="text-sm leading-7 text-[#5F6672]">{share.refundRule}</p>
             <ul className="mt-2 list-disc pl-5 text-sm leading-7 text-[#5F6672]">
               <li>份额为预付式商品，购买前须勾选电子协议，协议版本写入订单；</li>
@@ -101,7 +101,7 @@ export default async function ShareDetailPage({
           </div>
 
           <div className="eco-card p-4">
-            <h2 className="mb-2 text-[20px] font-semibold text-[#23272E]">农场承诺</h2>
+            <h2 className="mb-2 border-l-[3px] border-[#2F7D4F] pl-2.5 text-[20px] font-semibold text-[#23272E]">农场承诺</h2>
             <p className="text-sm leading-7 text-[#5F6672]">{farmData.description}</p>
             <div className="mt-2 text-xs text-[#767C85]">
               认证：{farmData.cert} · 联盟信用 {farmData.creditRating} 级 · 社会贡献度 {farmData.socialContribution.toFixed(2)}

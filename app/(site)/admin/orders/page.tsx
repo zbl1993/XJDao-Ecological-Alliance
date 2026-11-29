@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdminHeader, AdminStats } from "@/components/AdminHeader";
 import AdminOrders, { type AdminOrderData } from "@/components/AdminOrders";
 import { isAdminSub } from "@/lib/admin";
 import { readDb } from "@/lib/db";
@@ -32,6 +33,13 @@ export default async function AdminOrdersPage() {
     );
   }
   const db = readDb();
+  const paidOrders = db.orders.filter((o) => o.status === "paid");
+  const orderStats = {
+    pending: paidOrders.filter((o) => (o.fulfillment?.status ?? "pending") === "pending" || o.fulfillment?.status === "delayed").length,
+    shipped: paidOrders.filter((o) => o.fulfillment?.status === "shipped").length,
+    delivered: paidOrders.filter((o) => o.fulfillment?.status === "delivered").length,
+    refunding: paidOrders.filter((o) => o.fulfillment?.status === "refunding").length,
+  };
   const users = new Map(db.users.map((u) => [u.id, u]));
   const orders: AdminOrderData[] = db.orders
     .filter((o) => o.status === "paid")
@@ -51,16 +59,20 @@ export default async function AdminOrdersPage() {
 
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-6">
-      <div className="mb-4 flex items-end justify-between">
-        <div>
-          <h1 className="text-[32px] font-semibold text-[#23272E]">运营发货台</h1>
-          <p className="mt-1 text-sm text-[#5F6672]">已支付订单发货：填写承运商与物流单号后，用户订单详情会显示物流状态。当前操作人：{auth.user.handle}。</p>
-        </div>
-        <div className="flex gap-2">
-          <Link href="/admin/cert" className="eco-btn eco-btn-ghost !py-1.5 text-xs">资质审核台</Link>
-          <Link href="/me" className="eco-btn eco-btn-ghost !py-1.5 text-xs">返回我的</Link>
-        </div>
-      </div>
+      <AdminHeader
+        title="运营发货台"
+        subtitle="已支付订单发货：填写承运商与物流单号后，用户订单详情会显示物流状态；暴雨/封路等情况可标记延迟发货并说明原因。"
+        active="orders"
+        operator={auth.user.handle}
+      />
+      <AdminStats
+        items={[
+          { label: "待发货", value: orderStats.pending, hint: "常温 48h / 冷链 24h", tone: "amber" },
+          { label: "已发货", value: orderStats.shipped, tone: "green" },
+          { label: "已签收", value: orderStats.delivered },
+          { label: "退款处理中", value: orderStats.refunding, hint: "来自售后受理", tone: "red" },
+        ]}
+      />
       <AdminOrders orders={orders} />
     </div>
   );
