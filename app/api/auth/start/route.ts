@@ -3,6 +3,7 @@ import { mutate } from "@/lib/db";
 import { currentSession, setSessionCookie, safeNextPath } from "@/lib/session";
 import { authorizeUrl, configIssues, envScopes, newPkce } from "@/lib/xjdao";
 import { newId } from "@/lib/util";
+import { authLog, shortId } from "@/lib/auth-log";
 
 export const dynamic = "force-dynamic";
 
@@ -58,5 +59,6 @@ export async function GET(req: NextRequest) {
   }
   const res = NextResponse.redirect(target, 302);
   setSessionCookie(res, sid);
+  authLog("start", { sid: shortId(sid), state: shortId(pkce.state, 6), next, reusedSession: Boolean(existing) });
   return res;
 }

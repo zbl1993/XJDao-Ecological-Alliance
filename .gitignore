@@ -36,3 +36,5 @@ coverage/
 .turbo/
 
 .next-real/
+
+.qa/log/
