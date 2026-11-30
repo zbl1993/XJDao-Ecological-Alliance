@@ -34,3 +34,5 @@ Thumbs.db
 coverage/
 .vercel/
 .turbo/
+
+.next-real/

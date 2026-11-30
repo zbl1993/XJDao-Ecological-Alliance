@@ -69,11 +69,16 @@ cd D:\WorkSpace\生态联盟
 & $node scripts\real-tunnel.mjs --port 3005 --apply
 
 # 2) 起真实模式实例（读 .qa/env/real.env；3005 + db.real.json）
+#    默认「生产构建 + next start」，构建目录 .next-real，不和 3000 的 .next 抢；
+#    首次会自动 next build（约 25 秒），改完代码用 --rebuild 重建，本地调页面可加 --dev
 & $node scripts\run-real.mjs --port 3005
 
 # 3) 自检（0=全过 / 1=有失败 / 2=只剩需要用户补齐的阻塞项）
 & $node scripts\verify-real.mjs --port 3005
 ```
+
+> 为什么不用 `next dev`：有人同时改代码时 dev 的路由清单会短暂失效（`/api/auth/start` 偶发 404，甚至进程退出）。
+> 生产构建没有这个问题，同一份配置连跑 5 次自检全部 0 FAIL。
 
 等价的 pnpm 脚本：`pnpm real:tunnel` / `pnpm real:dev` / `pnpm real:verify`。
 
@@ -128,7 +133,7 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 | [app/api/auth/start/route.ts](../../app/api/auth/start/route.ts) | 配置不完整时返回 **503 + 缺失项**，而不是 500 | 定位问题不用翻日志 |
 | `scripts/env-file.mjs` | 新增 | `.env` 解析 / `{TUNNEL_ORIGIN}` 模板 / 密钥脱敏 |
 | `scripts/real-tunnel.mjs` | 新增 | 多 provider 隧道；**只有确认连通才回填配置** |
-| `scripts/run-real.mjs` | 新增 | 独立端口/独立数据跑真实模式，不动 3000 |
+| `scripts/run-real.mjs` | 新增 | 独立端口/独立数据跑真实模式（生产构建 + `.next-real`），不动 3000 |
 | `scripts/verify-real.mjs` | 新增 | 15 项真实连接自检 |
 
 回归：演示线 `scripts/verify-demo.mjs` 在 3000 仍 **7/7 PASS**（真实模式的改动不影响 mock 路径），`tsc --noEmit` 0 error。
@@ -142,8 +147,8 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 3. **密钥不外泄**：client_secret / RICE_PAYMENT_KEY 只在 `.qa/env/real.env` 与进程环境；日志只打脱敏值。
 4. **不伪造支付**：结果页仍只认服务端查单；真实稻米先用小额商品。
 5. **演示线不动**：真实测试全在 3005，数据文件分开，演示随时可用。
-6. **并发编辑**：同一条线有人同时在改文件时，`next dev` 会短暂丢失路由清单（`/api/auth/start` 偶发 404）。
-   `verify-real.mjs` 已对 404 重试 3 次；仍不稳定就重启 3005（`scripts/run-real.mjs`）重建一次清单。
+6. **并发编辑**：默认走生产构建，已规避 dev 路由清单失效；若用 `--dev`，有人同时改文件时
+   `/api/auth/start` 会偶发 404（`verify-real.mjs` 已对 404 重试 3 次）。
 
 ---
 
