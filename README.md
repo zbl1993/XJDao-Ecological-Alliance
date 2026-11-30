@@ -58,9 +58,20 @@ mock 模式无需 `.env.local`；首次启动会自动创建 `data/db.json` 并�
 | `node scripts/reset-demo.mjs` | 删除 `data/db.json`，刷新后按种子重建 |
 | `node scripts/browser-e2e.mjs` | 浏览器 E2E（需 Edge + 9222 调试端口） |
 | `node scripts/verify-roadmap.mjs` | 路线图里程碑检查 |
-| `node scripts/verify-real.mjs` | 真实模式配置契约自检（15 项，0 全过 / 2 只剩待填凭证） |
+| `node scripts/verify-real.mjs` | 真实模式配置契约自检（15 项；0 全过 / 1 有失败 / 2 只剩待填凭证） |
 
-真实模式另有 `scripts/real-tunnel.mjs`（公网隧道，自动挑 provider）、`scripts/run-real.mjs`（3005 真实实例），读取本地 `.qa/env/real.env`（不提交）。接入步骤与当前进度见 [docs/design/real-connection.md](docs/design/real-connection.md)。
+### 真实乡建DAO 接入（可选）
+
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm real:tunnel` | 起公网隧道（自动选 provider：cloudflared → pinggy 回落），回填 `.qa/env/real.env` |
+| `pnpm real:dev` | 起真实模式实例（3005，生产构建 + 独立数据 `db.real.json`；`--dev` 可切开发模式） |
+| `pnpm real:verify` | 真实连接 15 项自检 |
+| `node scripts/real-check.mjs --me` | 用已登录会话查身份 / `--publish a1` 发帖 / `--order p_test_1rice 1` 建单 |
+| `node scripts/stub-rice.mjs` + `node scripts/verify-rice-stub.mjs` | 本地 Rice 网关 stub + 支付链路 11 项验证（不涉真实扣款） |
+
+配置在本地 `.qa/env/real.env`（不提交）。**接入报告、复现步骤、踩过的坑与 D2 阻塞原因**见
+[docs/design/real-connection.md](docs/design/real-connection.md)（D1 登录与 D3 发帖已通过真实环境验证）。
 
 ## 目录结构
 
