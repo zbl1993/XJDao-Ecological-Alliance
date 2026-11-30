@@ -169,3 +169,5 @@
 - 2026-11-30 09:33 | 真实接入 | 回归：3000 演示线 verify-demo 7/7 PASS、tsc --noEmit 0 error；文档收进 docs/design/real-connection.md 并更新索引 | 无 | 等 client_id/secret + RICE key 回填后继续 D1/D2/D3
 
 - 2026-11-30 09:4x | 真实接入 | 真实实例改生产构建（distDir=.next-real，next start），规避 dev 路由清单被并发编辑打崩；verify-real 连跑 5 次 10/15 PASS、0 FAIL；3000 演示线未受影响 | 无 | 等 xjdao 后台登记应用后回填凭证跑 D1/D2/D3
+
+- 2026-11-30 10:02 | 真实接入 | 回填 xjdao 凭证（OAuth client_id/secret + 稻米 key/积分 3zmxyyt7uxaph）后 verify-real 15/15 PASS、0 FAIL：第 12 项由 invalid_client → invalid_grant（客户端身份通过）；稻米 key 经 404/401 探针确认有效；踩坑：client_id 中 3 处大写 I 被看成小写 l | 无 | 真实 D1 登录（需在浏览器点授权）

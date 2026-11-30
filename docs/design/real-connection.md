@@ -7,8 +7,8 @@
 
 ## 一、当前状态
 
-**隧道已通、真实模式实例已在跑、静态契约自检 10/15 PASS、0 FAIL。**
-剩下 5 项全部卡在「需要在 xjdao 后台登记应用并拿到 client_id / client_secret」——这一步只有账号持有人能做。
+**隧道已通、真实模式实例已在跑、静态契约自检 15/15 PASS、0 FAIL、0 BLOCKED（2026-11-30 10:02）。**
+凭证已回填：OAuth 应用（client_id / client_secret）与收款应用（RICE_PAYMENT_KEY / RICE_POINT_ID，积分 ID `3zmxyyt7uxaph`）。
 
 ```
 PASS    1. 读取 .qa/env/real.env
@@ -20,13 +20,16 @@ PASS    6. 回调地址规范（https、无查询串、非回环）
 PASS    7. xjdao.net 可达 → 200
 PASS    8. token 端点契约  → 伪造请求 → 400 {"error":"invalid_request"}
 PASS    9. userinfo 未授权拦截 → 401
-BLOCKED 10. authorize 跳转参数（缺 client_id/secret，应用主动返回 503 并列出缺失项）
-BLOCKED 11. 客户端凭证已配置
-BLOCKED 12. 客户端认证（无效 code 探针）
-BLOCKED 13. 稻米通道（缺 RICE_PAYMENT_KEY / RICE_POINT_ID）
-BLOCKED 14. 发帖 scope（缺 PUBLIC_SITE_URL，可不填）
-PASS    15. 隧道浏览器直达（pinggy 免费版有一次 Caution 页）
+PASS   10. authorize 跳转参数 → 302 到 xjdao.net/oauth/authorize，PKCE/state/redirect 全对
+PASS   11. 客户端凭证已配置
+PASS   12. 客户端认证    → 伪造 code 返回 400 {"error":"invalid_grant"}（= 客户端身份已通过）
+PASS   13. 稻米通道指向真实 xjdao
+PASS   14. 发帖 scope（posts:write + PUBLIC_SITE_URL）
+PASS   15. 隧道浏览器直达（pinggy 免费版有一次 Caution 页）
 ```
+
+> 踩过的坑：第一次只到 14/15，第 12 项 `401 invalid_client`。原因是 client_id 里有 3 处大写 `I`，
+> 从截图肉眼看成了小写 `l`（第 11/27/39 位）。**凭证必须用复制按钮取文本，别看图抄。**
 
 ---
 
