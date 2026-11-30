@@ -1,4 +1,4 @@
-# 乡建DAO 真实连接：接入报告与复用手册
+﻿# 乡建DAO 真实连接：接入报告与复用手册
 
 > 测试时间：2026-11-30 09:19 – 11:38（Asia/Shanghai）
 > 目标：把 `XJDAO_MODE=mock` 切到真实 `https://xjdao.net`，用公网 HTTPS 隧道解决回调地址，跑通 D1 登录 / D2 稻米支付 / D3 发帖。
@@ -7,7 +7,7 @@
 
 | 项 | 结果 | 依据 |
 | --- | --- | --- |
-| 配置契约自检 | ✅ **15/15 PASS** | `scripts/verify-real.mjs` |
+| 配置契约自检 | ✅ 15/15（填了 `PUBLIC_SITE_URL` 时）；首发纯文本时 14 PASS + 1 BLOCKED（**按设计**，见下） | `scripts/verify-real.mjs` |
 | **D1 真实登录** | ✅ **通过** | 真实账号 `zbltest.web5.xjdao.net`，scope `identity profile posts:write` |
 | **D3 真实发帖** | ✅ **通过** | 真实 uri / cid / postUrl，重复调用命中缓存 |
 | **D2 真实支付** | ⏸ **未完成（外部限制）** | 建单与收银台校验通过，但无法完成真实扣款，见第四节 |
@@ -42,6 +42,10 @@ postUrl https://xjdao.net/posts?uri=at%3A%2F%2Fdid%3Aplc%3Anwvqxqcydufgny2zurhz2
 覆盖：配置解析、`mode=real`、本地实例健康、隧道 HTTPS 与穿透、回调地址规范、
 xjdao 可达、token 端点契约、userinfo 未授权拦截、authorize 跳转参数（client_id / redirect_uri / PKCE / state）、
 客户端凭证、客户端认证（伪造 code → `invalid_grant`）、稻米通道、发帖 scope、隧道浏览器直达。
+
+> 第 14 项检查的是 `PUBLIC_SITE_URL`（发帖时带 article 链接用）。首发帖子刻意走了纯文本
+> —— 站点还没有 `/activity` 页面，带上会在公开帖里挂一个 404 链接 —— 所以该项显示 BLOCKED 而不是 PASS。
+> 填回公网地址后该项即 PASS。
 
 ## 三、D2 为什么停在收银台
 
