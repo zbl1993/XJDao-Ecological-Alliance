@@ -192,6 +192,32 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 
 指南第 8 节还附了一份**验收清单**（11 项，含 409、非法金额、跨应用查单、并发重复交付等），可以直接当 D2 的测试用例。
 
+### 用本地 stub 覆盖「支付成功」路径（不产生真实扣款）
+
+真实付款受限于「付款人不能是收款账号」且第二账号与测试环境不互通，因此用本地 stub 网关把**成功路径**先跑通，
+证明我方代码在官方契约下行为正确：
+
+```powershell
+# 1) 起 stub 网关（实现 POST/GET /v1/payment-intents + 控制面）
+node scripts\stub-rice.mjs --port 19500
+
+# 2) 另起一个指向 stub 的实例（独立数据 db.stub.json，不影响真实测试库）
+node scripts\run-real.mjs --port 3006 
+  --set RICE_API_BASE_URL=http://127.0.0.1:19500 
+  --set RICE_CHECKOUT_ORIGIN=http://127.0.0.1:19500 
+  --set RICE_PAYMENT_KEY=stub-key --set RICE_POINT_ID=stub-point-rice 
+  --set DB_FILE=db.stub.json
+
+# 3) 跑链路验证（11 项）
+node scripts\verify-rice-stub.mjs --app 3006 --stub 19500 --db db.stub.json
+```
+
+实测 **11/11 PASS**：建单 201、checkout_url origin 校验、外部单号/金额/积分 ID、
+未支付不交付、置 succeeded 后订单 paid、连续回跳 3 次只交付 1 条、五项核对全绿、
+同号同额复用意图（201）、同号改额 409 `idempotency_conflict`。
+
+> 真实模式校验「上游必须 HTTPS」，本地回环（127.0.0.1 / localhost）是唯一例外，为 stub 联调留的通道。
+
 ---
 
 ## 十、暂停点与续测步骤（2026-11-30 10:45）

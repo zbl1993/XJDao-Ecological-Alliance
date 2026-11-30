@@ -1,4 +1,4 @@
-import type { VerifyChecks } from "@/lib/types";
+﻿import type { VerifyChecks } from "@/lib/types";
 
 const MOCK_RICE = "http://127.0.0.1:3000/mock-xjdao";
 const MOCK_KEY = "mock-rice-key";
@@ -19,6 +19,21 @@ function readEnv(name: string): string {
 
 function trimSlash(url: string): string {
   return url.replace(/\/+$/, "");
+}
+
+/** 本地回环地址（127.0.0.1 / localhost / [::1]）：只允许在 stub 联调时用 HTTP */
+function isLoopback(url: string): boolean {
+  try {
+    const host = new URL(url).hostname;
+    return host === "127.0.0.1" || host === "localhost" || host === "::1" || host === "[::1]";
+  } catch {
+    return false;
+  }
+}
+
+/** 是否满足「真实上游必须是 HTTPS」，本地回环除外（供 scripts/stub-rice.mjs 联调） */
+function isAcceptableUpstream(url: string): boolean {
+  return url.startsWith("https://") || (url.startsWith("http://") && isLoopback(url));
 }
 
 export type RiceIntent = {
@@ -44,10 +59,11 @@ export function riceConfigIssues(): string[] {
   const checkout = readEnv("RICE_CHECKOUT_ORIGIN");
   const ret = readEnv("RICE_RETURN_URL");
   if (!api) issues.push("缺少 RICE_API_BASE_URL（真实模式应填 https://xjdao.net）");
-  else if (!api.startsWith("https://")) issues.push("RICE_API_BASE_URL 必须是 HTTPS");
+  else if (!isAcceptableUpstream(api)) issues.push("RICE_API_BASE_URL 必须是 HTTPS（本地回环地址除外）");
   if (!key || /^mock/i.test(key)) issues.push("RICE_PAYMENT_KEY 未填或仍是 mock 值（xjdao/developer/payments 申请）");
   if (!point || /^mock/i.test(point)) issues.push("RICE_POINT_ID 未填或仍是 mock 值");
   if (!checkout) issues.push("缺少 RICE_CHECKOUT_ORIGIN（真实模式应填 https://xjdao.net）");
+  else if (!isAcceptableUpstream(checkout)) issues.push("RICE_CHECKOUT_ORIGIN 必须是 HTTPS（本地回环地址除外）");
   if (!ret) issues.push("缺少 RICE_RETURN_URL");
   else if (!ret.startsWith("https://")) issues.push("RICE_RETURN_URL 必须是公网 HTTPS（xjdao 收银台回跳）");
   return issues;

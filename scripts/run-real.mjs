@@ -37,10 +37,22 @@ if (!fs.existsSync(REAL_ENV_PATH)) {
 
 const env = loadEnvFile(REAL_ENV_PATH);
 const tunnel = readTunnelInfo();
+
+// 支持 --set KEY=VALUE 覆盖（可重复），用于接 stub 网关等测试场景
+const setOverrides = {};
+for (let i = 0; i < args.length; i += 1) {
+  if (args[i] === "--set" && args[i + 1]) {
+    const pair = args[i + 1];
+    const eq = pair.indexOf("=");
+    if (eq > 0) setOverrides[pair.slice(0, eq).trim()] = pair.slice(eq + 1).trim();
+  }
+}
+
 const overrides = {
   ...env,
+  ...setOverrides,
   PORT: String(PORT),
-  DB_FILE: env.DB_FILE || "db.real.json",
+  DB_FILE: setOverrides.DB_FILE || env.DB_FILE || "db.real.json",
   NEXT_DIST_DIR: DEV ? ".next" : DIST_DIR,
 };
 

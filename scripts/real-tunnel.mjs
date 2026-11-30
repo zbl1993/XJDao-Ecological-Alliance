@@ -173,7 +173,20 @@ function startPinggy() {
     const known = path.join(QA_ENV_DIR, "ssh_known_hosts");
     const child = spawn(
       SSH_BIN,
-      ["-o", "StrictHostKeyChecking=no", "-o", "UserKnownHostsFile=" + known, "-o", "ServerAliveInterval=30", "-o", "ExitOnForwardFailure=yes", "-p", "443", "-R", "0:127.0.0.1:" + PORT, "-T", "a.pinggy.io"],
+      [
+        "-o", "StrictHostKeyChecking=no",
+        "-o", "UserKnownHostsFile=" + known,
+        // 保活：本机代理会切断空闲 TCP，之前两次掉线都是这个问题
+        "-o", "ServerAliveInterval=15",
+        "-o", "ServerAliveCountMax=3",
+        "-o", "TCPKeepAlive=yes",
+        "-o", "ExitOnForwardFailure=yes",
+        "-o", "Compression=no",
+        "-p", "443",
+        "-R", "0:127.0.0.1:" + PORT,
+        "-T",
+        "a.pinggy.io",
+      ],
       { cwd: ROOT, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] },
     );
     activeChild = child;
