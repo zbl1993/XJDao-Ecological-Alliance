@@ -173,3 +173,5 @@
 - 2026-11-30 10:02 | 真实接入 | 回填 xjdao 凭证（OAuth client_id/secret + 稻米 key/积分 3zmxyyt7uxaph）后 verify-real 15/15 PASS、0 FAIL：第 12 项由 invalid_client → invalid_grant（客户端身份通过）；稻米 key 经 404/401 探针确认有效；踩坑：client_id 中 3 处大写 I 被看成小写 l | 无 | 真实 D1 登录（需在浏览器点授权）
 
 - 2026-11-30 10:45 | 交付 | 作品推送到 GitHub（zbl1993/XJDao-Ecological-Alliance，main 分支，19 个根条目）；真实连接测试停在「D1 通过、D2 已建单未付、D3 待重新登录」，暂停点与续测步骤写进 docs/design/real-connection.md | 无 | 之后按文档 3 步续测
+
+- 2026-11-30 11:05 | 真实接入 | 读通官方《Rice 积分支付集成指南》：确认 DEMO 与稻米是独立资产（demo 站 10 积分买不了我们的稻米单）、且「付款人不能是收款账号」→ D2 真实支付需要第二账号；实现与指南逐条对齐，并收录其 11 项验收清单 | 无 | 等第二账号或改收款账号后再付

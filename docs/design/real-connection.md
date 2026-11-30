@@ -166,7 +166,35 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 
 ---
 
-## 九、暂停点与续测步骤（2026-11-30 10:45）
+## 九、官方集成指南要点（2026-11-30 补齐）
+
+官方指南：https://github.com/xjdao2025/rice/tree/codex/rice-point-migration/developer/point-integration
+官方在线 Demo：https://xjdao.net/point-demo/ （即 https://point-demo.xjdao.net/ 同一套），Demo 源码在 rice-front `examples/point-payment-demo`。
+
+### 四条硬约束（踩中会卡住联调）
+
+1. **DEMO 与稻米是两种独立资产**。Demo 站「领取 10 Demo 积分」发的是 DEMO，只能买 Demo 站自己的「社区活动纪念卡 10 积分」；
+   我们登记的收款积分是**稻米**，那 10 DEMO 用不了。
+2. **付款人不能是订单的收款账号**（指南第 1 节明写）。我们的收款应用是用 `zbltest` 这个账号注册的，
+   所以拿同一个账号去付自己应用的单会被拒 —— **D2 真实支付必须有一个第二个 xjdao 账号当付款人**。
+3. **金额只接受正整数字符串**（`"1"`），`10`（JSON 数字）、`"010"`、`"10.0"`、`"-1"` 都无效。
+4. **幂等范围 = 同一应用的 `external_order_id`**：同号同额返回同一支付订单；同号不同额返回 409 `idempotency_conflict`。
+
+### 我们的实现与指南对照
+
+| 指南要求 | 本项目对应 |
+| --- | --- |
+| `POST /v1/payment-intents`，201 返回 | [lib/rice.ts](../../lib/rice.ts) `createIntent` |
+| 校验 `checkout_url` 的 origin 与 `/point-checkout/` 前缀 | `assertCheckoutUrl`（origin 必须是 `RICE_CHECKOUT_ORIGIN`） |
+| 回跳带 `rice_order_id`，服务端再查单 | [app/rice/return/route.ts](../../app/rice/return/route.ts) → `reconcileOrder` |
+| 五项核对（id / external / point_id / amount / status+transaction_id） | `verifyPaid` |
+| 幂等交付、重复刷新只交付一次 | `deliveries` 表 + `reconcileOrder` |
+
+指南第 8 节还附了一份**验收清单**（11 项，含 409、非法金额、跨应用查单、并发重复交付等），可以直接当 D2 的测试用例。
+
+---
+
+## 十、暂停点与续测步骤（2026-11-30 10:45）
 
 > 已按「先提交作品，之后再测试」暂停。代码已推送到 https://github.com/zbl1993/XJDao-Ecological-Alliance （分支 main）。
 
@@ -180,7 +208,8 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 
 ### 待续两件事
 
-1. **D2 真实支付**：订单 `ord_ff48c3dbe68cb244dd507a35`（1 稻米 / 0.10 元）已建好但未支付，收银台意图 `3n3ipbec6n47h` 于 **11:08 过期**；过期后重建一单即可（不重复付款）。
+1. **D2 真实支付**：订单 `ord_ff48c3dbe68cb244dd507a35`（1 稻米 / 0.10 元）已建好但未支付，收银台意图 `3n3ipbec6n47h` 已过期；
+   重建一单即可。**前置条件：需要一个第二 xjdao 账号当付款人**（见第九节约束 2：付款人不能是收款账号）。
 2. **D3 真实发帖**：xjdao access_token 15 分钟即过期，需重新登录后再发（活动 `a1`，纯文本）。
 
 ### 恢复步骤（3 步）
@@ -211,7 +240,7 @@ cd D:\WorkSpace\生态联盟
 
 ---
 
-## 十、长期方向
+## 十一、长期方向
 
 临时隧道每 60 分钟换地址，每次都要改 xjdao 后台 + 重新登录。跑通 D2/D3 后建议换成**自有域名**
 （`XJDAO_REDIRECT_URI` / `RICE_RETURN_URL` 一次固定），或者让代理放通 7844 后用 Cloudflare 命名隧道。
