@@ -185,3 +185,5 @@
 - 2026-11-30 11:48 | 交付 | 最终校验：演示线 verify-demo 7/7 PASS、tsc 0 error、真实线 verify-real 14 PASS + 1 BLOCKED（PUBLIC_SITE_URL 为发纯文本帖刻意清空，按设计）、文档引用脚本全部存在、密钥扫描无命中 | 无 | 提交并推送收尾
 
 - 2026-11-30 12:05 | 交付 | 厘清工作区：生态联盟为唯一主工作区（唯一 .git、master、推送 GitHub main）；生态联盟-evo / -ui 是同一仓库的历史 worktree（evolution 已并入 master；visual-sync-p1 为旧视觉快照，比 master 少 204 文件/13666 行）；README 目录结构补说明；经确认两个旧目录暂不清理 | 无 | 后续只在主工作区开发
+
+- 2026-11-30 16:52 | 交付 | 新增 scripts/net-probe.mjs（一键体检出口网络）；实测 16:52 境外全 ECONNRESET（GitHub/pinggy/ngrok/localtunnel/devtunnels/7844），境内 xjdao·baidu 正常 → 代理 OKZ 出口失效，隧道与推送暂时都做不了；12:05 尚可 push，故障发生在 12:05–16:38 之间 | 无 | 等代理恢复后重起隧道；本次提交待网络恢复再 push
