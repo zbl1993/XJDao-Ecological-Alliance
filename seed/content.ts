@@ -140,11 +140,56 @@ export const SEED_ACTIVITIES: SeedActivity[] = [
   { id: "a6", scope: "farm", farmId: "farm3", title: "洱海西岸冬日采摘", summary: "洱海西岸菜园本周开放冬日采摘时段，包含小番茄与秋葵，需提前在联盟预约。", startsAt: "2026-11-26T11:00:00+08:00" },
 ];
 
-export const FARMS: Farm[] = [...BASE_FARMS, ...GEN_FARMS, ...GEN_RURAL_FARMS];
+/** 真实连接联调用的测试 SKU：0 运费、0.10 元/次，折合 1 稻米；仅 INCLUDE_TEST_SKUS=1 时进入目录 */
+const TEST_FARM: Farm = {
+  id: "farm_test",
+  name: "联调测试农场",
+  province: "云南",
+  city: "大理",
+  district: "大理市",
+  distanceKm: 0,
+  rating: 5,
+  hue: 205,
+  csa: false,
+  market: "eco",
+  marketChoice: "eco",
+  cert: "联调测试（不参与真实履约）",
+  certifications: [],
+  creditRating: "A",
+  socialContribution: 0,
+  productPower: 0,
+  serviceQuality: 0,
+  reviewScoreOnline: 5,
+  reviewScoreOffline: 5,
+  acceptsRice: true,
+  capacity: { areaMu: 0, seasonOutputKg: 0, deliverableHouseholds: 0 },
+  delivery: { modes: ["pickup"], rangeCodes: [], leadTimeDays: 1, coldChain: false, pickupAddress: "联调用，不发货" },
+  shippingRules: [{ region: "*", firstCents: 0, additionalCents: 0, freeOverCents: 0 }],
+  slogan: "仅用于真实连接联调",
+  description: "真实连接联调用的虚拟商品：0 元运费、0.10 元一次，按当前换算等于 1 稻米。用于验证乡建DAO 稻米支付全链路（建单→收银台→回跳→交付幂等），不发货、不计入经营数据。",
+  notices: ["仅联调使用，不发货", "支付 1 稻米即完成一次联调"],
+};
+
+const TEST_PRODUCT: Product = {
+  id: "p_test_1rice",
+  title: "联调测试商品（1 稻米）",
+  cat3: "菠菜",
+  priceCents: 10,
+  unit: "1 次",
+  rating: 5,
+  sales: 0,
+  farmId: "farm_test",
+};
+
+/** 测试 SKU 默认不进目录；真实连接实例用 INCLUDE_TEST_SKUS=1 打开，演示线不受影响 */
+const INCLUDE_TEST_SKUS = process.env.INCLUDE_TEST_SKUS === "1";
+
+export const FARMS: Farm[] = [...BASE_FARMS, ...GEN_FARMS, ...GEN_RURAL_FARMS, ...(INCLUDE_TEST_SKUS ? [TEST_FARM] : [])];
 export const PRODUCTS: Product[] = [
   ...BASE_PRODUCTS,
   ...GEN_PRODUCTS.filter((p) => p.cat3 !== "苹果" && !BASE_PRODUCTS.some((b) => b.cat3 === p.cat3)),
   ...GEN_RURAL_PRODUCTS,
+  ...(INCLUDE_TEST_SKUS ? [TEST_PRODUCT] : []),
 ];
 export const SHARES: Share[] = [...BASE_SHARES, ...GEN_SHARES];
 
