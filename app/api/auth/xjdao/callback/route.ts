@@ -59,6 +59,13 @@ export async function GET(req: NextRequest) {
     return fail(req, error === "access_denied" ? "denied" : "authorize_failed");
   }
   if (!session || !session.pendingState || !state || session.pendingState !== state) {
+    // 重复回调（浏览器回退/重放）：这个会话已经登录过，state 已被消费，当成功处理，不弹红条
+    if (session?.userId) {
+      authLog("callback_duplicate_ok", { sid: shortId(session.id), foundBy });
+      const res = NextResponse.redirect(new URL(safeNextPath(session.pendingNext), requestBase(req)), 302);
+      setSessionCookie(res, session.id);
+      return res;
+    }
     authLog("callback_fail", { reason: "state_mismatch", sid: shortId(session?.id), foundBy });
     return fail(req, "state");
   }
