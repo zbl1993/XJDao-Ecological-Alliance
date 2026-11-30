@@ -167,3 +167,5 @@
 - 2026-11-30 09:30 | 真实接入 | 新增 scripts/real-tunnel.mjs（多 provider，只有确认连通才回填配置）、scripts/run-real.mjs、scripts/verify-real.mjs（15 项自检）与 lib 真实模式配置体检（缺凭证不再静默退回 mock） | 无 | verify-real 首跑 10/15 PASS、0 FAIL，5 项待用户在 xjdao 后台登记应用后回填
 
 - 2026-11-30 09:33 | 真实接入 | 回归：3000 演示线 verify-demo 7/7 PASS、tsc --noEmit 0 error；文档收进 docs/design/real-connection.md 并更新索引 | 无 | 等 client_id/secret + RICE key 回填后继续 D1/D2/D3
+
+- 2026-11-30 09:4x | 真实接入 | 真实实例改生产构建（distDir=.next-real，next start），规避 dev 路由清单被并发编辑打崩；verify-real 连跑 5 次 10/15 PASS、0 FAIL；3000 演示线未受影响 | 无 | 等 xjdao 后台登记应用后回填凭证跑 D1/D2/D3
