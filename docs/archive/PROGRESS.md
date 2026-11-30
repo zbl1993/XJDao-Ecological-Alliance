@@ -1,4 +1,4 @@
-# PROGRESS · 夜间施工
+﻿# PROGRESS · 夜间施工
 
 > 格式：时间 | 冲刺 | 结果 | 降级 | 下一步。施工期间每 30 分钟追加一行。
 > 说明：本次施工由 DSH agent 连续完成，S0~S7 在一个会话内推进；提交按施工阶段汇总，详见文末。
@@ -161,3 +161,9 @@
 - 2026-11-30 08:0x | 数据 | 农家市场扩充：71 家县级未认证家庭农场 + 150+ 土货商品；分类侧栏改为「附近相关的农场（生态/农家）」；roadmap 83 PASS | 无 | 合并演示线并重置
 
 - 2026-11-30 08:08 | 数据 | 农家商品覆盖补齐：28 个常见农家品类 ×5 件（含西红柿/土豆/大白菜/苹果/蜂蜜/大米等），农家市场 71 家农场 140+ 商品；roadmap 83 PASS | 无 | 合并演示线、重置
+
+- 2026-11-30 09:19 | 真实接入 | 开始接乡建DAO真实连接（隧道方式）：探测发现本机 fake-ip 代理只放通 80/443，cloudflared(7844)/serveo/localhost.run/tunnelmole(8083) 全部不可用，改用 pinggy（ssh -p 443）打通公网 HTTPS | 无 | 起 3005 真实实例（DB_FILE=db.real.json），3000 演示线未动
+
+- 2026-11-30 09:30 | 真实接入 | 新增 scripts/real-tunnel.mjs（多 provider，只有确认连通才回填配置）、scripts/run-real.mjs、scripts/verify-real.mjs（15 项自检）与 lib 真实模式配置体检（缺凭证不再静默退回 mock） | 无 | verify-real 首跑 10/15 PASS、0 FAIL，5 项待用户在 xjdao 后台登记应用后回填
+
+- 2026-11-30 09:33 | 真实接入 | 回归：3000 演示线 verify-demo 7/7 PASS、tsc --noEmit 0 error；文档收进 docs/design/real-connection.md 并更新索引 | 无 | 等 client_id/secret + RICE key 回填后继续 D1/D2/D3

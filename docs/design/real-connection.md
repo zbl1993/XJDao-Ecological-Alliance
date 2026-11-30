@@ -1,0 +1,156 @@
+# 乡建DAO 真实连接 · 隧道接入
+
+> 开始时间：2026-11-30 09:19（Asia/Shanghai）
+> 目标：把 `XJDAO_MODE=mock` 切到真实 `https://xjdao.net`，用公网 HTTPS 隧道解决回调地址问题，跑通 D1 登录 / D2 稻米支付 / D3 发帖。
+
+---
+
+## 一、当前状态
+
+**隧道已通、真实模式实例已在跑、静态契约自检 10/15 PASS、0 FAIL。**
+剩下 5 项全部卡在「需要在 xjdao 后台登记应用并拿到 client_id / client_secret」——这一步只有账号持有人能做。
+
+```
+PASS    1. 读取 .qa/env/real.env
+PASS    2. XJDAO_MODE=real
+PASS    3. 本地实例 /api/health  → mode=real db=ok
+PASS    4. 隧道地址为 HTTPS
+PASS    5. 隧道穿透到本地实例  → GET https://<tunnel>/api/health → mode=real
+PASS    6. 回调地址规范（https、无查询串、非回环）
+PASS    7. xjdao.net 可达 → 200
+PASS    8. token 端点契约  → 伪造请求 → 400 {"error":"invalid_request"}
+PASS    9. userinfo 未授权拦截 → 401
+BLOCKED 10. authorize 跳转参数（缺 client_id/secret，应用主动返回 503 并列出缺失项）
+BLOCKED 11. 客户端凭证已配置
+BLOCKED 12. 客户端认证（无效 code 探针）
+BLOCKED 13. 稻米通道（缺 RICE_PAYMENT_KEY / RICE_POINT_ID）
+BLOCKED 14. 发帖 scope（缺 PUBLIC_SITE_URL，可不填）
+PASS    15. 隧道浏览器直达（pinggy 免费版有一次 Caution 页）
+```
+
+---
+
+## 二、本机网络实测：为什么最终选了 pinggy
+
+本机 DNS 走 fake-ip 代理（`198.18.x.x`），实际可用出站端口基本只有 **80 / 443**。逐个试过的结果：
+
+| 方案 | 结果 | 原因 |
+| --- | --- | --- |
+| cloudflared quick tunnel | ✗ | 必须走 **7844**；TCP 能连上（被代理接住）但 TLS 立刻 EOF |
+| Cloudflare 真实 edge IP 直连 | ✗ | 7844 直接超时 |
+| serveo.net（ssh 22） | ✗ | banner 交换超时 |
+| localhost.run / ssh.localhost.run | ✗ | TLS alert: access denied |
+| tunnelmole（8083） | ✗ | ECONNRESET |
+| **pinggy（ssh -p 443）** | **✓** | 走 443 能穿透；免费版对浏览器直开会插一次 Caution 页 |
+
+> 换「自有域名 + Cloudflare 命名隧道」或代理放通 7844 之后，`--provider cloudflared` 可直接切回，配置不用改。
+
+---
+
+## 三、运行时形态（临时真实测试线，不影响演示线）
+
+| 实例 | 端口 | 模式 | 数据 | 用途 |
+| --- | --- | --- | --- | --- |
+| 演示线 | 3000 | mock | `data/db.json` | 冻结版演示，**没有动过** |
+| 真实测试线 | **3005** | **real** | `data/db.real.json` | 本次真实连接测试（临时，跑完即停） |
+
+公网隧道（本次）：`https://hxglq-3-0-184-84.free.pinggy.net` → `127.0.0.1:3005`
+pinggy 免费版 **60 分钟** 有效；到期重跑隧道脚本会换地址，届时 xjdao 后台两处地址要同步改。
+
+---
+
+## 四、三条命令
+
+```powershell
+$node = "C:\Users\zbl_1993\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
+cd D:\WorkSpace\生态联盟
+
+# 1) 起隧道（自动挑可用 provider，并把地址回填进 .qa/env/real.env）
+& $node scripts\real-tunnel.mjs --port 3005 --apply
+
+# 2) 起真实模式实例（读 .qa/env/real.env；3005 + db.real.json）
+& $node scripts\run-real.mjs --port 3005
+
+# 3) 自检（0=全过 / 1=有失败 / 2=只剩需要用户补齐的阻塞项）
+& $node scripts\verify-real.mjs --port 3005
+```
+
+等价的 pnpm 脚本：`pnpm real:tunnel` / `pnpm real:dev` / `pnpm real:verify`。
+
+配置全部落在 **`.qa/env/real.env`**（`.qa/` 已 gitignore）。其中 `{TUNNEL_ORIGIN}` 由隧道脚本自动替换，
+所以隧道换地址**不用改代码、不用改文件里其他行**。
+
+---
+
+## 五、需要账号持有人做的两件事
+
+### 1) OAuth 应用 → https://xjdao.net/developer/oauth
+
+- 应用名称：`生态联盟`
+- **HTTPS 回调地址**（一字不差，不能带查询串）：
+  ```
+  https://hxglq-3-0-184-84.free.pinggy.net/api/auth/xjdao/callback
+  ```
+- 勾选：`identity`（必选）+ `profile` + `posts:write`
+- 保存后拿到 **client_id / client_secret**
+
+### 2) 收款应用 → https://xjdao.net/developer/payments
+
+- **HTTPS 返回地址**：
+  ```
+  https://hxglq-3-0-184-84.free.pinggy.net/rice/return
+  ```
+- 选收款积分 → 拿到 **RICE_PAYMENT_KEY** 与 **积分 ID**
+
+### 3) 回填 `.qa/env/real.env`
+
+```ini
+XJDAO_CLIENT_ID=<client_id>
+XJDAO_CLIENT_SECRET=<client_secret>
+RICE_PAYMENT_KEY=<key>
+RICE_POINT_ID=<积分 ID>
+# 可选：发帖带 article 链接需要公网站点地址
+PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
+```
+
+回填后重启 3005，再跑 `verify-real` —— 预期 **15/15 PASS**；
+随后按 D1（真实账号登录）→ D2（真实稻米，先用 1 稻米小额商品）→ D3（真实发帖，确认 post_url 可打开）逐条验证。
+
+---
+
+## 六、为真实连接做的代码改动
+
+| 文件 | 改动 | 为什么 |
+| --- | --- | --- |
+| [lib/xjdao.ts](../../lib/xjdao.ts) | 配置惰性解析；真实模式缺 `client_id/secret`、回调非 HTTPS/回环时**直接报错**，不再静默退回 `mock-client` | 原来真实模式缺配置会拿 mock 凭证去调 xjdao.net，报错毫无指向 |
+| [lib/rice.ts](../../lib/rice.ts) | 同上，`RICE_PAYMENT_KEY / RICE_POINT_ID` 缺失时明确报错 | 避免「mock key 调真实稻米」 |
+| [app/api/health/route.ts](../../app/api/health/route.ts) | 新增 `config.issues` 体检清单（不含密钥） | 一眼看出缺哪一项，脚本也能读 |
+| [app/api/auth/start/route.ts](../../app/api/auth/start/route.ts) | 配置不完整时返回 **503 + 缺失项**，而不是 500 | 定位问题不用翻日志 |
+| `scripts/env-file.mjs` | 新增 | `.env` 解析 / `{TUNNEL_ORIGIN}` 模板 / 密钥脱敏 |
+| `scripts/real-tunnel.mjs` | 新增 | 多 provider 隧道；**只有确认连通才回填配置** |
+| `scripts/run-real.mjs` | 新增 | 独立端口/独立数据跑真实模式，不动 3000 |
+| `scripts/verify-real.mjs` | 新增 | 15 项真实连接自检 |
+
+回归：演示线 `scripts/verify-demo.mjs` 在 3000 仍 **7/7 PASS**（真实模式的改动不影响 mock 路径），`tsc --noEmit` 0 error。
+
+---
+
+## 七、注意事项
+
+1. **隧道 60 分钟过期**：到期即断。重跑 `real-tunnel.mjs --apply` 换地址，**xjdao 后台两处地址要同步改**。
+2. **Caution 页**：浏览器直开 pinggy 地址会先出一次「Caution - you are about to visit…」，点继续才进本站；OAuth 回调那一次也会经过它（点继续后 URL 参数原样带上，code 换取不受影响）。
+3. **密钥不外泄**：client_secret / RICE_PAYMENT_KEY 只在 `.qa/env/real.env` 与进程环境；日志只打脱敏值。
+4. **不伪造支付**：结果页仍只认服务端查单；真实稻米先用小额商品。
+5. **演示线不动**：真实测试全在 3005，数据文件分开，演示随时可用。
+6. **并发编辑**：同一条线有人同时在改文件时，`next dev` 会短暂丢失路由清单（`/api/auth/start` 偶发 404）。
+   `verify-real.mjs` 已对 404 重试 3 次；仍不稳定就重启 3005（`scripts/run-real.mjs`）重建一次清单。
+
+---
+
+## 八、下一步
+
+1. `verify-real.mjs` 冲到 15/15。
+2. D1：浏览器打开隧道地址 → 登录 → 真实 xjdao 账号授权 → 回到 `/me` 显示真实 handle。
+3. D2：下单 1 稻米商品 → 真实收银台 → 支付 → 回跳 → 交付幂等（刷新 3 次仍只有 1 条交付记录）。
+4. D3：活动同步发帖 → 拿真实 `post_url` → 打开确认。
+5. 长期方案：把临时隧道换成自有域名（`XJDAO_REDIRECT_URI` / `RICE_RETURN_URL` 固定下来），并把结果回填本文件与 [施工记录](../archive/PROGRESS.md)。

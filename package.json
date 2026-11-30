@@ -8,7 +8,10 @@
     "start": "next start -p 3000",
     "verify": "node scripts/verify-demo.mjs",
     "dev:evo": "next dev -p 3001",
-    "start:evo": "next start -p 3001"
+    "start:evo": "next start -p 3001",
+    "real:tunnel": "node scripts/real-tunnel.mjs --port 3005 --apply",
+    "real:dev": "node scripts/run-real.mjs --port 3005",
+    "real:verify": "node scripts/verify-real.mjs --port 3005"
   },
   "dependencies": {
     "next": "15.5.7",

@@ -43,8 +43,17 @@ function blocked(n, name, reason) {
 }
 
 async function get(url, init = {}) {
-  const r = await fetch(url, { redirect: "manual", ...init, signal: AbortSignal.timeout(15000) });
-  return r;
+  // 公网抖动（隧道/xjdao.net）重试一次，避免把偶发超时当失败
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      return await fetch(url, { redirect: "manual", ...init, signal: AbortSignal.timeout(15000) });
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0) await new Promise((res) => setTimeout(res, 600));
+    }
+  }
+  throw lastErr;
 }
 
 const env = fs.existsSync(REAL_ENV_PATH) ? loadEnvFile(REAL_ENV_PATH) : null;
@@ -145,21 +154,32 @@ try {
 // 10. authorize 跳转参数（这是最关键的「接对了」证据）
 let authorizeLocation = "";
 try {
-  const r = await get(BASE + "/api/auth/start?next=/me");
+  // next dev 在有人同时改文件时会短暂丢失路由清单（返回 404），这里重试几次再判定
+  let r = await get(BASE + "/api/auth/start?next=/me");
+  for (let attempt = 0; r.status === 404 && attempt < 3; attempt += 1) {
+    await new Promise((res) => setTimeout(res, 900));
+    r = await get(BASE + "/api/auth/start?next=/me");
+  }
   authorizeLocation = r.headers.get("location") || "";
-  if (r.status !== 302) throw new Error("status=" + r.status);
-  const u = new URL(authorizeLocation);
-  const problems = [];
-  if (u.origin + u.pathname !== (cfg.XJDAO_FRONTEND_ORIGIN || "https://xjdao.net") + "/oauth/authorize") problems.push("目标不是 " + (cfg.XJDAO_FRONTEND_ORIGIN || "https://xjdao.net") + "/oauth/authorize");
-  if (u.searchParams.get("client_id") !== cfg.XJDAO_CLIENT_ID) problems.push("client_id 不符");
-  if (u.searchParams.get("redirect_uri") !== redirect) problems.push("redirect_uri 不符");
-  if (u.searchParams.get("response_type") !== "code") problems.push("response_type 不是 code");
-  if (u.searchParams.get("code_challenge_method") !== "S256") problems.push("PKCE 方法不是 S256");
-  const cc = u.searchParams.get("code_challenge") || "";
-  if (cc.length < 43) problems.push("code_challenge 长度异常 (" + cc.length + ")");
-  if (!u.searchParams.get("state")) problems.push("缺 state");
-  if (problems.length) bad(10, "authorize 跳转参数", problems.join("；"));
-  else ok(10, "authorize 跳转参数", "302 → " + u.origin + u.pathname + "（client_id/redirect_uri/PKCE/state 全对）");
+  if (r.status === 503) {
+    const body = await r.json().catch(() => ({}));
+    blocked(10, "authorize 跳转参数", "应用返回配置不完整：" + ((body.issues || []).join("；") || "见 /api/health"));
+  } else if (r.status !== 302) {
+    throw new Error("status=" + r.status);
+  } else {
+    const u = new URL(authorizeLocation);
+    const problems = [];
+    if (u.origin + u.pathname !== (cfg.XJDAO_FRONTEND_ORIGIN || "https://xjdao.net") + "/oauth/authorize") problems.push("目标不是 " + (cfg.XJDAO_FRONTEND_ORIGIN || "https://xjdao.net") + "/oauth/authorize");
+    if (u.searchParams.get("client_id") !== cfg.XJDAO_CLIENT_ID) problems.push("client_id 不符");
+    if (u.searchParams.get("redirect_uri") !== redirect) problems.push("redirect_uri 不符");
+    if (u.searchParams.get("response_type") !== "code") problems.push("response_type 不是 code");
+    if (u.searchParams.get("code_challenge_method") !== "S256") problems.push("PKCE 方法不是 S256");
+    const cc = u.searchParams.get("code_challenge") || "";
+    if (cc.length < 43) problems.push("code_challenge 长度异常 (" + cc.length + ")");
+    if (!u.searchParams.get("state")) problems.push("缺 state");
+    if (problems.length) bad(10, "authorize 跳转参数", problems.join("；"));
+    else ok(10, "authorize 跳转参数", "302 → " + u.origin + u.pathname + "（client_id/redirect_uri/PKCE/state 全对）");
+  }
 } catch (e) {
   bad(10, "authorize 跳转参数", String(e.message || e).slice(0, 140));
 }
@@ -204,6 +224,24 @@ else bad(13, "稻米通道指向真实 xjdao", "RICE_API_BASE_URL=" + (cfg.RICE_
 if (!(cfg.XJDAO_SCOPES || "").includes("posts:write")) bad(14, "发帖 scope", "XJDAO_SCOPES 不含 posts:write");
 else if (!cfg.PUBLIC_SITE_URL) blocked(14, "发帖 scope", "含 posts:write，但 PUBLIC_SITE_URL 未填（不填也能发，只是不带 article 链接）");
 else ok(14, "发帖 scope", "posts:write + PUBLIC_SITE_URL=" + cfg.PUBLIC_SITE_URL);
+
+// 15. 隧道对浏览器的直达性（pinggy 免费版会插一次 Caution 页，记录但不判失败）
+if (tunnelOrigin) {
+  try {
+    const r = await get(tunnelOrigin + "/api/health", {
+      headers: {
+        "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+        accept: "text/html",
+      },
+    });
+    const text = await r.text();
+    const interstitial = /pinggy\.web\.debugger|Caution - you are about to visit/i.test(text);
+    if (interstitial) ok(15, "隧道浏览器直达", "免费隧道会先插一次 Caution 页（点继续即过），登录回调也会经过它");
+    else ok(15, "隧道浏览器直达", "浏览器 UA 直接拿到本站响应，无插页");
+  } catch (e) {
+    bad(15, "隧道浏览器直达", String(e.message || e).slice(0, 120));
+  }
+} else blocked(15, "隧道浏览器直达", "无隧道地址");
 
 const total = pass + fail + block;
 console.log("");

@@ -58,9 +58,9 @@ mock 模式无需 `.env.local`；首次启动会自动创建 `data/db.json` 并�
 | `node scripts/reset-demo.mjs` | 删除 `data/db.json`，刷新后按种子重建 |
 | `node scripts/browser-e2e.mjs` | 浏览器 E2E（需 Edge + 9222 调试端口） |
 | `node scripts/verify-roadmap.mjs` | 路线图里程碑检查 |
-| `node scripts/verify-real.mjs` | 真实模式配置契约自检 |
+| `node scripts/verify-real.mjs` | 真实模式配置契约自检（15 项，0 全过 / 2 只剩待填凭证） |
 
-真实模式另有 `scripts/real-tunnel.mjs`、`scripts/run-real.mjs`，读取本地 `.qa/env/real.env`（不提交）。
+真实模式另有 `scripts/real-tunnel.mjs`（公网隧道，自动挑 provider）、`scripts/run-real.mjs`（3005 真实实例），读取本地 `.qa/env/real.env`（不提交）。接入步骤与当前进度见 [docs/design/real-connection.md](docs/design/real-connection.md)。
 
 ## 目录结构
 

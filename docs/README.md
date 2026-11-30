@@ -8,6 +8,7 @@
 - [数据结构](design/DATA-STRUCTURES.md) — 文件型数据库的实体、字段与关系。
 - [路线图](design/ROADMAP.md) — M1~M8 里程碑与完成状态。
 - [演进记录](design/EVOLUTION.md) — 双市场、认证闸门等设计演进。
+- [真实连接接入](design/real-connection.md) — 切 `XJDAO_MODE=real` 的隧道方案、自检与待填凭证（进行中，测试线 3005）。
 
 ## 演示
 
