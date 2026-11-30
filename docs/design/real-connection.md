@@ -1,4 +1,4 @@
-# 乡建DAO 真实连接 · 隧道接入
+﻿# 乡建DAO 真实连接 · 隧道接入
 
 > 开始时间：2026-11-30 09:19（Asia/Shanghai）
 > 目标：把 `XJDAO_MODE=mock` 切到真实 `https://xjdao.net`，用公网 HTTPS 隧道解决回调地址问题，跑通 D1 登录 / D2 稻米支付 / D3 发帖。
@@ -140,7 +140,18 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 
 ---
 
-## 七、注意事项
+## 七、常见卡点（实测记录）
+
+| 现象 | 含义 | 处理 |
+| --- | --- | --- |
+| `token` 返回 `401 {"error":"invalid_client"}` | 请求格式没问题，但 **client_id + client_secret 这一对被拒** | 先去 xjdao 后台确认应用状态是「**使用中**」不是「已停用」；停用后重新启用会**换发**新的 client_id/secret，要用新的。仍然失败就是某个字符抄错了，用复制按钮取文本 |
+| `token` 返回 `400 {"error":"invalid_request"}` | 请求参数本身不合法（比如 code 太短、缺 code_verifier） | 属于探针问题，不是凭证问题 |
+| `/oauth/authorize` 页面显示「授权请求无效或已过期」 | 这个页面是 SPA 兜底页，**未登录时对任何 client_id 都这么显示**，不能当成判据 | 以 token 端点为准，或在浏览器里真实点一次登录 |
+| 稻米 `GET /v1/payment-intents/<不存在>` 返回 `404 not_found` | RICE_PAYMENT_KEY **有效**（无效会返回 `401 invalid_app_credential`） | 可用来单独验证收款凭证 |
+
+---
+
+## 八、注意事项
 
 1. **隧道 60 分钟过期**：到期即断。重跑 `real-tunnel.mjs --apply` 换地址，**xjdao 后台两处地址要同步改**。
 2. **Caution 页**：浏览器直开 pinggy 地址会先出一次「Caution - you are about to visit…」，点继续才进本站；OAuth 回调那一次也会经过它（点继续后 URL 参数原样带上，code 换取不受影响）。
@@ -152,7 +163,7 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 
 ---
 
-## 八、下一步
+## 九、下一步
 
 1. `verify-real.mjs` 冲到 15/15。
 2. D1：浏览器打开隧道地址 → 登录 → 真实 xjdao 账号授权 → 回到 `/me` 显示真实 handle。
