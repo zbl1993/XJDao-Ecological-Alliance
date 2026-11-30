@@ -1,15 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mutate } from "@/lib/db";
 import { currentSession, setSessionCookie, safeNextPath } from "@/lib/session";
-import { authorizeUrl, envScopes, newPkce } from "@/lib/xjdao";
+import { authorizeUrl, configIssues, envScopes, newPkce } from "@/lib/xjdao";
 import { newId } from "@/lib/util";
 
 export const dynamic = "force-dynamic";
 
+/** 真实模式配置不完整时，不要抛 500，而是明确告诉调用方缺哪几项（不含密钥）。 */
+function configError() {
+  return NextResponse.json(
+    {
+      error: "xjdao_config_invalid",
+      issues: configIssues(),
+      hint: "把 .qa/env/real.env 补齐后重启真实模式实例（node scripts/run-real.mjs）",
+    },
+    { status: 503 },
+  );
+}
+
 export async function GET(req: NextRequest) {
+  if (configIssues().length) return configError();
+
   const next = safeNextPath(req.nextUrl.searchParams.get("next"));
   const scopes = (req.nextUrl.searchParams.get("scopes") || envScopes()).trim();
   const pkce = newPkce();
+  const target = authorizeUrl(pkce.state, pkce.challenge, scopes);
   const existing = await currentSession();
   let sid: string;
   if (existing) {
@@ -41,7 +56,7 @@ export async function GET(req: NextRequest) {
       });
     });
   }
-  const res = NextResponse.redirect(authorizeUrl(pkce.state, pkce.challenge, scopes), 302);
+  const res = NextResponse.redirect(target, 302);
   setSessionCookie(res, sid);
   return res;
 }

@@ -1,10 +1,25 @@
 import type { VerifyChecks } from "@/lib/types";
 
-const RICE = process.env.RICE_API_BASE_URL || "http://127.0.0.1:3000/mock-xjdao";
-const KEY = process.env.RICE_PAYMENT_KEY || "mock-rice-key";
-const POINT = process.env.RICE_POINT_ID || "mock-point-rice";
-const CHECKOUT_ORIGIN = process.env.RICE_CHECKOUT_ORIGIN || "http://127.0.0.1:3000";
-const RETURN_URL = process.env.RICE_RETURN_URL || "http://127.0.0.1:3000/rice/return";
+const MOCK_RICE = "http://127.0.0.1:3000/mock-xjdao";
+const MOCK_KEY = "mock-rice-key";
+const MOCK_POINT = "mock-point-rice";
+const MOCK_CHECKOUT = "http://127.0.0.1:3000";
+const MOCK_RETURN = "http://127.0.0.1:3000/rice/return";
+
+export type RiceMode = "mock" | "real";
+
+/** 稻米通道与 xjdao 共用 XJDAO_MODE：mock 走本站 /mock-xjdao，real 走 xjdao.net */
+export function riceMode(): RiceMode {
+  return process.env.XJDAO_MODE === "real" ? "real" : "mock";
+}
+
+function readEnv(name: string): string {
+  return (process.env[name] || "").trim();
+}
+
+function trimSlash(url: string): string {
+  return url.replace(/\/+$/, "");
+}
 
 export type RiceIntent = {
   id: string;
@@ -17,14 +32,53 @@ export type RiceIntent = {
   checkout_url?: string;
 };
 
-export function riceConfig() {
-  return { api: RICE, pointId: POINT, checkoutOrigin: CHECKOUT_ORIGIN, returnUrl: RETURN_URL };
+export type RiceConfig = { api: string; pointId: string; paymentKey: string; checkoutOrigin: string; returnUrl: string };
+
+/** 真实模式的配置体检（不含密钥，可进日志）。 */
+export function riceConfigIssues(): string[] {
+  if (riceMode() !== "real") return [];
+  const issues: string[] = [];
+  const api = readEnv("RICE_API_BASE_URL");
+  const key = readEnv("RICE_PAYMENT_KEY");
+  const point = readEnv("RICE_POINT_ID");
+  const checkout = readEnv("RICE_CHECKOUT_ORIGIN");
+  const ret = readEnv("RICE_RETURN_URL");
+  if (!api) issues.push("缺少 RICE_API_BASE_URL（真实模式应填 https://xjdao.net）");
+  else if (!api.startsWith("https://")) issues.push("RICE_API_BASE_URL 必须是 HTTPS");
+  if (!key || /^mock/i.test(key)) issues.push("RICE_PAYMENT_KEY 未填或仍是 mock 值（xjdao/developer/payments 申请）");
+  if (!point || /^mock/i.test(point)) issues.push("RICE_POINT_ID 未填或仍是 mock 值");
+  if (!checkout) issues.push("缺少 RICE_CHECKOUT_ORIGIN（真实模式应填 https://xjdao.net）");
+  if (!ret) issues.push("缺少 RICE_RETURN_URL");
+  else if (!ret.startsWith("https://")) issues.push("RICE_RETURN_URL 必须是公网 HTTPS（xjdao 收银台回跳）");
+  return issues;
+}
+
+export function riceConfig(): RiceConfig {
+  const real = riceMode() === "real";
+  const pick = (name: string, mockDefault: string): string => {
+    const v = readEnv(name);
+    if (v) return trimSlash(v);
+    return real ? "" : mockDefault;
+  };
+  const cfg: RiceConfig = {
+    api: pick("RICE_API_BASE_URL", MOCK_RICE),
+    pointId: pick("RICE_POINT_ID", MOCK_POINT),
+    paymentKey: pick("RICE_PAYMENT_KEY", MOCK_KEY),
+    checkoutOrigin: pick("RICE_CHECKOUT_ORIGIN", MOCK_CHECKOUT),
+    returnUrl: pick("RICE_RETURN_URL", MOCK_RETURN),
+  };
+  if (real) {
+    const issues = riceConfigIssues();
+    if (issues.length) throw new Error("RICE_REAL_CONFIG_INVALID: " + issues.join("；"));
+  }
+  return cfg;
 }
 
 export async function createIntent(externalOrderId: string, amountRice: string): Promise<RiceIntent> {
-  const r = await fetch(RICE + "/v1/payment-intents", {
+  const cfg = riceConfig();
+  const r = await fetch(cfg.api + "/v1/payment-intents", {
     method: "POST",
-    headers: { authorization: "Bearer " + KEY, "content-type": "application/json" },
+    headers: { authorization: "Bearer " + cfg.paymentKey, "content-type": "application/json" },
     body: JSON.stringify({ external_order_id: externalOrderId, amount: amountRice }),
     cache: "no-store",
   });
@@ -35,8 +89,9 @@ export async function createIntent(externalOrderId: string, amountRice: string):
 }
 
 export async function getIntent(id: string): Promise<RiceIntent> {
-  const r = await fetch(RICE + "/v1/payment-intents/" + encodeURIComponent(id), {
-    headers: { authorization: "Bearer " + KEY },
+  const cfg = riceConfig();
+  const r = await fetch(cfg.api + "/v1/payment-intents/" + encodeURIComponent(id), {
+    headers: { authorization: "Bearer " + cfg.paymentKey },
     cache: "no-store",
   });
   if (!r.ok) throw new Error("get intent failed: " + r.status);
@@ -44,8 +99,9 @@ export async function getIntent(id: string): Promise<RiceIntent> {
 }
 
 export function assertCheckoutUrl(u: string): string {
+  const cfg = riceConfig();
   const url = new URL(u);
-  if (url.origin !== CHECKOUT_ORIGIN || !url.pathname.startsWith("/point-checkout/")) {
+  if (url.origin !== cfg.checkoutOrigin || !url.pathname.startsWith("/point-checkout/")) {
     throw new Error("unexpected checkout url");
   }
   return url.toString();
@@ -55,10 +111,11 @@ export function verifyPaid(intent: RiceIntent, local: { ricePaymentId: string | 
   ok: boolean;
   checks: VerifyChecks;
 } {
+  const cfg = riceConfig();
   const checks: VerifyChecks = {
     id: intent.id === local.ricePaymentId,
     external: intent.external_order_id === local.externalOrderId,
-    point: intent.point_id === POINT,
+    point: intent.point_id === cfg.pointId,
     amount: String(intent.amount) === String(local.amountRice),
     status: intent.status === "succeeded" && typeof intent.transaction_id === "string" && intent.transaction_id.length > 0,
   };
