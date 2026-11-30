@@ -7,7 +7,19 @@
 
 ## 一、当前状态
 
-**隧道已通、真实模式实例已在跑、静态契约自检 15/15 PASS、0 FAIL、0 BLOCKED（2026-11-30 10:02）。**
+**D1 真实登录 ✅ · D3 真实发帖 ✅ · D2 真实支付 ⏸（外部账号限制）**
+静态契约自检 15/15 PASS；支付成功路径用本地 stub 跑通 11/11（不涉真实扣款）。
+
+D3 已发出真实帖子（2026-11-30 11:34）：
+
+`	ext
+uri      at://did:plc:nwvqxqcydufgny2zurhz2uvo/app.bsky.feed.post/3n3isednnss7h
+cid      bafyreif4pjm2jqgzgl5wj2yzbor7szpfh7ezeksxenm2mjcklz3xijqsv4
+postUrl  https://xjdao.net/posts?uri=at%3A%2F%2Fdid%3Aplc%3Anwvqxqcydufgny2zurhz2uvo%2Fapp.bsky.feed.post%2F3n3isednnss7h
+`
+
+正文为活动 a1（「冬储菜预订开始：联盟联合云南 5 家试点农场…」），纯文本不带 article 链接；
+重复调用 publish 返回 cached: true 且 publishRecords 仍为 1 条（幂等）。
 凭证已回填：OAuth 应用（client_id / client_secret）与收款应用（RICE_PAYMENT_KEY / RICE_POINT_ID，积分 ID `3zmxyyt7uxaph`）。
 
 ```
@@ -236,7 +248,7 @@ node scripts\verify-rice-stub.mjs --app 3006 --stub 19500 --db db.stub.json
 
 1. **D2 真实支付**：订单 `ord_ff48c3dbe68cb244dd507a35`（1 稻米 / 0.10 元）已建好但未支付，收银台意图 `3n3ipbec6n47h` 已过期；
    重建一单即可。**前置条件：需要一个第二 xjdao 账号当付款人**（见第九节约束 2：付款人不能是收款账号）。
-2. **D3 真实发帖**：xjdao access_token 15 分钟即过期，需重新登录后再发（活动 `a1`，纯文本）。
+2. ~~**D3 真实发帖**~~ —— **已完成 11:34**，见第一节（uri / postUrl / 幂等均已验证）。
 
 ### 恢复步骤（3 步）
 
