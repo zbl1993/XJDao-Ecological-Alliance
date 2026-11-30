@@ -166,10 +166,52 @@ PUBLIC_SITE_URL=https://hxglq-3-0-184-84.free.pinggy.net
 
 ---
 
-## 九、下一步
+## 九、暂停点与续测步骤（2026-11-30 10:45）
 
-1. `verify-real.mjs` 冲到 15/15。
-2. D1：浏览器打开隧道地址 → 登录 → 真实 xjdao 账号授权 → 回到 `/me` 显示真实 handle。
-3. D2：下单 1 稻米商品 → 真实收银台 → 支付 → 回跳 → 交付幂等（刷新 3 次仍只有 1 条交付记录）。
-4. D3：活动同步发帖 → 拿真实 `post_url` → 打开确认。
-5. 长期方案：把临时隧道换成自有域名（`XJDAO_REDIRECT_URI` / `RICE_RETURN_URL` 固定下来），并把结果回填本文件与 [施工记录](../archive/PROGRESS.md)。
+> 已按「先提交作品，之后再测试」暂停。代码已推送到 https://github.com/zbl1993/XJDao-Ecological-Alliance （分支 main）。
+
+### 已完成并留证
+
+| 项 | 结果 | 证据 |
+| --- | --- | --- |
+| 自检 | **15/15 PASS** | `verify-real.mjs`，含 `invalid_grant`（客户端身份通过） |
+| D1 真实登录 | **通过** | 用户 `zbltest.web5.xjdao.net`（sub `3n3hkdfmadd7h`），会话已绑定，scope `identity profile posts:write` |
+| 稻米通道 | **通过（未付款）** | 真实建单 `ord_ff48c3dbe68cb244dd507a35`，意图 `3n3ipbec6n47h`，`amount="1"`、运费 0，收银台域名/路径校验通过 |
+
+### 待续两件事
+
+1. **D2 真实支付**：订单 `ord_ff48c3dbe68cb244dd507a35`（1 稻米 / 0.10 元）已建好但未支付，收银台意图 `3n3ipbec6n47h` 于 **11:08 过期**；过期后重建一单即可（不重复付款）。
+2. **D3 真实发帖**：xjdao access_token 15 分钟即过期，需重新登录后再发（活动 `a1`，纯文本）。
+
+### 恢复步骤（3 步）
+
+```powershell
+$node = "C:\Users\zbl_1993\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
+cd D:\WorkSpace\生态联盟
+
+# 1) 重开隧道（地址会变 → 需同步改 xjdao 后台两处回调/返回地址）
+& $node scripts\real-tunnel.mjs --port 3005 --apply
+
+# 2) 起真实实例（默认生产构建；改了代码加 --rebuild）
+& $node scripts\run-real.mjs --port 3005
+
+# 3) 浏览器登录后验证 / 发帖 / 建单
+& $node scripts\real-check.mjs --me
+& $node scripts\real-check.mjs --publish a1
+& $node scripts\real-check.mjs --order p_test_1rice 1
+```
+
+> 支付完成后若浏览器没回到本站（返回地址过期），在本地触发同一套查单逻辑即可：
+> `curl "http://127.0.0.1:3005/rice/return?rice_order_id=<意图ID>"`
+
+### 备注
+
+- 联调测试 SKU（`p_test_1rice` / `farm_test`）由 `INCLUDE_TEST_SKUS=1` 打开，只存在于真实实例，演示线 3000 不受影响。
+- 密钥全部只在 `.qa/env/real.env`（gitignore），已确认没有任何密钥进入 git 历史。
+
+---
+
+## 十、长期方向
+
+临时隧道每 60 分钟换地址，每次都要改 xjdao 后台 + 重新登录。跑通 D2/D3 后建议换成**自有域名**
+（`XJDAO_REDIRECT_URI` / `RICE_RETURN_URL` 一次固定），或者让代理放通 7844 后用 Cloudflare 命名隧道。
