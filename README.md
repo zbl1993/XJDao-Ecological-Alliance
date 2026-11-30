@@ -1,91 +1,100 @@
-# 生态联盟 · 8 小时可演示站
+# 生态联盟 · 消费者端演示站
 
-消费者端演示站：生态农产品、CSA 份额农园、稻米支付（mock 乡建DAO + mock 稻米收银台）、联盟动态同步发帖。
+生态农产品、CSA 份额农园与稻米积分支付的消费者端演示。首页主宣传图是可翻页的 6 页轮播：3 张联盟宣传页 + 每条联盟动态独立一页；动态可从轮播页直接发布到乡建DAO（mock），幂等复用同一帖子。
 
-- 演示线：`D:\WorkSpace\生态联盟`（端口 3000，数据 `data/db.json`，已打 tag `demo-freeze`）
-- 开发线：`D:\WorkSpace\生态联盟-evo`（端口 3001，数据 `data/db.evo.json`，见 ROADMAP.md M1~M8）
+![首页：主宣传图轮播与联盟动态入口](docs/assets/home.png)
 
-## 3 条命令
+> 演示项目：商品、农场、支付、OAuth、稻米均为模拟数据，不构成真实交易、认证或承诺。
 
-```powershell
-# 1) 安装依赖（Node 24 已装，pnpm 与 node 均用 DSH 自带运行时）
-$node = "C:\Users\zbl_1993\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\node\bin\node.exe"
-$pnpm = "C:\Users\zbl_1993\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\pnpm\bin\pnpm.mjs"
-cd D:\WorkSpace\生态联盟
-& $node $pnpm install
+## 功能
 
-# 2) 启动（演示用 dev，不要用 build）
-& $node $pnpm dev
+- **双市场**：生态产品（持联盟参与式认证）/ 农家产品（未经认证的持照农家），目录、搜索、CSA 入口随市场切换。
+- **商品与交易**：16 个一级目录、三级分类、商品卡、搜索别名、购物车、结算、稻米支付、订单详情、售后、评价。
+- **CSA 份额**：份额详情、配送日历、份额协议、农场店铺。
+- **联盟动态**：主宣传图 6 页轮播（3 宣传 + 3 动态），左右两侧/底部箭头与圆点翻页；每条动态独立一页，可发布到乡建DAO，已同步可查看帖子。
+- **会员与运营**：我的、认证资质、消息、客服、反馈、合规五页；认证审核、发货、售后、佣金台账等运营后台。
+- **Mock 基础设施**：乡建DAO OAuth 授权页与帖子流、稻米收银台，全部本地可跑，断网也能演示。
 
-# 3) 验收（另开一个窗口；7 个 case，退出码 0）
-& $node scripts\verify-demo.mjs
+![联盟动态独立页](docs/assets/activity-page.png)
+
+## 技术栈
+
+- Next.js 15（App Router）+ React 19 + TypeScript
+- Tailwind CSS 3
+- 文件型 JSON 数据层：`data/db.json`，首次启动自动从 `seed/` 播种
+- 无外部图片依赖，商品图/插画均在本仓库
+
+## 快速开始
+
+要求：Node.js 20+、pnpm 9+。
+
+```bash
+git clone https://github.com/<your-account>/eco-alliance.git
+cd eco-alliance
+pnpm install
+pnpm dev
 ```
 
-打开 http://127.0.0.1:3000 。
+打开 <http://127.0.0.1:3000>。
 
-## 另外两个自检
+mock 模式无需 `.env.local`；首次启动会自动创建 `data/db.json` 并写入演示数据。需要连接真实乡建DAO / 稻米收银台时，复制 `.env.example` 为 `.env.local` 填写配置后重启；真实模式说明见 [设计文档第 12 章](docs/design/implementation-guide.md)。
 
-```powershell
-# 类型检查
-& $node node_modules\typescript\bin\tsc --noEmit
+## 演示账号
 
-# ROADMAP 里程碑验收（开发线 3001；当前 70 PASS）
-& $node scripts\verify-roadmap.mjs http://127.0.0.1:3001
+在 mock 授权页选择测试账号：
 
-# 浏览器端到端（可选；需先启动带调试端口的 Edge）
-$edge = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
-& $edge --headless=new --disable-gpu --remote-debugging-port=9222 --user-data-dir="$env:TEMP\edge-e2e" about:blank
-& $node scripts\browser-e2e.mjs
+| 账号 | handle | 角色 | 初始稻米 |
+| --- | --- | --- | --- |
+| 阿荣（大理） | `aaron.dali` | 消费者 | 1000 |
+| 李思（生态联盟） | `lisi.eco` | 联盟运营 / 后台 | 500 |
+
+## 常用脚本
+
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm dev` | 开发服务，端口 3000 |
+| `pnpm build` / `pnpm start` | 生产构建 / 启动 |
+| `node scripts/verify-demo.mjs` | 7 个验收 case（需服务已启动） |
+| `node scripts/reset-demo.mjs` | 删除 `data/db.json`，刷新后按种子重建 |
+| `node scripts/browser-e2e.mjs` | 浏览器 E2E（需 Edge + 9222 调试端口） |
+| `node scripts/verify-roadmap.mjs` | 路线图里程碑检查 |
+| `node scripts/verify-real.mjs` | 真实模式配置契约自检 |
+
+真实模式另有 `scripts/real-tunnel.mjs`、`scripts/run-real.mjs`，读取本地 `.qa/env/real.env`（不提交）。
+
+## 目录结构
+
+```
+app/                 App Router 页面与 API
+  (site)/            首页、分类、店铺、购物车、结算、订单、我的、后台、合规
+  api/               登录、结算、订单、活动发布、后台等接口
+  mock-xjdao/        mock OAuth / 帖子流 / 支付意图
+  point-checkout/    mock 稻米收银台
+components/          前端组件（HeroBanner、HeroActivityPage、ProductCard 等）
+lib/                 数据层、会话、市场、搜索、订单、履约、佣金、乡建DAO/稻米适配
+seed/                目录树、农场、商品、活动、合规文本种子
+scripts/             验收、预热、重置、真实模式与 E2E 脚本
+docs/                设计、演示、验收与历史记录（见下）
+public/              本地图片与图标
+data/                运行时数据（git 忽略；首次启动自动生成）
 ```
 
-浏览器 E2E 覆盖：D1 登录/刷新/退出、D2 加购/结算/收银台/回跳/刷新 3 次仍交付 1 次、D3 发布并在 feed 看到、控制台未捕获异常=0。
+## 文档
 
-## 端口
+- [文档索引](docs/README.md)
+- [数据结构](docs/design/DATA-STRUCTURES.md)
+- [设计稿：夜间施工指南](docs/design/implementation-guide.md)（历史设计，文件树/端口以当前 README 为准）
+- [5 分钟演示稿](docs/demo/DEMO.md) · [演示检查清单](docs/demo/DEMO-CHECKLIST.md)
+- [验收报告](docs/qa/ACCEPTANCE.md) · [视觉验收总表](docs/qa/VISUAL-QA.md)
+- [路线图](docs/design/ROADMAP.md) · [演进记录](docs/design/EVOLUTION.md)
 
-- 演示线：**3000**（`data/db.json`），dev 启动；
-- 开发线：3001（`data/db.evo.json`），`& $node $pnpm dev:evo`。
+## 数据与重置
 
-## mock 与真实的切换入口
+`data/db.json` 是运行时文件，已在 `.gitignore` 中忽略；删除后刷新页面即按 `seed/` 重建。需要多条演示数据线时，用 `DB_FILE=db.xxx.json` 指定不同文件，互不污染。
 
-只改 `.env.local`，代码零改动：
+## 说明与边界
 
-| 变量 | mock（默认） | real |
-| --- | --- | --- |
-| XJDAO_MODE | mock | real |
-| XJDAO_FRONTEND_ORIGIN | http://127.0.0.1:3000/mock-xjdao | https://xjdao.net |
-| XJDAO_API_ORIGIN | http://127.0.0.1:3000/mock-xjdao | https://xjdao.net |
-| XJDAO_CLIENT_ID / SECRET | mock-client / mock-secret | 你在 xjdao 申请的值 |
-| XJDAO_REDIRECT_URI | http://127.0.0.1:3000/api/auth/xjdao/callback | https://<域名>/api/auth/xjdao/callback |
-| RICE_API_BASE_URL | http://127.0.0.1:3000/mock-xjdao | https://xjdao.net |
-| RICE_CHECKOUT_ORIGIN | http://127.0.0.1:3000 | https://xjdao.net |
-| RICE_PAYMENT_KEY / RICE_POINT_ID | mock-rice-key / mock-point-rice | 你的收款应用值 |
-| RICE_RETURN_URL | http://127.0.0.1:3000/rice/return | https://<域名>/rice/return |
-| APP_BASE_URL | http://127.0.0.1:3000 | https://<域名> |
-| PUBLIC_SITE_URL | （空，http 环境不发 article） | https://<域名> |
-| DB_FILE | db.json（默认） | 按需 |
-
-切换后重启服务，按指南第 12 章走一遍 D1/D2/D3 即可。
-
-## 目录速览
-
-- `app/` 页面与 API（App Router）：首页 / csa / category/[cat3] / shop/[farmId] / cart / checkout / order/[orderId] / me / search 占位 / mock-xjdao / point-checkout/[token] / rice/return / api/*
-- `components/` 8 个演示组件 + ProductArt（按 id 生成渐变占位图，无外链图片）
-- `lib/` db / session / xjdao / rice / posts / orders / fulfill / catalog / base
-- `seed/` 目录树（16/12/79）与内容种子（5 农场 / 30 商品 / 3 份额 / 6 活动）
-- `data/db.json` 运行时数据（git 忽略；删掉即重置演示）
-- `scripts/verify-demo.mjs` 7 个验收 case；`scripts/browser-e2e.mjs` 浏览器端到端
-
-## 交付文档
-
-- `DEMO.md` 5 分钟演示稿
-- `ACCEPTANCE.md` 验收报告（判据逐条证据 + 已知降级）
-- `ROADMAP.md` M1~M8（08:00 后在开发线推进）
-- `PROGRESS.md` 施工记录
-
-## 重置演示数据
-
-```powershell
-& $node scripts\reset-demo.mjs            # 演示线
-& $node scripts\reset-demo.mjs db.evo.json # 开发线
-```
-刷新页面后自动按种子重建（mock 钱包回到 1000 / 500 稻米）。
+- 本项目是产品/交互演示，不是生产系统：无真实支付、无实名/资质核验、无风控与审计。
+- 生态认证为联盟内规演示，不等同国家认证；农家市场商品未经认证。
+- 稻米为乡建DAO 积分演示，不具备法币价值。
+- mock OAuth、支付回跳与帖子流均在本地 `app/mock-xjdao` 内实现，仅用于演示。

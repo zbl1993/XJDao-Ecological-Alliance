@@ -1,10 +1,36 @@
+# 依赖
 node_modules/
+.pnpm-store/
+
+# Next.js 构建产物
 .next/
-data/
-.env.local
-*.log
-.DS_Store
-.qa/
+out/
+build/
 next-env.d.ts
 *.tsbuildinfo
-data/db.evo.json
+
+# 运行时数据（首次启动自动从 seed/ 播种）
+data/
+
+# 环境变量（只提交示例）
+.env
+.env.*
+!.env.example
+
+# 本地验收产物 / 浏览器调试配置 / 真实模式配置
+.qa/
+
+# 日志
+*.log
+pnpm-debug.log*
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 其它
+coverage/
+.vercel/
+.turbo/
