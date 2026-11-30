@@ -18,6 +18,8 @@ export default function MarketBar() {
   }, [pathname]);
 
   if (!market) return null;
+  // P4 店铺页不显示市场切换（市场由农场所属市场决定，规划 §6.4）
+  if (pathname?.startsWith("/shop/")) return null;
   const eco = market === "eco";
 
   return (

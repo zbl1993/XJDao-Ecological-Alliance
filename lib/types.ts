@@ -117,6 +117,8 @@ export type Product = {
   rating: number;
   sales: number;
   farmId: string;
+  /** 联盟扶持（§7.6）：后台配置位，缺省时按稳定派生值占位 */
+  allianceSupported?: boolean;
 };
 
 export type Share = {

@@ -38,6 +38,8 @@ export type ProductData = {
   farmId: string;
   farmName: string;
   farmCity: string;
+  reviewCount?: number;
+  allianceSupported?: boolean;
 };
 
 export type FarmData = {
@@ -56,6 +58,8 @@ export type FarmData = {
   notices: string[];
   market: "eco" | "rural";
   creditRating: "A" | "B" | "C" | "D";
+  reviewScoreOnline?: number;
+  reviewScoreOffline?: number;
   socialContribution: number;
   productPower: number;
   serviceQuality: number;

@@ -117,6 +117,9 @@ export default function AppHeader() {
     window.location.href = url.toString();
   }
 
+  // P4 店铺页使用自己的店铺页头（店名/市场角标/店内搜索/分享），不显示联盟页头与市场切换
+  if (pathname?.startsWith("/shop/")) return null;
+
   return (
     <header className="border-b border-[#ece6da] bg-white">
       <div className="relative z-20 mx-auto grid max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-2.5 lg:py-3">

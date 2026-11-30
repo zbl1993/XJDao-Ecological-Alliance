@@ -26,10 +26,13 @@ export default function CategorySections({
   cat1,
   onTip,
   market = "eco",
+  onPick,
 }: {
   cat1: Cat1Data;
   onTip: (message: string) => void;
   market?: "eco" | "rural";
+  /** P4 店铺内使用：点击三级目录改为店内筛选，不跳转到市场级 P3 */
+  onPick?: (item: CatItemData) => void;
 }) {
   const router = useRouter();
   const month = new Date().getMonth() + 1;
@@ -69,6 +72,10 @@ export default function CategorySections({
                     onClick={() => {
                       if (soldOut) {
                         onTip("该目录商品已售空");
+                        return;
+                      }
+                      if (onPick) {
+                        onPick(item);
                         return;
                       }
                       router.push("/category/" + encodeURIComponent(item.name) + (market === "rural" ? "?market=rural" : ""));

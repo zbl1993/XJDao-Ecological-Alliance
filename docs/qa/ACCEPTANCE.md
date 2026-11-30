@@ -99,3 +99,15 @@ $node = "C:\Users\zbl_1993\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\no
 ```
 
 重置演示数据：删除 `data\db.json`（mock 钱包回到 1000 / 500 稻米）。
+
+## 8. P2 / P3 / P4 页面完成验收（2026-11-30 · 以 P1 首页为基准）
+
+| 页面 | 交付要点 | 证据 |
+| --- | --- | --- |
+| P2 `/csa` | 栅格与页头/右侧栏对齐 P1（max-w-1600 + 右侧为悬浮条留 92px）；农场卡按「主图标·名称·地点·份额类型·好评率」重排，补稻米/信用/受限角标；4 个排序键可切换，价格按最低在售份额价并支持升降；受限农场「已达联盟约定销售量」置角标并硬性后移；右栏「CSA 明星农场」固定四维默认排序 | `.qa/final-p2b.png` |
+| P3 `/category/:cat3` | 5 个排序键（联盟扶持只占位不改序）；商品卡 1:1 主图 + 名称/价格/好评率（评价数）/所属农场，联盟扶持右上、稻米左上；受限商品灰度后移，hover 与点击均给出「该份额农场已达联盟约定销售量，请选择其他商品购买。」；右栏「附近相关的生态农场」按距离单列并以 📍云南·大理 标注 | `.qa/final-p3.png`、`.qa/verify-p3-limited-hover.png` |
+| P4 `/shop/:farmId` | 独立店铺页头（店名 50%→30px 缩放、市场角标、店内搜索、分享Ta的农场、去其他份额农园、我的CSA份额；隐藏市场切换）；左侧 16 项目录与中部二级/三级分区复用 P1 同一组件、数据限本店；Banner 商户 slogan + 主 CTA「购买CSA份额」；右栏商户 slogan + SLOGAN 竖条 + ≥3 张店铺告示（侧滑杆）；店内搜索只命中本店商品，点三级目录在本店筛选 | `.qa/final-p4.png`、`.qa/verify-shop-rural.png` |
+
+- 校验：`npx tsc --noEmit` exit 0；`/`、`/csa`、`/category/:cat3`、`/shop/:farmId`、`/shop/:farmId?q=`、`/csa?market=rural` 均 200；三页控制台 0 未捕获异常。
+- 交互抽查：店铺页点「菠菜」→「本店 · 菠菜」1 件；`?q=菠菜` → 1 件；`/csa?sort=price&order=desc` 受限农场仍在末位（[398,398,128,88,228]）；P3 `?sort=support` 顺序与默认一致。
+

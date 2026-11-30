@@ -20,6 +20,10 @@ export type ProductWithFarm = Product & {
   quotaRemaining?: number;
   quotaState?: "ON_SALE" | "NEAR_LIMIT" | "LIMITED";
   quotaMessage?: string;
+  /** 商品评价条数（演示派生：已售 × 5%，用于「好评率（评价数）」） */
+  reviewCount: number;
+  /** 联盟扶持接口位（§7.6）：仅角标，不影响排序 */
+  allianceSupported: boolean;
 };
 
 export function getFarm(id: string): Farm | undefined {
@@ -44,10 +48,22 @@ export function reviewNorm(online: number, offline: number): number {
   return Math.min(1, Math.max(0, (online * 0.7 + offline * 0.3) / 5));
 }
 
+/** 联盟扶持（§7.6）：显式字段优先，缺省用稳定派生值占位 */
+export function isAllianceSupported(p: Product): boolean {
+  return p.allianceSupported ?? p.sales % 3 === 0;
+}
+
+/** 评价数（演示派生）：只用于卡片展示口径，真实评价二期接入 */
+export function reviewCountOf(p: Product): number {
+  return Math.max(3, Math.round(p.sales * 0.05));
+}
+
 export function withFarm(p: Product): ProductWithFarm {
   const farm = getFarm(p.farmId);
   return {
     ...p,
+    reviewCount: reviewCountOf(p),
+    allianceSupported: isAllianceSupported(p),
     farmName: farm?.name ?? "未知农场",
     farmCity: farm?.city ?? "",
     farmMarket: farm ? effectiveMarket(farm) : "rural",
@@ -110,6 +126,8 @@ export function shareAsProduct(share: (typeof SHARES)[number]): ProductWithFarm 
     farmReviewNorm: farm ? reviewNorm(farm.reviewScoreOnline, farm.reviewScoreOffline) : 0.8,
     farmAcceptsRice: farm?.acceptsRice ?? false,
     farmCreditRating: farm?.creditRating ?? "B",
+    reviewCount: 0,
+    allianceSupported: false,
     kind: "share",
   } as ProductWithFarm;
 }
@@ -235,6 +253,39 @@ export function catalogTree(market: Market = "eco") {
     return { id: cat1Item.id, name: cat1Item.name, supply, children };
   });
   return { cat1, categories };
+}
+
+/** P4 店铺目录：计数按本店在售商品统计，结构与 P1 完全一致（§6.4 规则 9） */
+export function shopProductCounts(farmId: string): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const p of PRODUCTS) {
+    if (p.farmId !== farmId) continue;
+    counts[p.cat3] = (counts[p.cat3] ?? 0) + 1;
+  }
+  return counts;
+}
+
+export function shopCatalogTree(farmId: string): { categories: { id: string; name: string; supply: number; children: { id: string; name: string; items: { name: string; seasonMonths: number[]; count: number }[] }[] }[] } {
+  const counts = shopProductCounts(farmId);
+  const categories = CATEGORIES.map((cat1Item) => {
+    const children = cat1Item.children
+      .map((cat2) => ({
+        id: cat2.id,
+        name: cat2.name,
+        items: cat2.items
+          .map((cat3) => ({
+            name: cat3.name,
+            seasonMonths: cat3.seasonMonths,
+            count: counts[cat3.name] ?? 0,
+          }))
+          // 店铺目录只保留本店真正上架过的三级目录：无供给不渲染（§5.3 唯一隐藏条件）
+          .filter((item) => item.count > 0),
+      }))
+      .filter((cat2) => cat2.items.length > 0);
+    const supply = children.reduce((sum, cat2) => sum + cat2.items.reduce((s, i) => s + i.count, 0), 0);
+    return { id: cat1Item.id, name: cat1Item.name, supply, children };
+  });
+  return { categories };
 }
 
 export function catalogData(cat1Key: string | null | undefined, market: Market = "eco") {

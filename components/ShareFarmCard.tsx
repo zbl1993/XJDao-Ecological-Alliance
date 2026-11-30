@@ -8,12 +8,15 @@ export default function ShareFarmCard({
   slogan,
   hue,
   cert,
+  tone = "dark",
 }: {
   farmName: string;
   city: string;
   slogan: string;
   hue: number;
   cert: string;
+  /** dark = 深色横幅上使用；light = 白色页头/浅色区域使用 */
+  tone?: "dark" | "light";
 }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -82,7 +85,11 @@ export default function ShareFarmCard({
           setOpen(true);
           setMessage(null);
         }}
-        className="eco-btn border border-white/70 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+        className={
+          tone === "light"
+            ? "eco-btn eco-btn-ghost whitespace-nowrap"
+            : "eco-btn border border-white/70 bg-white/15 text-white backdrop-blur hover:bg-white/25"
+        }
         title="生成联盟分享主图：生态联盟 Logo/名称 + 农场名 + 天下为公 + 农场 banner 缩略图"
       >
         分享Ta的农场
