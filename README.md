@@ -90,6 +90,11 @@ public/              本地图片与图标
 data/                运行时数据（git 忽略；首次启动自动生成）
 ```
 
+> **工作区说明**：本目录是仓库的**主工作区**（唯一带 `.git` 目录、唯一推送源，分支 `master` → GitHub `main`）。
+> 同级的 `生态联盟-evo`、`生态联盟-ui` 是同一仓库的**历史 worktree**（分支 `evolution` / `visual-sync-p1`，
+> 来自夜间并行的三条线），内容均已落后于 master（`evolution` 已合并）。**请勿在那两个目录里改代码**，
+> 否则要手工合回 master。确需清理时用 `git worktree remove`，不要直接删目录。
+
 ## 文档
 
 - [文档索引](docs/README.md)
