@@ -262,6 +262,14 @@ try {
   step(true, "D2 刷新 3 次仍只交付 1 次");
 
   await navigate(APP + "/", ["联盟动态"]);
+  // 联盟动态是主宣传图轮播的独立一页：先点入口翻到该页，再执行发布
+  await sleep(600);
+  const openedNews = await evalJs("(() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('联盟动态')); if (!b) return 'NO'; b.click(); return 'OK'; })()");
+  if (openedNews !== "OK") throw new Error("未找到联盟动态轮播入口");
+  await waitFor(
+    "(() => { const btns = [...document.querySelectorAll('button')]; return btns.some((b) => b.textContent.includes('发布到 乡建DAO')) || document.body.innerText.includes('已同步 · 查看帖子'); })()",
+    "联盟动态页操作"
+  );
   const publishExpr = "(() => { const btns = [...document.querySelectorAll('button')].filter((b) => b.textContent.includes('发布到 乡建DAO')); if (!btns.length) return 'NONE'; btns[0].click(); return 'CLICKED'; })()";
   const clicked = await evalJs(publishExpr);
   if (clicked === "CLICKED") {

@@ -1,4 +1,3 @@
-import ActivityList from "@/components/ActivityList";
 import HomeExplorer from "@/components/HomeExplorer";
 import ProvincePanel from "@/components/ProvincePanel";
 import Link from "next/link";
@@ -6,6 +5,7 @@ import { catalogTree, toFarmData } from "@/lib/catalog";
 import { effectiveCaseCount } from "@/lib/cases";
 import { readDb } from "@/lib/db";
 import { canEco, farmsForMarket, productsForMarket, resolveMarket } from "@/lib/market";
+import { currentUser } from "@/lib/session";
 import { PROVINCES, PROVINCE_CITIES } from "@/seed/content";
 import type { ActivityData } from "@/components/types";
 import type { Metadata } from "next";
@@ -21,6 +21,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const market = await resolveMarket(sp);
   const db = readDb();
+  const auth = await currentUser();
+  const me = auth ? { handle: auth.user.handle, sub: auth.user.sub, scopes: auth.session.scopes } : null;
   const { categories } = catalogTree(market);
   const farms = farmsForMarket(market).map(toFarmData);
   const ecoFarmCount = farmsForMarket("eco").filter((f) => canEco(f)).length;
@@ -48,9 +50,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   return (
     <div className="mx-auto flex max-w-[1600px] items-start gap-4 px-6 py-4 pr-[92px]">
-      <HomeExplorer categories={categories} activities={activities} market={market} />
-      <aside className="w-[240px] shrink-0 space-y-4">
-        <ProvincePanel provinces={PROVINCES} cities={PROVINCE_CITIES} farms={farms} market={market} />
+      <HomeExplorer categories={categories} activities={activities} market={market} me={me} />
+      <aside className="w-[240px] shrink-0 space-y-4 min-[1440px]:w-[267px]">
         <div className="eco-card p-3 text-xs">
           <div className="mb-2 text-sm font-semibold text-[#23272E]">联盟公示</div>
           <ul className="space-y-1 leading-5 text-[#5F6672]">
@@ -62,6 +63,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           </ul>
           <Link href="/legal/rules" className="mt-2 inline-block text-[#2F7D4F] hover:underline">查看规则与处置流程 ›</Link>
         </div>
+        <ProvincePanel provinces={PROVINCES} cities={PROVINCE_CITIES} farms={farms} market={market} />
       </aside>
     </div>
   );

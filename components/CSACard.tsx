@@ -4,7 +4,7 @@ export default function CSACard() {
   return (
     <Link
       href="/csa"
-      className="group relative block h-[330px] w-full overflow-hidden rounded-lg text-white shadow-card transition hover:translate-x-1"
+      className="group relative block h-[360px] w-full overflow-hidden rounded-lg text-white shadow-card transition hover:translate-x-1"
       style={{ background: "linear-gradient(180deg, #1c2b3a 0%, #294b3f 60%, #3f6b4d 100%)" }}
     >
       <div

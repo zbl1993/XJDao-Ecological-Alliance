@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_BASE_URL || "http://127.0.0.1:3001"),
+  metadataBase: new URL(process.env.APP_BASE_URL || "http://127.0.0.1:3000"),
   title: {
     default: "生态联盟 · 演示站",
     template: "%s · 生态联盟",

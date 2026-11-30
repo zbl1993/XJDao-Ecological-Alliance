@@ -61,13 +61,6 @@ export default function ProvincePanel({
     setConfirmed(false);
   }
 
-  function chipClass(active: boolean): string {
-    return (
-      "shrink-0 rounded-full border px-2 py-0.5 text-[11px] " +
-      (active ? "border-[#2F7D4F] bg-[#2F7D4F] text-white" : "border-[#d8d2c6] bg-white text-[#5F6672]")
-    );
-  }
-
   const collapseButton = (key: string) => (
     <button
       key={key}
@@ -109,49 +102,47 @@ export default function ProvincePanel({
               {open ? (
                 <div className="pb-2 pl-2">
                   {citiesOfProvince.length > 0 ? (
-                    <div className="hide-scrollbar mb-1 flex gap-1 overflow-x-auto">
-                      <button type="button" className={chipClass(!city)} onClick={() => { setCity(null); setCounty(null); setConfirmed(false); }}>
-                        全部市
-                      </button>
-                      {citiesOfProvince.map((c) => (
-                        <button
-                          key={c.name}
-                          type="button"
-                          className={chipClass(city === c.name)}
-                          onClick={() => {
-                            setCity(city === c.name ? null : c.name);
-                            setCounty(null);
+                    <div className="mb-1.5 flex items-center gap-1.5">
+                      <select
+                        aria-label="选择城市"
+                        value={city ?? ""}
+                        onChange={(e) => {
+                          setCity(e.target.value || null);
+                          setCounty(null);
+                          setConfirmed(false);
+                        }}
+                        className="min-w-0 flex-1 rounded border border-[#d8d2c6] bg-white px-1.5 py-1 text-[11px] text-[#23272E]"
+                      >
+                        <option value="">全部市</option>
+                        {citiesOfProvince.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
+
+                      {city && countyList.length > 0 ? (
+                        <select
+                          aria-label="选择区县"
+                          value={county ?? ""}
+                          onChange={(e) => {
+                            setCounty(e.target.value || null);
                             setConfirmed(false);
                           }}
+                          className="min-w-0 flex-1 rounded border border-[#d8d2c6] bg-white px-1.5 py-1 text-[11px] text-[#23272E]"
                         >
-                          {c.name}
-                        </button>
-                      ))}
+                          <option value="">全部县</option>
+                          {countyList.map((d) => (
+                            <option key={d} value={d}>
+                              {d}
+                            </option>
+                          ))}
+                        </select>
+                      ) : null}
                     </div>
                   ) : (
                     <div className="mb-1 text-[11px] text-[#767C85]">该省暂无可选城市，可直接确认全省农场</div>
                   )}
-
-                  {city && countyList.length > 0 ? (
-                    <div className="hide-scrollbar mb-1 flex gap-1 overflow-x-auto">
-                      <button type="button" className={chipClass(!county)} onClick={() => { setCounty(null); setConfirmed(false); }}>
-                        全部县
-                      </button>
-                      {countyList.map((d) => (
-                        <button
-                          key={d}
-                          type="button"
-                          className={chipClass(county === d)}
-                          onClick={() => {
-                            setCounty(county === d ? null : d);
-                            setConfirmed(false);
-                          }}
-                        >
-                          {d}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
 
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] text-[#767C85]">

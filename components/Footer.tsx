@@ -10,7 +10,7 @@ export default function Footer() {
             {/* 商标：图标在上、标语在下 */}
             <div className="flex flex-col items-start gap-1.5">
               <BrandMark className="h-10 w-10" />
-              <span className="text-[11px] leading-none tracking-[0.16em] text-[#A8630F]">守护边界，共同成长</span>
+              <span className="text-[9.5px] leading-none tracking-[0.04em] text-[#A8630F]">守护边界，共同成长</span>
             </div>
             <p className="mt-3 text-xs leading-6 text-[#767C85]">生态联盟让独立生态农场以组织的方式获得传播、交易与技术能力。</p>
             <p className="mt-2 text-[11px] text-[#7a746a]">演示环境 · 数据均为模拟 · 稻米为乡建DAO 积分</p>
