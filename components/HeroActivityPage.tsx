@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import FieldIllustration from "@/components/FieldIllustration";
 import type { ActivityData } from "@/components/types";
@@ -12,12 +13,6 @@ export type PublishState = {
   error?: string;
   needScopeUrl?: string;
 };
-
-const THEMES = [
-  "linear-gradient(112deg, rgba(15,40,25,0.95) 0%, rgba(23,60,38,0.86) 45%, rgba(23,60,38,0.42) 100%)",
-  "linear-gradient(112deg, rgba(48,33,20,0.95) 0%, rgba(78,54,32,0.86) 45%, rgba(78,54,32,0.42) 100%)",
-  "linear-gradient(112deg, rgba(31,44,27,0.95) 0%, rgba(56,74,42,0.86) 45%, rgba(56,74,42,0.42) 100%)",
-];
 
 function dateLabel(iso: string): string {
   const d = new Date(iso);
@@ -53,57 +48,49 @@ export default function HeroActivityPage({
   const error = state?.status === "failed" ? state.error : undefined;
 
   return (
-    <div className="relative h-full w-full overflow-hidden text-white">
+    <div className={"home-hero-slide is-active home-hero-slide--activity activity-" + ((variant % 3) + 1)}>
       <FieldIllustration />
-      <div className="absolute inset-0" style={{ background: THEMES[variant % THEMES.length] }} />
+      <div className="home-hero-scrim" />
 
-      <div className="relative flex h-full flex-col justify-center px-12 pb-14">
-        <div className="flex flex-wrap items-center gap-2.5 text-[11px] leading-5 text-white/80">
-          <span className="rounded-full border border-white/25 bg-white/10 px-2.5 py-[3px] tracking-[0.08em] text-white/95">
-            联盟动态
-          </span>
+      <div className="home-hero-inner">
+        <div className="home-activity-meta">
+          <span className="home-activity-tag">联盟动态</span>
           <span>
             第 {variant + 1} / {total} 条
           </span>
-          <span aria-hidden="true" className="text-white/40">·</span>
-          <span>📅 {dateLabel(activity.startsAt)}</span>
+          <span aria-hidden="true" className="text-white/40">
+            ·
+          </span>
+          <span className="home-activity-date">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <rect x="3.4" y="5" width="17.2" height="16" rx="2.4" />
+              <path d="M3.4 10h17.2M8.2 3v4M15.8 3v4" />
+            </svg>
+            {dateLabel(activity.startsAt)}
+          </span>
         </div>
 
-        <h2 className="mt-3 max-w-[440px] text-[32px] font-semibold leading-[1.2] drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-          {activity.title}
-        </h2>
-        <p className="mt-2.5 max-w-[470px] text-[13px] leading-6 text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.3)]">
-          {activity.summary}
-        </p>
+        <h2 className="home-activity-title">{activity.title}</h2>
+        <p className="home-activity-summary">{activity.summary}</p>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <div className="home-activity-actions">
           {syncedUrl ? (
-            <a
-              href={syncedUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-white/30 bg-white/20 px-3.5 py-1.5 text-[11.5px] font-medium text-white backdrop-blur transition hover:bg-white/30"
-            >
-              已同步 · 查看帖子 ›
+            <a href={syncedUrl} target="_blank" rel="noreferrer" className="home-sync-btn is-synced">
+              已同步 · 查看帖子
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m9.5 6 6 6-6 6" />
+              </svg>
             </a>
           ) : !me ? (
-            <a
-              href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/")}
-              className="inline-flex items-center gap-1 rounded-full border border-white/50 bg-white/10 px-3.5 py-1.5 text-[11.5px] text-white backdrop-blur transition hover:bg-white/20"
-            >
+            <Link href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/")} className="home-sync-btn is-synced">
               登录后发布
-            </a>
+            </Link>
           ) : (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() => onPublish(activity)}
-              className="inline-flex items-center gap-1 rounded-full bg-white px-4 py-1.5 text-[11.5px] font-semibold text-[#1D3B2A] shadow-[0_6px_18px_rgba(0,0,0,0.22)] transition hover:bg-[#EAF3EE] disabled:opacity-60"
-            >
+            <button type="button" disabled={pending} onClick={() => onPublish(activity)} className="home-sync-btn">
               {pending ? "同步中…" : "发布到 乡建DAO"}
             </button>
           )}
-          <span className="text-[10.5px] text-white/60">可同步到乡建DAO · 幂等</span>
+          <span className="home-sync-note">可同步到乡建DAO · 幂等</span>
         </div>
 
         {needScopeUrl ? (

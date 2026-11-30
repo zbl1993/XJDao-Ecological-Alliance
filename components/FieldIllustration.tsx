@@ -1,3 +1,4 @@
+/** 首页主视觉插画：清晨的梯田与农舍（纯 SVG，离线可用） */
 export default function FieldIllustration() {
   return (
     <svg
@@ -7,124 +8,111 @@ export default function FieldIllustration() {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#cfe6ef" />
-          <stop offset="60%" stopColor="#eef3df" />
-          <stop offset="100%" stopColor="#f5f0d8" />
+        <linearGradient id="eco-field-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f7ecd2" />
+          <stop offset="55%" stopColor="#eef1d9" />
+          <stop offset="100%" stopColor="#e2ead2" />
         </linearGradient>
-        <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#c6d99b" />
-          <stop offset="100%" stopColor="#9dbf72" />
+        <linearGradient id="eco-field-hill-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#b9cfa0" />
+          <stop offset="100%" stopColor="#a5bf8a" />
         </linearGradient>
-        <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#9fd0d8" />
-          <stop offset="100%" stopColor="#6fb3c4" />
+        <linearGradient id="eco-field-hill-mid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#9dbb80" />
+          <stop offset="100%" stopColor="#87a86c" />
         </linearGradient>
-        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#9fbf83" />
-          <stop offset="100%" stopColor="#7fa568" />
+        <linearGradient id="eco-field-band" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#cdd9a4" />
+          <stop offset="100%" stopColor="#b7c98c" />
+        </linearGradient>
+        <linearGradient id="eco-field-river" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#a9d3d6" />
+          <stop offset="100%" stopColor="#7db7c2" />
         </linearGradient>
       </defs>
-      <rect width="1200" height="420" fill="url(#sky)" />
-      <circle cx="1020" cy="70" r="44" fill="#f6e3a1" opacity="0.55" />
-      <circle cx="1020" cy="70" r="34" fill="#f7e9b8" opacity="0.95" />
-      {/* clouds */}
-      <g fill="#ffffff" opacity="0.8">
-        <ellipse cx="210" cy="70" rx="54" ry="18" />
-        <ellipse cx="250" cy="60" rx="38" ry="16" />
-        <ellipse cx="170" cy="62" rx="30" ry="14" />
-        <ellipse cx="690" cy="52" rx="46" ry="15" />
-        <ellipse cx="726" cy="44" rx="32" ry="13" />
+      <rect width="1200" height="420" fill="url(#eco-field-sky)" />
+      <circle cx="955" cy="86" r="82" fill="#f7e2a6" opacity="0.35" />
+      <circle cx="955" cy="86" r="46" fill="#f8e7b6" />
+      <g fill="#fffdf6" opacity="0.78">
+        <ellipse cx="186" cy="78" rx="58" ry="17" />
+        <ellipse cx="232" cy="66" rx="40" ry="15" />
+        <ellipse cx="142" cy="70" rx="30" ry="13" />
+        <ellipse cx="668" cy="54" rx="50" ry="14" />
+        <ellipse cx="708" cy="45" rx="32" ry="12" />
       </g>
-      {/* birds */}
-      <g stroke="#6f7d6a" strokeWidth="2.2" fill="none" opacity="0.75">
-        <path d="M420 96 q8 -8 16 0 q8 -8 16 0" />
-        <path d="M462 82 q6 -6 12 0 q6 -6 12 0" />
-        <path d="M836 90 q7 -7 14 0 q7 -7 14 0" />
+      <g fill="none" stroke="#75836b" strokeWidth="2" opacity="0.65">
+        <path d="M448 100q7-8 15 0q7-8 15 0" />
+        <path d="M492 86q6-6 12 0q6-6 12 0" />
+        <path d="M836 96q6-7 13 0q6-7 13 0" />
       </g>
-      <path d="M0 150 Q150 80 300 140 Q450 190 600 130 Q760 70 900 130 Q1040 185 1200 120 L1200 220 L0 220 Z" fill="url(#hill)" opacity="0.8" />
-      <path d="M0 200 Q200 150 420 195 Q620 235 820 190 Q1000 150 1200 195 L1200 280 L0 280 Z" fill="#a8c884" opacity="0.9" />
-      <rect y="250" width="1200" height="170" fill="url(#field)" />
-      <g opacity="0.55">
-        <path d="M0 300 Q300 280 600 305 T1200 300" stroke="#8db35f" strokeWidth="10" fill="none" />
-        <path d="M0 345 Q300 325 600 350 T1200 345" stroke="#8db35f" strokeWidth="10" fill="none" />
-        <path d="M0 390 Q300 370 600 395 T1200 390" stroke="#8db35f" strokeWidth="10" fill="none" />
+      <path d="M0 176Q150 108 316 158Q470 204 636 150Q800 96 942 154Q1080 208 1200 146V250H0Z" fill="url(#eco-field-hill-far)" opacity="0.85" />
+      <path d="M0 214Q190 168 404 200Q612 232 802 196Q988 162 1200 206V306H0Z" fill="url(#eco-field-hill-mid)" />
+      <rect y="252" width="1200" height="168" fill="url(#eco-field-band)" />
+      <g opacity="0.5" fill="none" stroke="#8fad72" strokeWidth="7">
+        <path d="M0 300Q300 280 600 306T1200 300" />
+        <path d="M0 344Q300 324 600 350T1200 344" />
+        <path d="M0 388Q300 368 600 394T1200 388" />
       </g>
-      <path d="M-20 430 Q220 340 330 360 Q470 385 470 430 Z" fill="url(#river)" />
-      <path d="M600 430 Q660 360 820 350 Q980 340 1030 300 Q1080 265 1120 270 L1200 280 L1200 430 Z" fill="#b9cf8f" opacity="0.85" />
-      {/* houses */}
+      <path d="M-30 430Q200 352 332 368Q462 384 476 430Z" fill="url(#eco-field-river)" />
+      <path d="M-30 430Q210 372 338 384Q450 396 462 430Z" fill="#bfe0e2" opacity="0.5" />
+      <path d="M610 430Q668 362 826 350Q982 338 1032 300Q1082 264 1124 270L1200 280V430H610Z" fill="#bdce93" opacity="0.92" />
+      <path d="M588 430Q654 386 824 374Q980 364 1036 330" fill="none" stroke="#a4bb7f" strokeWidth="3" opacity="0.8" />
       <g>
-        <rect x="300" y="288" width="56" height="40" fill="#f4ecd8" stroke="#b08960" strokeWidth="2" />
-        <path d="M292 290 L328 262 L364 290 Z" fill="#c4644a" />
-        <rect x="318" y="305" width="12" height="23" fill="#8a6a48" />
-        <rect x="340" y="302" width="9" height="9" fill="#b9d6df" />
-      </g>
-      <g>
-        <rect x="470" y="300" width="46" height="32" fill="#f4ecd8" stroke="#b08960" strokeWidth="2" />
-        <path d="M463 302 L493 280 L523 302 Z" fill="#c4644a" />
-        <rect x="484" y="313" width="10" height="19" fill="#8a6a48" />
+        <rect x="286" y="282" width="62" height="44" fill="#f6eeda" stroke="#b2895f" strokeWidth="2" />
+        <path d="M276 284 318 252 360 284Z" fill="#c26a4c" />
+        <rect x="306" y="301" width="13" height="25" fill="#8a6a48" />
+        <rect x="330" y="296" width="10" height="10" fill="#bcd9e0" />
       </g>
       <g>
-        <rect x="760" y="270" width="60" height="42" fill="#f4ecd8" stroke="#b08960" strokeWidth="2" />
-        <path d="M752 272 L790 240 L828 272 Z" fill="#b9553f" />
-        <rect x="776" y="288" width="12" height="24" fill="#8a6a48" />
-        <rect x="796" y="284" width="10" height="10" fill="#b9d6df" />
+        <rect x="462" y="298" width="50" height="34" fill="#f6eeda" stroke="#b2895f" strokeWidth="2" />
+        <path d="M454 300 488 274 522 300Z" fill="#b9553f" />
+        <rect x="477" y="311" width="11" height="21" fill="#8a6a48" />
       </g>
-      {/* trees */}
-      {[
-        [180, 300, 26],
-        [220, 306, 18],
-        [600, 296, 22],
-        [640, 304, 16],
-        [900, 292, 24],
-        [940, 300, 17],
-        [1080, 300, 20],
-      ].map(([x, y, r], i) => (
-        <g key={i}>
-          <rect x={Number(x) - 3} y={Number(y) - 6} width="6" height="20" fill="#8a6a48" />
-          <circle cx={Number(x)} cy={Number(y) - 14} r={Number(r)} fill={i % 2 ? "#7fa568" : "#6f9a5f"} />
-        </g>
-      ))}
-      {/* field patches */}
-      {[
-        [90, 330, 60, 26],
-        [520, 340, 80, 20],
-        [700, 330, 46, 18],
-        [980, 350, 70, 22],
-      ].map(([x, y, w, h], i) => (
-        <ellipse key={i} cx={Number(x)} cy={Number(y)} rx={Number(w)} ry={Number(h)} fill={i % 2 ? "#d9c98a" : "#b8cf8e"} opacity="0.75" />
-      ))}
-      {/* flowers */}
-      {[
-        [120, 352, "#e7a2a2"],
-        [150, 360, "#f0d58a"],
-        [360, 372, "#d7a6c8"],
-        [520, 382, "#e7a2a2"],
-        [610, 376, "#f0d58a"],
-        [880, 372, "#d7a6c8"],
-        [930, 380, "#e7a2a2"],
-        [1120, 376, "#f0d58a"],
-      ].map(([x, y, color], i) => (
-        <g key={"f" + i}>
-          <circle cx={Number(x)} cy={Number(y)} r="5" fill={String(color)} opacity="0.85" />
-          <circle cx={Number(x)} cy={Number(y)} r="1.6" fill="#f7f0c8" />
-        </g>
-      ))}
-      {/* sheep / people dots */}
-      {[
-        [420, 350],
-        [444, 358],
-        [470, 350],
-        [700, 360],
-        [726, 352],
-        [1000, 366],
-      ].map(([x, y], i) => (
-        <g key={i}>
-          <ellipse cx={Number(x)} cy={Number(y)} rx="9" ry="6" fill="#f7f5ea" />
-          <circle cx={Number(x) + 7} cy={Number(y) - 3} r="3.5" fill="#6b6252" />
-        </g>
-      ))}
-      <path d="M0 300 Q300 285 600 300 T1200 295" stroke="#e9dfb8" strokeWidth="3" fill="none" opacity="0.8" />
+      <g>
+        <rect x="752" y="262" width="66" height="46" fill="#f6eeda" stroke="#b2895f" strokeWidth="2" />
+        <path d="M742 264 786 230 830 264Z" fill="#b9553f" />
+        <rect x="770" y="280" width="13" height="28" fill="#8a6a48" />
+        <rect x="794" y="276" width="11" height="11" fill="#bcd9e0" />
+      </g>
+      <g>
+        <rect x="170" y="292" width="5" height="22" fill="#8a6a48" />
+        <circle cx="172" cy="278" r="25" fill="#6f9a5f" />
+        <circle cx="190" cy="288" r="17" fill="#7fa568" />
+        <rect x="236" y="300" width="4" height="18" fill="#8a6a48" />
+        <circle cx="238" cy="288" r="18" fill="#7fa568" />
+        <rect x="592" y="286" width="5" height="22" fill="#8a6a48" />
+        <circle cx="594" cy="272" r="23" fill="#6f9a5f" />
+        <rect x="898" y="282" width="5" height="22" fill="#8a6a48" />
+        <circle cx="900" cy="268" r="24" fill="#7fa568" />
+        <rect x="1072" y="292" width="4" height="20" fill="#8a6a48" />
+        <circle cx="1074" cy="280" r="20" fill="#6f9a5f" />
+      </g>
+      <g opacity="0.8">
+        <ellipse cx="86" cy="332" rx="58" ry="22" fill="#d9c98a" />
+        <ellipse cx="528" cy="344" rx="74" ry="18" fill="#c8d99b" />
+        <ellipse cx="708" cy="336" rx="42" ry="15" fill="#d9c98a" />
+        <ellipse cx="1002" cy="352" rx="64" ry="18" fill="#c8d99b" />
+      </g>
+      <g opacity="0.85">
+        <circle cx="118" cy="356" r="4.5" fill="#e7a2a2" />
+        <circle cx="146" cy="366" r="4" fill="#f0d58a" />
+        <circle cx="356" cy="382" r="4.5" fill="#d7a6c8" />
+        <circle cx="520" cy="392" r="4" fill="#e7a2a2" />
+        <circle cx="614" cy="384" r="4.5" fill="#f0d58a" />
+        <circle cx="884" cy="378" r="4" fill="#d7a6c8" />
+        <circle cx="936" cy="388" r="4.5" fill="#e7a2a2" />
+        <circle cx="1124" cy="382" r="4" fill="#f0d58a" />
+      </g>
+      {/* 前景菜筐 */}
+      <g opacity="0.95">
+        <path d="M688 404h74l-9 26h-56Z" fill="#c99a62" />
+        <path d="M694 404h62" stroke="#a97b46" strokeWidth="3" />
+        <circle cx="706" cy="396" r="9" fill="#8fb56a" />
+        <circle cx="722" cy="392" r="10" fill="#a8c47c" />
+        <circle cx="740" cy="397" r="9" fill="#7fa568" />
+        <circle cx="712" cy="404" r="7" fill="#e2a35f" />
+        <circle cx="732" cy="405" r="7" fill="#d98a4d" />
+      </g>
     </svg>
   );
 }

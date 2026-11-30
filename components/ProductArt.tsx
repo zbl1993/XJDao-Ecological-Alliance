@@ -53,6 +53,7 @@ export default function ProductArt({
   fullWidth = false,
   hue,
   fill = false,
+  radius,
 }: {
   id: string;
   name: string;
@@ -62,6 +63,8 @@ export default function ProductArt({
   hue?: number;
   /** 填满父容器（配合 aspect-square 使用 1:1 主图） */
   fill?: boolean;
+  /** 主图圆角（px），不传时沿用旧默认值 */
+  radius?: number;
 }) {
   const h = hue ?? hueOf(id);
   const style: CSSProperties = {
@@ -71,7 +74,7 @@ export default function ProductArt({
       : fullWidth
         ? { width: "100%", height: size ?? 150 }
         : { width: size ?? 96, height: size ?? 96 }),
-    borderRadius: fill ? 0 : fullWidth ? 10 : 8,
+    borderRadius: radius ?? (fill ? 0 : fullWidth ? 10 : 8),
   };
   const emoji = (cat3 ? EMOJI[cat3] : undefined) ?? EMOJI[name];
   const photo = productPhoto(cat3);

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import BrandMark from "@/components/BrandMark";
 
-
 type Me = { handle: string; sub: string; scopes: string[] } | null;
 type Market = "eco" | "rural";
 
@@ -13,12 +12,10 @@ type Market = "eco" | "rural";
 function MarketToggle({
   market,
   onSwitch,
-  className = "",
   hintSide = "right",
 }: {
   market: Market;
   onSwitch: (next: Market) => void;
-  className?: string;
   hintSide?: "right" | "below";
 }) {
   const [hint, setHint] = useState<Market | null>(null);
@@ -27,37 +24,31 @@ function MarketToggle({
     <div
       role="group"
       aria-label="全域展示的市场：生态产品或农家产品"
+      data-market={market}
       onMouseLeave={() => setHint(null)}
       onBlur={() => setHint(null)}
-      className={
-        "relative grid w-[100px] grid-cols-2 rounded-full border border-[#d8d2c6] bg-[#F4F1EA] p-[2px] text-[10px] leading-none shadow-[inset_0_1px_2px_rgba(35,39,46,0.05)] " +
-        className
-      }
+      className="home-market-switch"
     >
       {hint ? (
         <span
           role="tooltip"
-          className={
-            "pointer-events-none absolute z-50 w-[240px] rounded-xl border border-[#e8e1d4] bg-white/95 px-3 py-2 text-left text-[11px] font-normal leading-[1.6] text-[#3C4149] shadow-[0_10px_26px_rgba(35,39,46,0.18)] backdrop-blur-md " +
-            (hintSide === "below" ? "left-1/2 top-[calc(100%+8px)] -translate-x-1/2" : "left-full top-1/2 ml-3 -translate-y-1/2")
+          className="home-market-tip"
+          style={
+            hintSide === "below"
+              ? { left: "50%", top: "calc(100% + 8px)", transform: "translateX(-50%)" }
+              : { left: "calc(100% + 12px)", top: "50%", transform: "translateY(-50%)" }
           }
         >
-          <span className="mb-0.5 block font-semibold" style={{ color: hint === "eco" ? "#2F7D4F" : "#8C6A48" }}>
+          <strong style={{ color: hint === "eco" ? "#2f7d4f" : "#8c6a48" }}>
             {hint === "eco" ? "生态市场" : "农家市场"}
-          </span>
+          </strong>
           {hint === "eco"
             ? "持有效联盟参与式认证的农场。切换后目录、搜索与 CSA 入口同步变化。"
             : "未经认证的持照农家自产商品。切换后目录与搜索范围同步变化。"}
         </span>
       ) : null}
 
-      <span
-        aria-hidden="true"
-        className={
-          "absolute bottom-[2px] left-[2px] top-[2px] w-[calc(50%-2px)] rounded-full shadow-[0_1px_2px_rgba(35,39,46,0.16)] transition-[transform,background-color] duration-200 ease-out " +
-          (market === "rural" ? "translate-x-full bg-[#8C6A48]" : "bg-[#2F7D4F]")
-        }
-      />
+      <span aria-hidden="true" className="home-market-thumb" />
       <button
         type="button"
         onClick={() => onSwitch("eco")}
@@ -65,9 +56,6 @@ function MarketToggle({
         onFocus={() => setHint("eco")}
         aria-pressed={market === "eco"}
         aria-label="切换到生态市场：持有效认证的农场，切换后目录、搜索与 CSA 入口同步变化"
-        className={
-          "group/eco relative z-10 rounded-full px-1 py-[3px] transition-colors " + (market === "eco" ? "text-white" : "text-[#5F6672] hover:text-[#2F7D4F]")
-        }
       >
         生态产品
       </button>
@@ -78,9 +66,6 @@ function MarketToggle({
         onFocus={() => setHint("rural")}
         aria-pressed={market === "rural"}
         aria-label="切换到农家市场：未经认证的持照农家，切换后目录与搜索范围同步变化"
-        className={
-          "group/rural relative z-10 rounded-full px-1 py-[3px] transition-colors " + (market === "rural" ? "text-white" : "text-[#5F6672] hover:text-[#8C6A48]")
-        }
       >
         农家产品
       </button>
@@ -92,7 +77,6 @@ export default function AppHeader() {
   const [me, setMe] = useState<Me>(null);
   const [market, setMarket] = useState<"eco" | "rural">("eco");
   const pathname = usePathname();
-  const isHome = pathname === "/";
 
   useEffect(() => {
     fetch("/api/me", { cache: "no-store" })
@@ -121,110 +105,95 @@ export default function AppHeader() {
   if (pathname?.startsWith("/shop/")) return null;
 
   return (
-    <header className="border-b border-[#ece6da] bg-white">
-      <div className="relative z-20 mx-auto grid max-w-[1600px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-2.5 lg:py-3">
-        {/* 商标：图标在上、标语在下，不含站名；首页与左侧一级目录卡居中对齐（同宽 288px） */}
-        <div className={"col-start-1 flex justify-self-start " + (isHome ? "lg:w-[288px] lg:justify-center" : "")}>
-          <Link
-            href="/"
-            className="flex flex-col items-center"
-            aria-label="生态联盟 · 守护边界，共同成长"
-            title="生态联盟 · 守护边界，共同成长"
-          >
-            <BrandMark className="h-9 w-9 shrink-0 sm:h-11 sm:w-11 lg:h-[52px] lg:w-[52px]" />
-            <span className="mt-1.5 whitespace-nowrap text-[8.5px] leading-none tracking-[0.02em] text-[#A8630F] sm:text-[9px] sm:tracking-[0.03em] lg:mt-[7px] lg:text-[10px] lg:tracking-[0.05em]">
-              守护边界，共同成长
-            </span>
+    <header className="home-header">
+      <div className="home-header-main">
+        {/* 商标：图标在上、标语在下 */}
+        <div className="home-brand">
+          <Link href="/" aria-label="生态联盟 · 守护边界，共同成长" title="生态联盟 · 守护边界，共同成长">
+            <BrandMark className="home-brand-mark" />
           </Link>
+          <span className="home-brand-motto">守护边界，共同成长</span>
         </div>
 
-        {/* 站名 + 市场拨钮 + 标语作为一组整体居中，与下方搜索框中心对齐；中屏以下拨钮落在站名下方 */}
-        <div className="col-start-2 flex flex-col items-center justify-self-center xl:flex-row xl:gap-6">
-          <Link
-            href="/"
-            className="whitespace-nowrap text-[18px] font-semibold leading-none text-[#23272E] sm:text-[24px] md:text-[26px] lg:text-[30px]"
-          >
+        {/* 站名 + 市场拨钮 + 认证标语 */}
+        <div className="home-brand-center">
+          <Link href="/" className="home-site-name">
             生态联盟
           </Link>
-
-          <MarketToggle market={market} onSwitch={switchMarket} className="mt-2 xl:hidden" hintSide="below" />
-
-          {/* ≥1280：拨钮与站名同排；≥1536 再补上随市场变化的标语 */}
-          <div className="hidden items-center gap-2 xl:flex">
-            <MarketToggle market={market} onSwitch={switchMarket} />
-            <span
-              className={
-                "hidden whitespace-nowrap rounded-full px-2.5 py-[3px] text-[12px] font-medium transition-colors 2xl:inline " +
-                (market === "eco" ? "bg-[#EAF3EE] text-[#2F7D4F]" : "bg-[#F7EFE3] text-[#8C6A48]")
-              }
-            >
-              {market === "eco" ? "🛡 您可以相信这里所有产品的安全问题" : "共同监督，助力小农"}
-            </span>
-          </div>
+          <MarketToggle market={market} onSwitch={switchMarket} hintSide="below" />
+          <span className="home-trust-chip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3 5 5.8v5.6c0 4.3 2.9 7.6 7 9.6 4.1-2 7-5.3 7-9.6V5.8L12 3Z" />
+              <path d="m8.8 11.8 2.2 2.2 4.2-4.4" strokeLinecap="round" />
+            </svg>
+            {market === "eco" ? "您可以相信这里所有产品的安全问题" : "共同监督，助力小农"}
+          </span>
         </div>
 
-        <nav className="col-start-3 flex items-center gap-4 justify-self-end whitespace-nowrap text-sm">
-          <div className="group relative hidden md:block">
-            <button type="button" className="flex items-center gap-1 text-[#5F6672] transition hover:text-[#2F7D4F]" aria-haspopup="menu">
+        <nav className="home-nav" aria-label="账户与站内导航">
+          <div className="home-nav-drop">
+            <button type="button" className="home-nav-link" aria-haspopup="menu">
               <span>我的CSA份额</span>
-              <span className="text-[10px] transition group-hover:rotate-180">▾</span>
+              <svg className="home-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
-            <div className="invisible absolute right-0 top-full z-50 mt-2 w-44 translate-y-1 rounded-xl border border-[#ece6da] bg-white p-1.5 opacity-0 shadow-[0_12px_30px_rgba(35,39,46,0.12)] transition-all group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+            <div className="home-nav-menu" role="menu">
               {[
                 { href: "/me/shares", label: "我的 CSA 份额" },
                 { href: "/me/cert", label: "我的农场资质" },
                 { href: "/me", label: "我的订单" },
                 { href: "/me", label: "身份与自检" },
               ].map((item) => (
-                <Link key={item.label} href={item.href} className="block rounded-lg px-3 py-2 text-xs text-[#5F6672] transition hover:bg-[#F3F8F4] hover:text-[#2F7D4F]">
+                <Link key={item.label} href={item.href} role="menuitem">
                   {item.label}
                 </Link>
               ))}
-              <div className="my-1 h-px bg-[#f5f0e6]" />
-              <Link href="/admin/orders" className="block rounded-lg px-3 py-2 text-xs text-[#8C6A48] transition hover:bg-[#f7efe3]">
+              <div className="home-nav-sep" role="separator" />
+              <Link href="/admin/orders" className="home-nav-ops" role="menuitem">
                 运营工具（演示）
               </Link>
             </div>
           </div>
-          <Link href="/messages" className="hidden items-center text-[#5F6672] hover:text-[#2F7D4F] sm:flex" title="消息（站内信）">
+
+          <Link href="/messages" className="home-icon-btn" title="消息（站内信）" aria-label="消息">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
               <path d="M13.7 21a2 2 0 0 1-3.4 0" />
             </svg>
           </Link>
+
           {me ? (
             <Link
               href="/me"
-              className="flex items-center gap-2 whitespace-nowrap rounded-full border border-[#d8d2c6] px-3 py-1.5 text-[#23272E] hover:border-[#2F7D4F]"
+              className="flex items-center gap-2 whitespace-nowrap rounded-full border border-eco-line px-3 py-1.5 text-eco-ink hover:border-eco-green"
               title={"sub: " + me.sub + " · 登录方式：乡建DAO"}
             >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EAF3EE] text-xs text-[#2F7D4F]">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-eco-greenLight text-xs text-eco-green">
                 {me.handle.slice(0, 1).toUpperCase()}
               </span>
-              <span>{me.handle}</span>
+              <span className="text-[13px]">{me.handle}</span>
             </Link>
           ) : (
-            <a
-              href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/me")}
-              className="eco-btn eco-btn-primary whitespace-nowrap"
-            >
+            <a href={"/api/auth/start?next=" + encodeURIComponent(pathname || "/me")} className="home-login-btn">
               乡建DAO 登录
             </a>
           )}
         </nav>
       </div>
 
-      <div className="border-t border-[#f5f0e6] bg-[#FDFBF6]">
-        <div className="mx-auto flex max-w-[1600px] items-center gap-6 px-6 py-2">
-          <form action="/search" className="relative mx-auto w-full max-w-[720px]">
-            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#767C85]">🔍</span>
+      <div className="home-search-row">
+        <div className="home-search-wrap">
+          <form action="/search" className="home-search" role="search">
+            <svg className="home-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.6" />
+              <path d="m16 16 4.2 4.2" />
+            </svg>
             <input type="hidden" name="market" value={market} />
-            <input
-              name="q"
-              placeholder="搜索商品 / 店铺…"
-              className="eco-input w-full !pl-10"
-              aria-label="全局搜索"
-            />
+            <input name="q" placeholder="搜索商品 / 店铺…" aria-label="全局搜索" />
+            <button type="submit" className="home-search-btn">
+              搜索
+            </button>
           </form>
         </div>
       </div>

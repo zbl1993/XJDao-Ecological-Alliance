@@ -2,20 +2,49 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================================
+   生态联盟 · 设计 token（首页 UI 优化）
+   暖纸底 / 深林绿 / 丰收琥珀
+   ========================================================= */
 :root {
   --eco-green: #2f7d4f;
+  --eco-green-50: #eef6f0;
+  --eco-green-100: #e6f1e9;
+  --eco-green-500: #3f9463;
+  --eco-green-600: #2f7d4f;
+  --eco-green-700: #245c3b;
+  --eco-green-800: #1d4b31;
+  --eco-green-900: #173d28;
+  --eco-green-950: #12301f;
   --eco-brown: #8c6a48;
-  --eco-amber: #e08a2e;
-  --eco-bg: #fbf8f2;
-  --eco-ink: #23272e;
-  --eco-muted: #5f6672;
+  --eco-amber: #d9822b;
+  --eco-amber-700: #b9691b;
+  --eco-amber-50: #fbf1e1;
+  --eco-bg: #f7f3ea;
+  --eco-bg-deep: #f2ecdf;
+  --eco-surface: #ffffff;
+  --eco-surface-soft: #fcfaf4;
+  --eco-ink: #20242b;
+  --eco-ink-2: #3d444c;
+  --eco-muted: #6b7264;
+  --eco-muted-2: #8a8f83;
+  --eco-line: #e9e2d2;
+  --eco-line-soft: #f1ebde;
+  --eco-radius-sm: 10px;
+  --eco-radius: 14px;
+  --eco-radius-lg: 18px;
+  --eco-shadow-card: 0 1px 2px rgba(32, 36, 43, 0.03), 0 14px 34px -24px rgba(32, 36, 43, 0.22);
+  --eco-shadow-pop: 0 18px 44px -18px rgba(32, 36, 43, 0.32);
+  --eco-font-ui: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --eco-font-display: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", serif;
+  --eco-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
 html,
 body {
-  background: var(--eco-bg);
+  background: radial-gradient(1200px 520px at 50% -240px, #fffdf6 0%, rgba(255, 253, 246, 0) 70%), var(--eco-bg);
   color: var(--eco-ink);
-  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--eco-font-ui);
   font-size: 14px;
 }
 
@@ -28,10 +57,25 @@ a {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+.eco-display {
+  font-family: var(--eco-font-display);
+}
+
+/* ---------- 基础组件（全站复用，视觉对齐新版首页） ---------- */
 .eco-card {
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  border-radius: 8px;
+  background: var(--eco-surface);
+  border: 1px solid var(--eco-line);
+  border-radius: var(--eco-radius);
+  box-shadow: var(--eco-shadow-card);
+  transition: box-shadow 0.2s var(--eco-ease), border-color 0.2s var(--eco-ease);
+}
+
+.eco-card:hover {
+  box-shadow: 0 1px 2px rgba(32, 36, 43, 0.03), 0 18px 40px -24px rgba(32, 36, 43, 0.28);
 }
 
 .eco-btn {
@@ -39,22 +83,22 @@ a {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 8px 16px;
   font-size: 14px;
   line-height: 1.2;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: all 0.15s ease;
+  transition: background-color 0.16s var(--eco-ease), border-color 0.16s var(--eco-ease), color 0.16s var(--eco-ease), transform 0.16s var(--eco-ease);
 }
 
 .eco-btn-primary {
-  background: var(--eco-green);
+  background: var(--eco-green-700);
   color: #fff;
 }
 
 .eco-btn-primary:hover {
-  background: #266742;
+  background: var(--eco-green-800);
 }
 
 .eco-btn-amber {
@@ -63,18 +107,18 @@ a {
 }
 
 .eco-btn-amber:hover {
-  background: #c97a22;
+  background: var(--eco-amber-700);
 }
 
 .eco-btn-ghost {
   background: #fff;
-  border-color: #d8d2c6;
+  border-color: #ded6c4;
   color: var(--eco-ink);
 }
 
 .eco-btn-ghost:hover {
-  border-color: var(--eco-green);
-  color: var(--eco-green);
+  border-color: var(--eco-green-600);
+  color: var(--eco-green-700);
 }
 
 .eco-btn[disabled] {
@@ -83,8 +127,8 @@ a {
 }
 
 .eco-input {
-  border: 1px solid #d8d2c6;
-  border-radius: 6px;
+  border: 1px solid #ded6c4;
+  border-radius: 8px;
   background: #fff;
   padding: 8px 12px;
   font-size: 14px;
@@ -93,7 +137,7 @@ a {
 }
 
 .eco-input:focus {
-  border-color: var(--eco-green);
+  border-color: var(--eco-green-600);
 }
 
 .eco-tag {
@@ -107,16 +151,16 @@ a {
 
 .eco-divider {
   height: 1px;
-  background: #ece6da;
+  background: var(--eco-line-soft);
 }
 
 .eco-scroll-thin::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 .eco-scroll-thin::-webkit-scrollbar-thumb {
-  background: #d8d2c6;
+  background: #ded6c4;
   border-radius: 3px;
 }
 
@@ -143,20 +187,6 @@ a {
   animation: eco-fade-in 0.2s ease-out;
 }
 
-/* ---------- 微交互与可访问性（UI Round 8） ---------- */
-html {
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .eco-fade-in {
-    animation: none;
-  }
-}
-
 ::selection {
   background: rgba(47, 125, 79, 0.18);
 }
@@ -167,34 +197,15 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 2px solid rgba(47, 125, 79, 0.45);
+  outline: 2px solid rgba(47, 125, 79, 0.55);
   outline-offset: 2px;
-  border-radius: 4px;
-}
-
-.eco-card {
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-}
-
-.eco-card:hover {
-  box-shadow: 0 8px 24px rgba(35, 39, 46, 0.08);
+  border-radius: 6px;
 }
 
 .eco-btn:active:not([disabled]) {
   transform: translateY(1px);
 }
 
-.eco-btn-ghost:active:not([disabled]) {
-  background: #f7f4ec;
-}
-
-/* 页面主体淡入（仅首屏，不影响滚动性能） */
 main.eco-main {
   animation: eco-fade-in 0.24s ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  main.eco-main {
-    animation: none;
-  }
 }

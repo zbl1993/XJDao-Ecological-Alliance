@@ -30,15 +30,15 @@ export default function HomeExplorer({
   const active = categories.find((c) => c.id === activeId) ?? preferred;
 
   return (
-    <div className="flex min-w-0 flex-1 gap-4">
+    <div className="contents">
       <CategorySidebar categories={categories} activeId={activeId} onSelect={setActiveId} />
-      <div className="min-w-0 flex-1">
+      <div className="home-center">
         {/* 主宣传图 + CSA 份额农园：两列合计宽度 = 下方三级目录区域宽度 */}
-        <div className="flex gap-4">
-          <div className="min-w-0 flex-1">
+        <div className="home-hero-row">
+          <div className="min-w-0">
             <HeroBanner onTip={setToast} activities={activities} me={me} />
           </div>
-          <div className="w-[128px] shrink-0">
+          <div className="min-w-0">
             <CSACard />
           </div>
         </div>

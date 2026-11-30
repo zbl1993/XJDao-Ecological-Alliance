@@ -22,6 +22,15 @@ function sortItems(items: CatItemData[], month: number): CatItemData[] {
     .map((x) => x.item);
 }
 
+function LeafIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 4c0 8.5-4.6 13-11.3 13H5.2C5.2 9.4 10.4 4 20 4Z" />
+      <path d="M4 21c2.2-5.2 6.1-8.7 11.4-10.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 export default function CategorySections({
   cat1,
   onTip,
@@ -40,28 +49,34 @@ export default function CategorySections({
 
   if (groups.length === 0) {
     return (
-      <div className="mt-4 eco-card px-6 py-14 text-center">
-        <p className="text-sm text-[#5F6672]">
-          「{cat1.name}」在{market === "eco" ? "生态市场" : "农家市场"}暂无供给，换个分类或切换市场看看。
-        </p>
-        <Link href={"/?market=" + (market === "eco" ? "rural" : "eco")} className="eco-btn eco-btn-primary mt-4">
-          切换到{market === "eco" ? "农家市场" : "生态市场"}
-        </Link>
+      <div className="home-sections">
+        <div className="eco-card home-empty-cat">
+          <p>
+            「{cat1.name}」在{market === "eco" ? "生态市场" : "农家市场"}暂无供给，换个分类或切换市场看看。
+          </p>
+          <Link href={"/?market=" + (market === "eco" ? "rural" : "eco")} className="home-btn home-btn-cream mt-4 inline-flex">
+            切换到{market === "eco" ? "农家市场" : "生态市场"}
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="mt-4 space-y-4">
-      {groups.map((group) => {
+    <div className="home-sections">
+      {groups.map((group, groupIndex) => {
         const items = sortItems(group.items, month);
         return (
-          <section key={group.id} className="eco-card p-4">
-            <div className="mb-3 flex items-baseline gap-3">
-              <h2 className="text-[20px] font-semibold text-[#23272E]">{group.name}</h2>
-              <span className="text-xs text-[#767C85]">{items.length} 个三级目录</span>
+          <section key={group.id + "-" + groupIndex} className="eco-card home-section">
+            <div className="home-sec-head">
+              <span className="home-sec-glyph" aria-hidden="true">
+                <LeafIcon />
+              </span>
+              <h2 className="home-sec-title">{group.name}</h2>
+              <span className="home-sec-meta">{items.length} 个三级目录</span>
+              <span className="home-sec-line" aria-hidden="true" />
             </div>
-            <div className="grid grid-cols-8 gap-x-3 gap-y-4">
+            <div className="home-tile-grid">
               {items.map((item) => {
                 const soldOut = item.count === 0;
                 return (
@@ -69,6 +84,7 @@ export default function CategorySections({
                     key={item.name}
                     type="button"
                     title={soldOut ? "该目录商品已售空" : "在售 " + item.count + " 件"}
+                    aria-label={item.name + (soldOut ? "，已售空" : "，在售 " + item.count + " 件")}
                     onClick={() => {
                       if (soldOut) {
                         onTip("该目录商品已售空");
@@ -80,22 +96,13 @@ export default function CategorySections({
                       }
                       router.push("/category/" + encodeURIComponent(item.name) + (market === "rural" ? "?market=rural" : ""));
                     }}
-                    className="group flex flex-col items-center gap-1"
+                    className={"home-tile" + (soldOut ? " is-soldout" : "")}
                   >
-                    <div className={"transition group-hover:scale-105 " + (soldOut ? "opacity-40 grayscale" : "")}>
-                      <ProductArt id={item.name} name={item.name} cat3={item.name} size={72} />
-                    </div>
-                    <span className={"text-[12.5px] leading-tight " + (soldOut ? "text-[#767C85]" : "text-[#23272E]")}>
-                      {item.name}
+                    <span className="home-tile-art">
+                      <ProductArt id={item.name} name={item.name} cat3={item.name} size={74} radius={20} />
                     </span>
-                    <span
-                      className={
-                        "rounded px-1 text-[11px] leading-4 " +
-                        (soldOut ? "bg-[#f0ece2] text-[#767C85]" : "bg-[#EAF3EE] text-[#2F7D4F]")
-                      }
-                    >
-                      {soldOut ? "已售空" : "在售 " + item.count + " 件"}
-                    </span>
+                    <span className="home-tile-name">{item.name}</span>
+                    <span className="home-tile-stock">{soldOut ? "已售空" : "在售 " + item.count + " 件"}</span>
                   </button>
                 );
               })}

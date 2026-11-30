@@ -49,22 +49,44 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     }));
 
   return (
-    <div className="mx-auto flex max-w-[1600px] items-start gap-4 px-6 py-4 pr-[92px]">
-      <HomeExplorer categories={categories} activities={activities} market={market} me={me} />
-      <aside className="w-[240px] shrink-0 space-y-4 min-[1440px]:w-[267px]">
-        <div className="eco-card p-3 text-xs">
-          <div className="mb-2 text-sm font-semibold text-[#23272E]">联盟公示</div>
-          <ul className="space-y-1 leading-5 text-[#5F6672]">
-            <li>· 认证规则与指标口径 v1.0 生效</li>
-            <li>· 生态市场：{ecoFarmCount} 家认证农场 · {ecoProductCount} 件商品</li>
-            <li>· 农家市场：{ruralProductCount} 件商品（未经认证）</li>
-            <li>· 本期新增认证：{approvedCerts} 家</li>
-            <li>· 处置记录：{caseCount > 0 ? caseCount + " 起生效" : "无"}</li>
-          </ul>
-          <Link href="/legal/rules" className="mt-2 inline-block text-[#2F7D4F] hover:underline">查看规则与处置流程 ›</Link>
-        </div>
-        <ProvincePanel provinces={PROVINCES} cities={PROVINCE_CITIES} farms={farms} market={market} />
-      </aside>
+    <div className="home-page">
+      <div className="home-layout">
+        <HomeExplorer categories={categories} activities={activities} market={market} me={me} />
+        <aside className="home-side" aria-label="联盟公示与区域">
+          <section className="eco-card home-panel" aria-labelledby="home-notice-title">
+            <div className="home-panel-head">
+              <svg className="home-panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 2.8 14.5 5l3.2-.2.6 3.1 2.4 2.1-1.7 2.8 1 3-3 1.2-1.4 2.9-3.2-.7-2.4 2.1-2.4-2.1-3.2.7-1.4-2.9-3-1.2 1-3L1.3 10l2.4-2.1.6-3.1 3.2.2L12 2.8Z" />
+                <path d="m8.6 12.2 2.3 2.3 4.5-4.7" strokeWidth="1.7" strokeLinecap="round" />
+              </svg>
+              <h2 id="home-notice-title">联盟公示</h2>
+              <span className="home-panel-live">生效中</span>
+            </div>
+            <ul className="home-notice-list">
+              <li className="is-new">
+                认证规则与指标口径 <b>v1.0</b> 生效
+              </li>
+              <li>
+                生态市场：<b>{ecoFarmCount}</b> 家认证农场 · <span className="whitespace-nowrap"><b>{ecoProductCount}</b> 件商品</span>
+              </li>
+              <li>
+                农家市场：<span className="whitespace-nowrap"><b>{ruralProductCount}</b> 件商品（未经认证）</span>
+              </li>
+              <li>
+                本期新增认证：<b>{approvedCerts}</b> 家
+              </li>
+              <li>处置记录：{caseCount > 0 ? caseCount + " 起生效" : "无"}</li>
+            </ul>
+            <Link href="/legal/rules" className="home-notice-link">
+              查看规则与处置流程
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 12h15M13 5.5 19.5 12 13 18.5" />
+              </svg>
+            </Link>
+          </section>
+          <ProvincePanel provinces={PROVINCES} cities={PROVINCE_CITIES} farms={farms} market={market} />
+        </aside>
+      </div>
     </div>
   );
 }

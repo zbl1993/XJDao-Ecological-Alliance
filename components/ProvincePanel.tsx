@@ -23,6 +23,23 @@ function provinceLabel(name: string): string {
   return name + (PROVINCE_SUFFIX[name] ?? "省") + "生态联盟";
 }
 
+function PinIcon() {
+  return (
+    <svg className="home-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 21s6.5-5.4 6.5-10.2A6.5 6.5 0 1 0 5.5 10.8C5.5 15.6 12 21 12 21Z" />
+      <circle cx="12" cy="10.6" r="2.4" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg className="home-province-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export default function ProvincePanel({
   provinces,
   cities,
@@ -62,47 +79,43 @@ export default function ProvincePanel({
   }
 
   const collapseButton = (key: string) => (
-    <button
-      key={key}
-      type="button"
-      onClick={() => setConfirmed(false)}
-      className="w-full rounded border border-dashed border-[#d8d2c6] py-1 text-[11px] text-[#767C85] hover:border-[#2F7D4F] hover:text-[#2F7D4F]"
-    >
+    <button key={key} type="button" onClick={() => setConfirmed(false)} className="home-region-collapse">
       收起
     </button>
   );
 
   return (
-    <div className="eco-card p-3">
-      <div className="mb-1 text-sm font-semibold text-[#23272E]">星星之火，可以燎原</div>
-      <div className="mb-2 text-xs text-[#8C6A48]">📍 云南·大理（演示定位）</div>
-      <div className="mb-2 rounded bg-[#FBF8F2] px-2 py-1 text-[11px] text-[#767C85]">
-        {market === "eco" ? "生态市场 · 仅展示持有效认证的农场" : "农家市场 · 仅展示未认证的持照农家"}
+    <div className="eco-card home-panel">
+      <div className="home-panel-head">
+        <svg className="home-panel-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 21s6.5-5.4 6.5-10.2A6.5 6.5 0 1 0 5.5 10.8C5.5 15.6 12 21 12 21Z" />
+          <circle cx="12" cy="10.6" r="2.4" />
+        </svg>
+        <h2>星星之火，可以燎原</h2>
       </div>
-      <div className="eco-scroll-thin max-h-[420px] overflow-y-auto pr-1">
+      <p className="home-region-loc">
+        云南·大理<span>（演示定位）</span>
+      </p>
+      <p className="home-region-market">
+        {market === "eco" ? "生态市场 · 仅展示持有效认证的农场" : "农家市场 · 仅展示未认证的持照农家"}
+      </p>
+      <div className="home-region-list">
         {orderedProvinces.map((p) => {
           const open = openProvince === p;
           const citiesOfProvince = cities[p] ?? [];
           return (
-            <div key={p} className="border-b border-[#f5f0e6] last:border-b-0">
-              <button
-                type="button"
-                onClick={() => selectProvince(p)}
-                className={"flex w-full items-center justify-between px-1 py-1.5 text-sm hover:bg-[#EAF3EE] " + (open ? "bg-[#EAF3EE] font-medium text-[#2F7D4F]" : "text-[#23272E]")}
-              >
-                <span className="flex min-w-0 items-center gap-1">
-                  <span className="truncate">📍 {provinceLabel(p)}</span>
-                  {p === CURRENT_PROVINCE ? (
-                    <span className="shrink-0 rounded bg-[#EAF3EE] px-1 text-[10px] text-[#2F7D4F]">当前定位</span>
-                  ) : null}
-                </span>
-                <span className="text-xs text-[#767C85]">{open ? "▾" : "›"}</span>
+            <div key={p} className={"home-region-row" + (open ? " is-open" : "")}>
+              <button type="button" onClick={() => selectProvince(p)} className="home-province-toggle" aria-expanded={open}>
+                <PinIcon />
+                <span className="home-province-label">{provinceLabel(p)}</span>
+                {p === CURRENT_PROVINCE ? <span className="home-province-current">当前定位</span> : null}
+                <ChevronIcon />
               </button>
 
               {open ? (
-                <div className="pb-2 pl-2">
+                <div className="home-province-body">
                   {citiesOfProvince.length > 0 ? (
-                    <div className="mb-1.5 flex items-center gap-1.5">
+                    <div className="home-region-selects">
                       <select
                         aria-label="选择城市"
                         value={city ?? ""}
@@ -111,7 +124,7 @@ export default function ProvincePanel({
                           setCounty(null);
                           setConfirmed(false);
                         }}
-                        className="min-w-0 flex-1 rounded border border-[#d8d2c6] bg-white px-1.5 py-1 text-[11px] text-[#23272E]"
+                        className="home-region-select"
                       >
                         <option value="">全部市</option>
                         {citiesOfProvince.map((c) => (
@@ -129,7 +142,7 @@ export default function ProvincePanel({
                             setCounty(e.target.value || null);
                             setConfirmed(false);
                           }}
-                          className="min-w-0 flex-1 rounded border border-[#d8d2c6] bg-white px-1.5 py-1 text-[11px] text-[#23272E]"
+                          className="home-region-select"
                         >
                           <option value="">全部县</option>
                           {countyList.map((d) => (
@@ -141,33 +154,31 @@ export default function ProvincePanel({
                       ) : null}
                     </div>
                   ) : (
-                    <div className="mb-1 text-[11px] text-[#767C85]">该省暂无可选城市，可直接确认全省农场</div>
+                    <div className="mb-1 text-[11px] text-[#8A8F83]">该省暂无可选城市，可直接确认全省农场</div>
                   )}
 
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-[#767C85]">
+                  <div className="home-region-actions">
+                    <span className="home-region-caption">
                       {provinceLabel(p)}
                       {city ? " · " + city : ""}
                       {county ? " · " + county : ""}
                     </span>
-                    <button
-                      type="button"
-                      className="eco-btn eco-btn-primary !px-3 !py-1 text-[11px]"
-                      onClick={() => setConfirmed(true)}
-                    >
+                    <button type="button" className="home-region-confirm" onClick={() => setConfirmed(true)}>
                       确认
                     </button>
                   </div>
 
                   {confirmed ? (
-                    <div className="mt-2 space-y-2">
+                    <div className="mt-2">
                       {collapseButton("top")}
                       {resultFarms.length === 0 ? (
-                        <div className="rounded bg-[#FBF8F2] px-2 py-3 text-center text-[11px] text-[#767C85]">
-                          该行政单位暂无农场
-                        </div>
+                        <div className="home-region-empty mt-2">该行政单位暂无农场</div>
                       ) : (
-                        resultFarms.map((farm) => <FarmCard key={farm.id} farm={farm} compact />)
+                        <div className="home-region-farms">
+                          {resultFarms.map((farm) => (
+                            <FarmCard key={farm.id} farm={farm} compact />
+                          ))}
+                        </div>
                       )}
                       {collapseButton("bottom")}
                     </div>

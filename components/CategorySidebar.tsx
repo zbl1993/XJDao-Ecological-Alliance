@@ -50,34 +50,33 @@ export default function CategorySidebar({
   }, []);
 
   return (
-    <aside ref={asideRef} className="w-[288px] shrink-0">
-      <div className="eco-card sticky top-4 flex flex-col p-3" style={{ maxHeight: panelMaxHeight }}>
-        <div className="mb-2 shrink-0 text-xs text-[#8C6A48]">一级目录</div>
-        <div className="eco-scroll-thin grid min-h-0 grid-cols-[repeat(2,104px)] justify-center gap-x-4 gap-y-3 overflow-y-auto">
-          {categories.map((cat) => {
-            const active = cat.id === activeId;
-            const empty = (cat.supply ?? 0) === 0;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                disabled={empty}
-                title={empty ? "该分类在当前市场暂无供给" : undefined}
-                onClick={() => onSelect(cat.id)}
-                className={
-                  "flex h-[27px] w-[104px] items-center justify-center rounded-full border px-2 text-[12.5px] leading-none transition " +
-                  (empty
-                    ? "cursor-not-allowed border-transparent bg-[#f5f2ea] text-[#8a8378]"
-                    : active
-                      ? "border-[#2F7D4F] bg-[#EAF3EE] font-semibold text-[#2F7D4F]"
-                      : "border-transparent bg-[#FBF8F2] text-[#23272E] hover:border-[#d8d2c6] hover:bg-[#f7f3ea]")
-                }
-              >
-                {cat.name}
-              </button>
-            );
-          })}
-        </div>
+    <aside ref={asideRef} className="home-cat-panel eco-card" aria-label="一级目录" style={{ maxHeight: panelMaxHeight }}>
+      <div className="home-cat-head">
+        <h2>一级目录</h2>
+        <span className="home-cat-count">{categories.length}</span>
+      </div>
+      <div className="home-cat-grid" role="group" aria-label="选择一级目录">
+        {categories.map((cat) => {
+          const active = cat.id === activeId;
+          const empty = (cat.supply ?? 0) === 0;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              disabled={empty}
+              aria-pressed={active}
+              title={empty ? "该分类在当前市场暂无供给" : undefined}
+              onClick={() => onSelect(cat.id)}
+              className={
+                "home-cat-item" +
+                (empty ? " cursor-not-allowed opacity-50" : "") +
+                (empty ? "" : "")
+              }
+            >
+              {cat.name}
+            </button>
+          );
+        })}
       </div>
     </aside>
   );

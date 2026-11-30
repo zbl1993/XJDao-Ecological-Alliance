@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import FieldIllustration from "@/components/FieldIllustration";
@@ -8,28 +9,36 @@ import type { ActivityData } from "@/components/types";
 
 const SLIDES = [
   {
+    eyebrow: "生态联盟 · 参与式认证",
     title: "天下为公",
     sub: "守护边界，共同成长",
     desc: "生态联盟：让每一份当季食材都能追溯到它生长的土地。",
-    bg: "linear-gradient(120deg, #245c3b 0%, #2F7D4F 55%, #7ba886 100%)",
   },
   {
+    eyebrow: "联盟活动 · 各地上新",
     title: "星星之火，可以燎原",
     sub: "联盟活动与各地上新",
     desc: "联盟动态可一键发布到乡建DAO，让更多人看见小农的四季。",
-    bg: "linear-gradient(120deg, #8C6A48 0%, #b08a5f 60%, #d9c39f 100%)",
   },
   {
+    eyebrow: "CSA 份额农园 · 按周配送",
     title: "应季而食",
     sub: "CSA 份额农园",
     desc: "按周配送，跟着节气吃菜；份额只对联盟生态农场开放。",
-    bg: "linear-gradient(120deg, #33533f 0%, #5f7a4e 55%, #a8b98a 100%)",
   },
 ];
 
 const TIP = "联盟宣传主页筹备中，演示环境先看首页内容";
 
 type Me = { handle: string; sub: string; scopes: string[] } | null;
+
+function ArrowIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 12h15M13 5.5 19.5 12 13 18.5" />
+    </svg>
+  );
+}
 
 export default function HeroBanner({
   onTip,
@@ -92,7 +101,10 @@ export default function HeroBanner({
 
   return (
     <div
-      className="relative h-[360px] w-full overflow-hidden rounded-lg text-white shadow-card"
+      className="home-hero"
+      role="region"
+      aria-roledescription="轮播"
+      aria-label="联盟宣传与动态"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -108,37 +120,69 @@ export default function HeroBanner({
         />
       ) : (
         <div
-          role="button"
-          tabIndex={0}
-          aria-label="联盟宣传主页"
+          className={
+            "home-hero-slide is-active " +
+            (index === 0 ? "home-hero-slide--field" : index === 1 ? "home-hero-slide--ember" : "home-hero-slide--season")
+          }
           onClick={() => onTip(TIP)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onTip(TIP);
-            }
-          }}
-          className="absolute inset-0 cursor-pointer overflow-hidden"
-          style={{ background: slide.bg }}
         >
-          {index === 0 ? (
-            <>
-              <FieldIllustration />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/10" />
-            </>
-          ) : (
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{ backgroundImage: "radial-gradient(circle at 20% 30%, #fff 1px, transparent 1px)", backgroundSize: "26px 26px" }}
-            />
-          )}
-          <div className="relative flex h-full flex-col justify-center gap-3 px-12 pb-14">
-            <div className="text-[46px] font-semibold leading-none tracking-widest drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
-              {slide.title}
-            </div>
-            <div className="text-lg text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">{slide.sub}</div>
-            <div className="max-w-[520px] text-sm leading-6 text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.4)]">
-              {slide.desc}
+          {index === 0 ? <FieldIllustration /> : null}
+          {index === 2 ? (
+            <svg className="home-hero-branch" viewBox="0 0 420 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+              <path d="M18 262C86 214 132 164 176 96c22-34 38-64 46-88" fill="none" stroke="#f0d9ab" strokeWidth="2.4" strokeLinecap="round" />
+              <g fill="none" stroke="#f0d9ab" strokeWidth="2">
+                <path d="M118 160c-30-6-48-20-56-42 26 2 46 14 56 42Z" />
+                <path d="M150 120c-26-12-40-30-42-54 24 8 40 24 42 54Z" />
+                <path d="M180 82c-18-16-26-36-22-60 20 14 30 32 22 60Z" />
+                <path d="M134 186c26 6 48 2 66-12-22-10-46-6-66 12Z" />
+                <path d="M96 216c24 12 48 14 70 4-20-14-46-14-70-4Z" />
+              </g>
+            </svg>
+          ) : null}
+          <div className="home-hero-scrim" />
+          <div className="home-hero-inner">
+            <span className="home-hero-eyebrow">{slide.eyebrow}</span>
+            <h2 className="home-hero-title">{slide.title}</h2>
+            <p className="home-hero-sub">{slide.sub}</p>
+            <p className="home-hero-desc">{slide.desc}</p>
+            <div className="home-hero-cta">
+              {index === 0 ? (
+                <>
+                  <button
+                    type="button"
+                    className="home-btn home-btn-cream"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onTip(TIP);
+                    }}
+                  >
+                    走进联盟
+                    <ArrowIcon />
+                  </button>
+                  <Link href="/legal/rules" className="home-btn home-btn-ghost-light" onClick={(e) => e.stopPropagation()}>
+                    了解认证规则
+                  </Link>
+                </>
+              ) : null}
+              {index === 1 ? (
+                <button
+                  type="button"
+                  className="home-btn home-btn-cream"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIndex(activityStart);
+                  }}
+                >
+                  查看联盟动态
+                  <ArrowIcon />
+                </button>
+              ) : null}
+              {index === 2 ? (
+                <Link href="/csa" className="home-btn home-btn-cream" onClick={(e) => e.stopPropagation()}>
+                  浏览份额农园
+                  <ArrowIcon />
+                </Link>
+              ) : null}
             </div>
           </div>
         </div>
@@ -148,66 +192,74 @@ export default function HeroBanner({
         type="button"
         aria-label="上一张"
         onClick={() => setIndex((i) => (i - 1 + pageCount) % pageCount)}
-        className="absolute left-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#20261F]/60 text-lg leading-none text-white/90 shadow-[0_4px_14px_rgba(0,0,0,0.18)] backdrop-blur transition hover:border-white/35 hover:bg-[#20261F]/85 hover:text-white"
+        className="home-hero-arrow prev"
       >
-        <span className="-mt-0.5">‹</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m14.5 6-6 6 6 6" />
+        </svg>
       </button>
       <button
         type="button"
         aria-label="下一张"
         onClick={() => setIndex((i) => (i + 1) % pageCount)}
-        className="absolute right-1 top-1/2 z-10 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#20261F]/60 text-lg leading-none text-white/90 shadow-[0_4px_14px_rgba(0,0,0,0.18)] backdrop-blur transition hover:border-white/35 hover:bg-[#20261F]/85 hover:text-white"
+        className="home-hero-arrow next"
       >
-        <span className="-mt-0.5">›</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="m9.5 6 6 6-6 6" />
+        </svg>
       </button>
 
       {!activity && activities.length > 0 ? (
         <button
           type="button"
           onClick={() => setIndex(activityStart)}
-          className="absolute bottom-4 left-8 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-black/25 px-3 py-1 text-[11px] leading-none text-white/95 backdrop-blur transition hover:border-white/60 hover:bg-black/40"
+          className="home-hero-activity-pill"
           title="翻到联盟动态页"
         >
-          <span aria-hidden="true">📣</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <path d="m3.6 11.2 17-7.4-7.2 17-2.2-7.2-7.6-2.4Z" />
+          </svg>
           联盟动态
-          <span className="text-white/70">· {activities.length} 条</span>
-          <span aria-hidden="true" className="text-white/70">›</span>
+          <span className="home-pill-count">· {activities.length} 条</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m9.5 6 6 6-6 6" />
+          </svg>
         </button>
       ) : null}
 
-      <div className="absolute bottom-4 right-6 flex items-center gap-1 rounded-full bg-[#20261F]/80 px-2 py-1.5 shadow-[0_4px_16px_rgba(0,0,0,0.18)] backdrop-blur">
+      <div className="home-hero-controls">
         <button
           type="button"
           aria-label="上一张"
           onClick={() => setIndex((i) => (i - 1 + pageCount) % pageCount)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-white/90 transition hover:bg-white/20"
+          className="home-hero-ctrl"
         >
-          ‹
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m14.5 6-6 6 6 6" />
+          </svg>
         </button>
-        {Array.from({ length: pageCount }).map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            aria-label={
-              i >= activityStart
-                ? "第 " + (i + 1) + " 张：联盟动态 " + (i - activityStart + 1)
-                : "第 " + (i + 1) + " 张"
-            }
-            aria-current={i === index}
-            onClick={() => setIndex(i)}
-            className={
-              "h-2.5 w-2.5 rounded-full transition " +
-              (i === index ? "bg-white" : "bg-white/40 hover:bg-white/70")
-            }
-          />
-        ))}
+        <div className="home-hero-dots" role="tablist" aria-label="轮播页码">
+          {Array.from({ length: pageCount }).map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              data-kind={i >= activityStart ? "activity" : "promo"}
+              aria-label={i >= activityStart ? "第 " + (i + 1) + " 张：联盟动态 " + (i - activityStart + 1) : "第 " + (i + 1) + " 张"}
+              aria-current={i === index}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
         <button
           type="button"
           aria-label="下一张"
           onClick={() => setIndex((i) => (i + 1) % pageCount)}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none text-white/90 transition hover:bg-white/20"
+          className="home-hero-ctrl"
         >
-          ›
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="m9.5 6 6 6-6 6" />
+          </svg>
         </button>
       </div>
     </div>
