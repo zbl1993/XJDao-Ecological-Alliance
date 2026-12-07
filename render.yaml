@@ -1,0 +1,22 @@
+# Render Blueprint：一键部署固定公网链接（https://<服务名>.onrender.com）
+# 用法：Render 控制台 → New → Blueprint → 选择本仓库 → Apply
+services:
+  - type: web
+    name: eco-alliance
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    startCommand: node_modules/.bin/next start -p $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.11.0
+      - key: XJDAO_MODE
+        value: mock
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: SHOW_DEBUG_PANEL
+        value: "true"

@@ -1,4 +1,5 @@
 ﻿import type { VerifyChecks } from "@/lib/types";
+import { platformBase } from "@/lib/base";
 
 const MOCK_RICE = "http://127.0.0.1:3000/mock-xjdao";
 const MOCK_KEY = "mock-rice-key";
@@ -76,12 +77,14 @@ export function riceConfig(): RiceConfig {
     if (v) return trimSlash(v);
     return real ? "" : mockDefault;
   };
+  // 与 xjdao 相同：公网部署且未手填时，用平台 origin 推导 mock 收银台地址
+  const deployBase = real ? "" : platformBase();
   const cfg: RiceConfig = {
-    api: pick("RICE_API_BASE_URL", MOCK_RICE),
+    api: pick("RICE_API_BASE_URL", deployBase ? deployBase + "/mock-xjdao" : MOCK_RICE),
     pointId: pick("RICE_POINT_ID", MOCK_POINT),
     paymentKey: pick("RICE_PAYMENT_KEY", MOCK_KEY),
-    checkoutOrigin: pick("RICE_CHECKOUT_ORIGIN", MOCK_CHECKOUT),
-    returnUrl: pick("RICE_RETURN_URL", MOCK_RETURN),
+    checkoutOrigin: pick("RICE_CHECKOUT_ORIGIN", deployBase || MOCK_CHECKOUT),
+    returnUrl: pick("RICE_RETURN_URL", deployBase ? deployBase + "/rice/return" : MOCK_RETURN),
   };
   if (real) {
     const issues = riceConfigIssues();

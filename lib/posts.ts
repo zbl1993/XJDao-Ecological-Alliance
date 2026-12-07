@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import type { Activity, Session } from "@/lib/types";
 import { truncateGraphemes } from "@/lib/util";
+import { xjdaoConfig } from "@/lib/xjdao";
 
-const API = process.env.XJDAO_API_ORIGIN || "http://127.0.0.1:3000/mock-xjdao";
+// 惰性取值：部署后 XJDAO_API_ORIGIN 可能为空，由 xjdaoConfig() 按平台 origin 推导
 
 export type PublishResult =
   | { ok: true; data: { uri: string; cid: string; post_url: string }; key: string }
@@ -27,7 +28,7 @@ export async function publishActivity(activity: Activity, session: Session): Pro
       description: activity.summary.slice(0, 120),
     };
   }
-  const r = await fetch(API + "/v1/posts", {
+  const r = await fetch(xjdaoConfig().api + "/v1/posts", {
     method: "POST",
     headers: {
       authorization: "Bearer " + session.accessToken,

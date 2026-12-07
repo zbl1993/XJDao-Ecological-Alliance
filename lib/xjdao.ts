@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { b64url } from "@/lib/util";
+import { platformBase } from "@/lib/base";
 
 export const POSTS_SCOPE = "posts:write";
 
@@ -81,13 +82,19 @@ export function xjdaoConfig(): XjdaoConfig {
     return real ? "" : mockDefault;
   };
 
+  // 部署到公网（Render/Railway/Fly）且未手填地址时，用平台注入的 origin 推导 mock 地址，
+  // 这样部署后无需再改 6 个环境变量；本地开发仍回退到 127.0.0.1:3000。
+  const deployBase = real ? "" : platformBase();
+  const mockFront = deployBase ? deployBase + "/mock-xjdao" : MOCK_FRONT;
+  const mockRedirect = deployBase ? deployBase + "/api/auth/xjdao/callback" : MOCK_REDIRECT;
+
   const cfg: XjdaoConfig = {
     mode: real ? "real" : "mock",
-    front: pick("XJDAO_FRONTEND_ORIGIN", MOCK_FRONT),
-    api: pick("XJDAO_API_ORIGIN", MOCK_FRONT),
+    front: pick("XJDAO_FRONTEND_ORIGIN", mockFront),
+    api: pick("XJDAO_API_ORIGIN", mockFront),
     clientId: pick("XJDAO_CLIENT_ID", MOCK_CLIENT_ID),
     clientSecret: pick("XJDAO_CLIENT_SECRET", MOCK_CLIENT_SECRET),
-    redirect: pick("XJDAO_REDIRECT_URI", MOCK_REDIRECT),
+    redirect: pick("XJDAO_REDIRECT_URI", mockRedirect),
     scopes: readEnv("XJDAO_SCOPES") || MOCK_SCOPES,
   };
 

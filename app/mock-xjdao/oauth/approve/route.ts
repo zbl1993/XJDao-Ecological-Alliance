@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { mutate, readDb } from "@/lib/db";
 import { randomToken } from "@/lib/util";
+import { platformBase } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,10 @@ export async function POST(req: NextRequest) {
   const decision = String(form.get("decision") || "approve");
 
   const expectedClient = process.env.XJDAO_CLIENT_ID || "mock-client";
-  const expectedRedirect = process.env.XJDAO_REDIRECT_URI || "http://127.0.0.1:3000/api/auth/xjdao/callback";
+  const deployBase = platformBase();
+  const expectedRedirect =
+    process.env.XJDAO_REDIRECT_URI ||
+    (deployBase ? deployBase + "/api/auth/xjdao/callback" : "http://127.0.0.1:3000/api/auth/xjdao/callback");
   if (clientId !== expectedClient) {
     return NextResponse.json({ error: "invalid_client" }, { status: 400 });
   }
