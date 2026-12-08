@@ -474,6 +474,7 @@ export async function ensureFresh(): Promise<Db> {
   if (!USE_BLOBS) return readDb();
   try {
         const remote = (await blobGetRawWithRetry()) as Db | null;
+    if (!remote && blobCache && blobCache.users.length > 0) return blobCache;
     if (!remote) {
       const fresh = initialDb();
       migrate(fresh);

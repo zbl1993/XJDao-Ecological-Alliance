@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
 import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { publishActivity } from "@/lib/posts";
+import { truncateGraphemes } from "@/lib/util";
 import { currentSession, safeNextPath } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,24 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string
     return NextResponse.json({ ok: false, error: { code: "not_found", message: "活动不存在" } }, { status: 404 });
   }
   if (activity.publish?.status === "synced" && activity.publish.uri && activity.publish.postUrl) {
+    // 幂等回放：确保 mock 帖子库里确实存在这条帖子（云端并发写入可能丢过一次），缺了就补齐
+    const uri = activity.publish.uri;
+    if (!db.mock.posts.some((p) => p.uri === uri)) {
+      const poster = db.users.find((u) => u.id === session.userId);
+      await mutate((d) => {
+        if (!d.mock.posts.some((p) => p.uri === uri)) {
+          d.mock.posts.push({
+            uri,
+            cid: activity.publish!.cid ?? "cid_backfill",
+            text: truncateGraphemes(activity.title + "：" + activity.summary, 280),
+            article: null,
+            sub: poster?.sub ?? "aaron",
+            createdAt: Date.now(),
+            idemKey: activity.publish!.key ?? uri,
+          });
+        }
+      });
+    }
     return NextResponse.json({
       ok: true,
       data: { uri: activity.publish.uri, cid: activity.publish.cid, postUrl: activity.publish.postUrl, cached: true },
