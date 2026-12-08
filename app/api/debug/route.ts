@@ -28,7 +28,10 @@ export async function GET() {
     out.readDbError = e instanceof Error ? e.message : String(e);
   }
   try {
-    const mod = await import("@netlify/blobs");
+    const mod = await Promise.race([
+      import("@netlify/blobs"),
+      new Promise<never>((_, rej) => setTimeout(() => rej(new Error("import timeout")), 2500)),
+    ]);
     out.blobsModule = "loaded";
     out.blobsKeys = Object.keys(mod).slice(0, 8);
     try {
