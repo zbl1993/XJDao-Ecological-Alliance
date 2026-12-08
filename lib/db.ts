@@ -406,15 +406,51 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
   });
 }
 
-async function blobStore() {
-  if (blobBroken && Date.now() < blobCooldownUntil) throw new Error("blobs cooling down");
-  const mod = await withTimeout(import("@netlify/blobs"), BLOB_TIMEOUT, "blobs import");
-  return mod.getStore({ name: BLOB_STORE_NAME });
+type BlobCtx = { siteID: string; token: string; edgeURL: string; uncachedEdgeURL: string };
+
+function blobCtx(): BlobCtx {
+  const rawCtx = process.env.NETLIFY_BLOBS_CONTEXT;
+  if (!rawCtx) throw new Error("no NETLIFY_BLOBS_CONTEXT");
+  const parsed = JSON.parse(Buffer.from(rawCtx, "base64").toString("utf8")) as Partial<BlobCtx>;
+  if (!parsed.siteID || !parsed.token) throw new Error("bad blob context");
+  return {
+    siteID: parsed.siteID,
+    token: parsed.token,
+    edgeURL: parsed.edgeURL || "https://edge.netlifyblobs.com",
+    uncachedEdgeURL: parsed.uncachedEdgeURL || parsed.edgeURL || "https://edge.netlifyblobs.com",
+  };
+}
+
+function blobUrl(ctx: BlobCtx, uncached: boolean): string {
+  const base = (uncached ? ctx.uncachedEdgeURL : ctx.edgeURL).replace(/\/+$/, "");
+  return base + "/" + ctx.siteID + "/site:" + BLOB_STORE_NAME + "/" + encodeURIComponent(BLOB_KEY);
+}
+
+async function blobGetRaw(): Promise<Db | null> {
+  const ctx = blobCtx();
+  const res = await fetch(blobUrl(ctx, true), {
+    headers: { authorization: "Bearer " + ctx.token },
+    signal: AbortSignal.timeout(BLOB_TIMEOUT),
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("blob get http " + res.status);
+  return (await res.json()) as Db;
+}
+
+async function blobPutRaw(db: Db): Promise<void> {
+  const ctx = blobCtx();
+  const res = await fetch(blobUrl(ctx, false), {
+    method: "PUT",
+    headers: { authorization: "Bearer " + ctx.token, "content-type": "application/json" },
+    body: JSON.stringify(db),
+    signal: AbortSignal.timeout(BLOB_TIMEOUT),
+  });
+  if (!res.ok) throw new Error("blob put http " + res.status);
 }
 
 async function writeBlob(db: Db): Promise<void> {
-  const store = await blobStore();
-  await withTimeout(store.setJSON(BLOB_KEY, db), BLOB_TIMEOUT, "blobs write");
+  await blobPutRaw(db);
 }
 
 /**
@@ -425,16 +461,17 @@ export async function ensureFresh(): Promise<Db> {
   if (!USE_BLOBS) return readDb();
   if (blobCache && Date.now() - lastLocalWrite < 5000) return blobCache;
   try {
-    const store = await blobStore();
-    const remote = (await withTimeout(store.get(BLOB_KEY, { type: "json" }), BLOB_TIMEOUT, "blobs read")) as Db | null;
+        const remote = (await blobGetRaw()) as Db | null;
     if (!remote) {
       const fresh = initialDb();
       migrate(fresh);
       blobCache = fresh;
-      void withTimeout(store.setJSON(BLOB_KEY, fresh), BLOB_TIMEOUT, "blobs seed").catch(() => undefined);
+      await writeBlob(fresh).catch((err) => {
+        lastBlobError = err instanceof Error ? err.message : String(err);
+      });
       return fresh;
     }
-    if (migrate(remote)) void withTimeout(store.setJSON(BLOB_KEY, remote), BLOB_TIMEOUT, "blobs migrate").catch(() => undefined);
+    if (migrate(remote)) await writeBlob(remote).catch(() => undefined);
     blobCache = remote;
     return remote;
   } catch (err) {
