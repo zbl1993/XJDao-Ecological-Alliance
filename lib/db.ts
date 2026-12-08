@@ -370,42 +370,64 @@ export function ensureDataDir(): void {
 
 // ---------- 存储后端：本地文件 / Netlify Blobs ----------
 const USE_BLOBS = Boolean(process.env.NETLIFY) || process.env.DB_BACKEND === "blobs";
-const BLOB_STORE = process.env.DB_BLOB_STORE || "eco-alliance-db";
+const BLOB_STORE_NAME = process.env.DB_BLOB_STORE || "eco-alliance-db";
 const BLOB_KEY = process.env.DB_FILE || "db.json";
+const BLOB_TIMEOUT = Number(process.env.DB_BLOB_TIMEOUT || 2500);
 
 let blobCache: Db | null = null;
 let blobChain: Promise<unknown> = Promise.resolve();
+let blobBroken = false;
+let lastLocalWrite = 0;
+
+function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(label + " timeout")), ms);
+    p.then(
+      (v) => {
+        clearTimeout(timer);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(timer);
+        reject(e);
+      },
+    );
+  });
+}
 
 async function blobStore() {
-  const { getStore } = await import("@netlify/blobs");
-  return getStore({ name: BLOB_STORE, consistency: "strong" });
+  if (blobBroken) throw new Error("blobs unavailable");
+  const mod = await withTimeout(import("@netlify/blobs"), BLOB_TIMEOUT, "blobs import");
+  return mod.getStore({ name: BLOB_STORE_NAME });
 }
 
 async function writeBlob(db: Db): Promise<void> {
   const store = await blobStore();
-  await store.setJSON(BLOB_KEY, db);
+  await withTimeout(store.setJSON(BLOB_KEY, db), BLOB_TIMEOUT, "blobs write");
 }
 
 /**
  * 请求入口必须先 await 它：把 Blobs 里的最新数据同步到实例缓存。
- * 本地文件模式下等价于 readDb()。
+ * 云端 Blobs 不可用（超时/未配置）时自动降级为实例内存，保证页面不 500。
  */
 export async function ensureFresh(): Promise<Db> {
   if (!USE_BLOBS) return readDb();
+  if (blobCache && Date.now() - lastLocalWrite < 5000) return blobCache;
   try {
     const store = await blobStore();
-    const remote = (await store.get(BLOB_KEY, { type: "json" })) as Db | null;
+    const remote = (await withTimeout(store.get(BLOB_KEY, { type: "json" }), BLOB_TIMEOUT, "blobs read")) as Db | null;
     if (!remote) {
       const fresh = initialDb();
       migrate(fresh);
-      await store.setJSON(BLOB_KEY, fresh);
       blobCache = fresh;
+      void withTimeout(store.setJSON(BLOB_KEY, fresh), BLOB_TIMEOUT, "blobs seed").catch(() => undefined);
       return fresh;
     }
-    if (migrate(remote)) await store.setJSON(BLOB_KEY, remote);
+    if (migrate(remote)) void withTimeout(store.setJSON(BLOB_KEY, remote), BLOB_TIMEOUT, "blobs migrate").catch(() => undefined);
     blobCache = remote;
     return remote;
   } catch {
+    blobBroken = true;
     if (blobCache) return blobCache;
     const fallback = initialDb();
     migrate(fallback);
@@ -417,7 +439,10 @@ export async function ensureFresh(): Promise<Db> {
 export function writeDb(db: Db): void {
   if (USE_BLOBS) {
     blobCache = db;
-    void writeBlob(db).catch(() => undefined);
+    lastLocalWrite = Date.now();
+    void writeBlob(db).catch(() => {
+      blobBroken = true;
+    });
     return;
   }
   ensureDataDir();
