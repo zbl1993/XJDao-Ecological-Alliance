@@ -386,6 +386,7 @@ const BLOB_TIMEOUT = Number(process.env.DB_BLOB_TIMEOUT || 2500);
 let blobCache: Db | null = null;
 let blobChain: Promise<unknown> = Promise.resolve();
 let blobBroken = false;
+let lastBlobError: string | null = null;
 let lastLocalWrite = 0;
 
 function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
@@ -435,8 +436,9 @@ export async function ensureFresh(): Promise<Db> {
     if (migrate(remote)) void withTimeout(store.setJSON(BLOB_KEY, remote), BLOB_TIMEOUT, "blobs migrate").catch(() => undefined);
     blobCache = remote;
     return remote;
-  } catch {
+  } catch (err) {
     blobBroken = true;
+    lastBlobError = err instanceof Error ? err.message : String(err);
     if (blobCache) return blobCache;
     const fallback = initialDb();
     migrate(fallback);
@@ -529,4 +531,20 @@ export function mutate<T>(fn: (db: Db) => T): Promise<T> {
 
 export function dbPath(): string {
   return DB_PATH;
+}
+
+export function dbDebug() {
+  return {
+    useBlobs: USE_BLOBS,
+    blobBroken,
+    lastBlobError,
+    cacheUsers: blobCache ? blobCache.users.length : null,
+    lastLocalWrite,
+    store: BLOB_STORE_NAME,
+    key: BLOB_KEY,
+    timeout: BLOB_TIMEOUT,
+    netlify: process.env.NETLIFY ?? null,
+    blobsContext: process.env.NETLIFY_BLOBS_CONTEXT ? "present" : "missing",
+    siteId: process.env.SITE_ID ?? null,
+  };
 }
