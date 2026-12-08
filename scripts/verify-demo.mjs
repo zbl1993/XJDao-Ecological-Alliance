@@ -373,7 +373,7 @@ async function main() {
     if (!feedHtml.includes(uri)) throw new Error("feed 页未展示刚同步的帖子");
     await refreshState();
     const db = readDb();
-    const sameUriPosts = db.mock.posts.filter((p) => p.uri === uri).length;
+    const sameUriPosts = (db.mock?.posts ?? []).filter((p) => p.uri === uri).length;
     if (sameUriPosts !== 1) throw new Error("mock 帖子库中该 uri 期望 1 条，实际 " + sameUriPosts);
     ok(7, "D3 publish", "uri=" + uri);
   } catch (e) {
