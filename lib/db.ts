@@ -381,11 +381,12 @@ const USE_BLOBS =
   Boolean(process.env.DEPLOY_PRIME_URL);
 const BLOB_STORE_NAME = process.env.DB_BLOB_STORE || "eco-alliance-db";
 const BLOB_KEY = process.env.DB_FILE || "db.json";
-const BLOB_TIMEOUT = Number(process.env.DB_BLOB_TIMEOUT || 2500);
+const BLOB_TIMEOUT = Number(process.env.DB_BLOB_TIMEOUT || 8000);
 
 let blobCache: Db | null = null;
 let blobChain: Promise<unknown> = Promise.resolve();
 let blobBroken = false;
+let blobCooldownUntil = 0;
 let lastBlobError: string | null = null;
 let lastLocalWrite = 0;
 
@@ -406,7 +407,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
 }
 
 async function blobStore() {
-  if (blobBroken) throw new Error("blobs unavailable");
+  if (blobBroken && Date.now() < blobCooldownUntil) throw new Error("blobs cooling down");
   const mod = await withTimeout(import("@netlify/blobs"), BLOB_TIMEOUT, "blobs import");
   return mod.getStore({ name: BLOB_STORE_NAME });
 }
@@ -438,6 +439,7 @@ export async function ensureFresh(): Promise<Db> {
     return remote;
   } catch (err) {
     blobBroken = true;
+    blobCooldownUntil = Date.now() + 20000;
     lastBlobError = err instanceof Error ? err.message : String(err);
     if (blobCache) return blobCache;
     const fallback = initialDb();
