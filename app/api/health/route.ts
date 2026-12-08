@@ -10,8 +10,8 @@ export const dynamic = "force-dynamic";
  * issues 只列「哪一项没配好」，不含任何密钥，可以安全地给前端/验收脚本读。
  */
 export async function GET() {
-  await ensureFresh();
   try {
+    await ensureFresh();
     readDb();
     const issues = [...configIssues(), ...riceConfigIssues()];
     return NextResponse.json({

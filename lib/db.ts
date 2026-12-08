@@ -369,7 +369,12 @@ export function ensureDataDir(): void {
 }
 
 // ---------- 存储后端：本地文件 / Netlify Blobs ----------
-const USE_BLOBS = Boolean(process.env.NETLIFY) || process.env.DB_BACKEND === "blobs";
+const USE_BLOBS =
+  process.env.DB_BACKEND === "blobs" ||
+  Boolean(process.env.NETLIFY_BLOBS_CONTEXT) ||
+  Boolean(process.env.NETLIFY) ||
+  Boolean(process.env.URL && /netlify\.app$/.test(process.env.URL.replace(/\/+$/, "").split("/").pop() || "")) ||
+  Boolean(process.env.DEPLOY_PRIME_URL);
 const BLOB_STORE_NAME = process.env.DB_BLOB_STORE || "eco-alliance-db";
 const BLOB_KEY = process.env.DB_FILE || "db.json";
 const BLOB_TIMEOUT = Number(process.env.DB_BLOB_TIMEOUT || 2500);
