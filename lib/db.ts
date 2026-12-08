@@ -440,13 +440,26 @@ async function blobGetRaw(): Promise<Db | null> {
 
 async function blobPutRaw(db: Db): Promise<void> {
   const ctx = blobCtx();
-  const res = await fetch(blobUrl(ctx, false), {
-    method: "PUT",
-    headers: { authorization: "Bearer " + ctx.token, "content-type": "application/json" },
-    body: JSON.stringify(db),
-    signal: AbortSignal.timeout(BLOB_TIMEOUT),
-  });
-  if (!res.ok) throw new Error("blob put http " + res.status);
+  const payload = JSON.stringify(db);
+  const put = async (url: string) => {
+    const res = await fetch(url, {
+      method: "PUT",
+      headers: { authorization: "Bearer " + ctx.token, "content-type": "application/json" },
+      body: payload,
+      signal: AbortSignal.timeout(BLOB_TIMEOUT),
+    });
+    if (!res.ok) throw new Error("blob put http " + res.status);
+  };
+  await put(blobUrl(ctx, false));
+  // 同步写一份到强一致边缘，避免紧接着的读取读到旧/空数据
+  await put(blobUrl(ctx, true)).catch(() => undefined);
+}
+
+async function blobGetRawWithRetry(): Promise<Db | null> {
+  const first = await blobGetRaw();
+  if (first) return first;
+  await new Promise((r) => setTimeout(r, 400));
+  return await blobGetRaw();
 }
 
 async function writeBlob(db: Db): Promise<void> {
@@ -459,9 +472,9 @@ async function writeBlob(db: Db): Promise<void> {
  */
 export async function ensureFresh(): Promise<Db> {
   if (!USE_BLOBS) return readDb();
-  if (blobCache && Date.now() - lastLocalWrite < 5000) return blobCache;
+  if (blobCache && Date.now() - lastLocalWrite < 1000) return blobCache;
   try {
-        const remote = (await blobGetRaw()) as Db | null;
+        const remote = (await blobGetRawWithRetry()) as Db | null;
     if (!remote) {
       const fresh = initialDb();
       migrate(fresh);
