@@ -15,6 +15,32 @@ const DB_FILE = process.env.DB_FILE || (BASE.includes(":3001") ? "db.evo.json" :
 const DB_PATH = path.join(ROOT, "data", DB_FILE);
 const T0 = Date.now();
 
+// ---- 远程状态支持：当站点部署在云端（状态存在 Netlify Blobs）时，
+// 通过受保护的 /api/probe?act=state 读取云端数据库快照，替代本地 data/*.json ----
+const STATE_KEY =
+  process.env.VERIFY_STATE_KEY ||
+  (() => {
+    try {
+      return fs.readFileSync(path.join(ROOT, ".verify-state-key"), "utf8").trim();
+    } catch {
+      return "";
+    }
+  })();
+const LOCAL_BASE = /127\.0\.0\.1|localhost/.test(BASE);
+const REMOTE_STATE = process.env.VERIFY_REMOTE_STATE === "1" || (!LOCAL_BASE && Boolean(STATE_KEY));
+const STATE_URL = process.env.VERIFY_STATE_URL || BASE + "/api/probe?act=state&key=" + encodeURIComponent(STATE_KEY);
+let stateCache = null;
+
+async function refreshState() {
+  if (!REMOTE_STATE) return;
+  const res = await fetch(STATE_URL, { headers: { accept: "application/json" } });
+  const body = await res.json().catch(() => null);
+  if (!body || res.status !== 200) {
+    throw new Error("读取云端状态失败 " + res.status + " " + JSON.stringify(body).slice(0, 120));
+  }
+  stateCache = body;
+}
+
 let pass = 0;
 let fail = 0;
 const failures = [];
@@ -110,14 +136,28 @@ async function loginAs(sub = "aaron") {
 }
 
 function readDb() {
+  if (REMOTE_STATE) {
+    if (!stateCache) throw new Error("云端状态尚未加载，请先 await refreshState()");
+    return stateCache;
+  }
   return JSON.parse(fs.readFileSync(DB_PATH, "utf8"));
 }
 function writeDb(db) {
+  if (REMOTE_STATE) return;
   fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2), "utf8");
 }
 
 /** 测试夹具：保证 mock 钱包余额充足（重复跑脚本不会因余额耗尽失败） */
-function ensureWallet(sub = "aaron", balance = 10000) {
+async function ensureWallet(sub = "aaron", balance = 10000) {
+  if (REMOTE_STATE) {
+    const url =
+      BASE + "/api/probe?act=faucet&key=" + encodeURIComponent(STATE_KEY) +
+      "&sub=" + encodeURIComponent(sub) + "&balance=" + balance;
+    const res = await fetch(url);
+    if (res.status !== 200) throw new Error("云端充值失败 " + res.status);
+    await refreshState();
+    return;
+  }
   const db = readDb();
   const wallet = db.mock.wallets.find((w) => w.sub === sub);
   if (wallet) {
@@ -186,7 +226,7 @@ async function main() {
   let paidOrder = null;
   try {
     if (!session) throw new Error("前置登录失败，跳过支付");
-    ensureWallet("aaron", 10000);
+    await ensureWallet("aaron", 10000);
     const jar = session.jar;
     const productsRes = await request(BASE + "/api/products?cat3=" + encodeURIComponent("西红柿"));
     const products = (await jsonBody(productsRes))?.data?.items ?? [];
@@ -236,13 +276,15 @@ async function main() {
     if (!paidOrder) throw new Error("前置支付失败，跳过幂等");
     const jar = session.jar;
     for (let i = 0; i < 3; i += 1) {
-      const res = await request(returnUrlFor(paidOrder.orderId), {}, jar);
+      const returnUrl = await returnUrlFor(paidOrder.orderId);
+      const res = await request(returnUrl, {}, jar);
       if (res.status !== 302) throw new Error("第 " + (i + 1) + " 次回跳期望 302，实际 " + res.status);
     }
     const orderRes = await request(BASE + "/api/orders/" + encodeURIComponent(paidOrder.orderId), {}, jar);
     const d = (await jsonBody(orderRes))?.data;
     if (d.status !== "paid") throw new Error("刷新后状态期望 paid，实际 " + d.status);
     if (d.deliveryCount !== 1) throw new Error("刷新 3 次后交付次数期望 1，实际 " + d.deliveryCount);
+    await refreshState();
     const db = readDb();
     const deliveries = db.deliveries.filter((x) => x.orderId === paidOrder.orderId).length;
     if (deliveries !== 1) throw new Error("db 中交付记录期望 1，实际 " + deliveries);
@@ -254,7 +296,7 @@ async function main() {
   // ---------- 6. D2 negative (金额被篡改，不得交付) ----------
   try {
     if (!session) throw new Error("前置登录失败，跳过负例");
-    ensureWallet("aaron", 10000);
+    await ensureWallet("aaron", 10000);
     const jar = session.jar;
     const checkout = await request(
       BASE + "/api/checkout",
@@ -264,17 +306,29 @@ async function main() {
     const checkoutJson = await jsonBody(checkout);
     if (checkout.status !== 200 || !checkoutJson?.ok) throw new Error("负例下单失败 " + checkout.status + " " + JSON.stringify(checkoutJson));
     const orderId = checkoutJson.data.orderId;
+    await refreshState();
     const dbBefore = readDb();
     const attempt = dbBefore.paymentAttempts.filter((a) => a.orderId === orderId).sort((a, b) => b.createdAt - a.createdAt)[0];
     if (!attempt?.ricePaymentId) throw new Error("负例支付单未落库");
 
     await followCheckoutAndPay(jar, checkoutJson.data.redirectUrl);
 
+    await refreshState();
     const db = readDb();
     const target = db.paymentAttempts.find((a) => a.id === attempt.id);
     if (!target) throw new Error("负例支付单丢失");
-    target.amountRice = "999999";
-    writeDb(db);
+    if (REMOTE_STATE) {
+      const tamperUrl =
+        BASE + "/api/probe?act=tamper&key=" + encodeURIComponent(STATE_KEY) +
+        "&attemptId=" + encodeURIComponent(attempt.id) + "&amountRice=999999";
+      const tr = await fetch(tamperUrl);
+      const tj = await tr.json().catch(() => null);
+      if (tr.status !== 200 || !tj?.tampered) throw new Error("云端篡改支付单失败 " + tr.status);
+      await refreshState();
+    } else {
+      target.amountRice = "999999";
+      writeDb(db);
+    }
 
     const res = await request(BASE + "/rice/return?rice_order_id=" + encodeURIComponent(attempt.ricePaymentId), {}, jar);
     if (res.status !== 302) throw new Error("/rice/return 期望 302，实际 " + res.status);
@@ -317,6 +371,7 @@ async function main() {
     const feedHtml = await feed.text();
     if (feed.status !== 200) throw new Error("feed 页期望 200，实际 " + feed.status);
     if (!feedHtml.includes(uri)) throw new Error("feed 页未展示刚同步的帖子");
+    await refreshState();
     const db = readDb();
     const sameUriPosts = db.mock.posts.filter((p) => p.uri === uri).length;
     if (sameUriPosts !== 1) throw new Error("mock 帖子库中该 uri 期望 1 条，实际 " + sameUriPosts);
@@ -326,8 +381,9 @@ async function main() {
   }
 }
 
-function returnUrlFor(orderId) {
-  // 需要 ricePaymentId：从本地 db 反查（与真实回跳参数一致）
+async function returnUrlFor(orderId) {
+  // 需要 ricePaymentId：从数据库反查（与真实回跳参数一致）
+  await refreshState();
   const db = readDb();
   const attempt = db.paymentAttempts
     .filter((a) => a.orderId === orderId)

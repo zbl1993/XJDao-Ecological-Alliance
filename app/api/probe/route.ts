@@ -15,9 +15,22 @@ export async function GET(req: Request) {
   const act = url.searchParams.get("act") ?? "read";
   const out: Record<string, unknown> = { act };
 
-  if (act === "state" || act === "faucet") {
+  if (act === "state" || act === "faucet" || act === "tamper") {
     if (!keyOk(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
     try {
+      if (act === "tamper") {
+        const attemptId = url.searchParams.get("attemptId") || "";
+        const amountRice = url.searchParams.get("amountRice") || "999999";
+        let hit = false;
+        await mutate((db) => {
+          const a = db.paymentAttempts.find((x) => x.id === attemptId);
+          if (a) {
+            a.amountRice = amountRice;
+            hit = true;
+          }
+        });
+        out.tampered = hit;
+      }
       if (act === "faucet") {
         const sub = url.searchParams.get("sub") || "aaron";
         const balance = Number(url.searchParams.get("balance") || 10000);
@@ -39,6 +52,7 @@ export async function GET(req: Request) {
       out.deliveries = db.deliveries.map((d) => ({ orderId: d.orderId, transactionId: d.transactionId, at: d.at ?? null }));
       out.intents = db.mock.intents.map((i) => ({ id: i.id, token: i.token, externalOrderId: i.externalOrderId, status: i.status, amount: i.amount, transactionId: i.transactionId }));
       out.wallets = db.mock.wallets.map((w) => ({ sub: w.sub, balance: w.balance }));
+      out.paymentAttempts = db.paymentAttempts.map((a) => ({ id: a.id, orderId: a.orderId, createdAt: a.createdAt, ricePaymentId: a.ricePaymentId, amountRice: a.amountRice, status: a.status }));
       out.posts = db.mock.posts.map((p) => ({ uri: p.uri, cid: p.cid, text: p.text, sub: p.sub, createdAt: p.createdAt }));
       out.activities = db.activities.map((a) => ({ id: a.id, title: a.title, publishStatus: a.publish?.status ?? null, publishUri: a.publish?.uri ?? null }));
     } catch (e) {
