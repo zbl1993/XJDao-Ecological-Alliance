@@ -39,7 +39,7 @@ export async function GET(req: Request) {
       out.deliveries = db.deliveries.map((d) => ({ orderId: d.orderId, transactionId: d.transactionId, at: d.at ?? null }));
       out.intents = db.mock.intents.map((i) => ({ id: i.id, token: i.token, externalOrderId: i.externalOrderId, status: i.status, amount: i.amount, transactionId: i.transactionId }));
       out.wallets = db.mock.wallets.map((w) => ({ sub: w.sub, balance: w.balance }));
-      out.posts = db.mock.posts.map((p) => ({ id: p.id, uri: p.uri, body: p.body, createdAt: p.createdAt }));
+      out.posts = db.mock.posts.map((p) => ({ uri: p.uri, cid: p.cid, text: p.text, sub: p.sub, createdAt: p.createdAt }));
       out.activities = db.activities.map((a) => ({ id: a.id, title: a.title, publishStatus: a.publish?.status ?? null, publishUri: a.publish?.uri ?? null }));
     } catch (e) {
       out.error = e instanceof Error ? e.message : String(e);

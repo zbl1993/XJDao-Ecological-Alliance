@@ -41,3 +41,6 @@ coverage/
 
 # Local Netlify folder
 .netlify
+
+.verify-state-key
+.data-keys
