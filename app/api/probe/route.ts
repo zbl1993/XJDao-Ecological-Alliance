@@ -1,18 +1,66 @@
 import { NextResponse } from "next/server";
-import { ensureFresh, mutate, dbDebug, readDb } from "@/lib/db";
+import { ensureFresh, mutate, readDb, dbDebug } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+function keyOk(req: Request): boolean {
+  const expected = process.env.DEBUG_STATE_KEY;
+  if (!expected) return false;
+  const url = new URL(req.url);
+  return url.searchParams.get("key") === expected;
+}
+
 export async function GET(req: Request) {
-  const act = new URL(req.url).searchParams.get("act") ?? "read";
+  const url = new URL(req.url);
+  const act = url.searchParams.get("act") ?? "read";
   const out: Record<string, unknown> = { act };
+
+  if (act === "state" || act === "faucet") {
+    if (!keyOk(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+    try {
+      if (act === "faucet") {
+        const sub = url.searchParams.get("sub") || "aaron";
+        const balance = Number(url.searchParams.get("balance") || 10000);
+        await mutate((db) => {
+          const wallet = db.mock.wallets.find((w) => w.sub === sub);
+          if (wallet) {
+            wallet.balance = Math.max(wallet.balance, balance);
+            wallet.updatedAt = Date.now();
+          } else {
+            db.mock.wallets.push({ sub, balance, updatedAt: Date.now() });
+          }
+          const mu = db.mock.users.find((u) => u.sub === sub);
+          if (mu) mu.riceBalance = Math.max(mu.riceBalance ?? 0, balance);
+        });
+      }
+      const db = await ensureFresh();
+      out.users = db.users.length;
+      out.orders = db.orders.map((o) => ({ id: o.id, status: o.status, amountCents: o.amountCents, userId: o.userId, createdAt: o.createdAt }));
+      out.deliveries = db.deliveries.map((d) => ({ orderId: d.orderId, transactionId: d.transactionId, at: d.at ?? null }));
+      out.intents = db.mock.intents.map((i) => ({ id: i.id, token: i.token, externalOrderId: i.externalOrderId, status: i.status, amount: i.amount, transactionId: i.transactionId }));
+      out.wallets = db.mock.wallets.map((w) => ({ sub: w.sub, balance: w.balance }));
+      out.posts = db.mock.posts.map((p) => ({ id: p.id, uri: p.uri, body: p.body, createdAt: p.createdAt }));
+      out.activities = db.activities.map((a) => ({ id: a.id, status: a.status, externalPostId: a.externalPostId ?? null }));
+    } catch (e) {
+      out.error = e instanceof Error ? e.message : String(e);
+    }
+    out.debug = dbDebug();
+    return NextResponse.json(out);
+  }
+
   try {
-    const db = act === "write" ? await (async () => { const stamp = Date.now(); await mutate((d) => { (d as unknown as Record<string, unknown>).probeStamp = stamp; }); return await ensureFresh(); })() : await ensureFresh();
+    if (act === "write") {
+      const stamp = Date.now();
+      await mutate((d) => {
+        (d as unknown as Record<string, unknown>).probeStamp = stamp;
+      });
+      out.wrote = stamp;
+    }
+    const db = await ensureFresh();
     const raw = readDb();
     out.users = db.users.length;
     out.orders = db.orders.length;
     out.intents = db.mock?.intents?.length ?? null;
-    out.intentTokens = (db.mock?.intents ?? []).slice(-3).map((i: { token?: string; status?: string }) => (i.token ?? "").slice(0, 10) + ":" + (i.status ?? ""));
     out.rawIntents = raw.mock?.intents?.length ?? null;
     out.probeStamp = (db as unknown as Record<string, unknown>).probeStamp ?? null;
   } catch (e) {
