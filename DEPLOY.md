@@ -54,3 +54,28 @@ fly deploy
 curl -s https://<域名>/api/health
 node scripts/verify-demo.mjs https://<域名>
 ```
+
+
+---
+
+## 已上线：Netlify（固定地址，电脑关机也能访问）
+
+- 地址：**https://xjdao-ecological-alliance.netlify.app**
+- 站点名：`xjdao-ecological-alliance`（Netlify team `zbl1993's team`）
+- 仓库：`zbl1993/XJDao-Ecological-Alliance`，分支 `main`，push 即自动构建部署
+- 构建：Netlify 云端跑 `pnpm build`，Next.js Runtime 插件自动生成函数
+- 存储：Netlify Blobs（`lib/db.ts` 双后端：本地文件 / 云端 Blobs，自动识别）
+- 环境变量（Netlify Site configuration → Environment variables）：
+  - `XJDAO_MODE=mock`
+  - `SESSION_SECRET=<随机 48 位 hex>`
+  - `DB_BACKEND=blobs`
+  - `DEBUG_STATE_KEY=<随机串，仅用于远程验收脚本读取云端状态>`
+
+### 验收（远程模式）
+
+```powershell
+node scripts/verify-demo.mjs https://xjdao-ecological-alliance.netlify.app
+```
+
+脚本会自动识别远程部署，通过受保护的 `/api/probe?act=state&key=...` 读取云端数据库快照；
+密钥从环境变量 `VERIFY_STATE_KEY` 或仓库根目录的 `.verify-state-key`（已 gitignore）读取。
