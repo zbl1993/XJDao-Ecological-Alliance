@@ -472,7 +472,6 @@ async function writeBlob(db: Db): Promise<void> {
  */
 export async function ensureFresh(): Promise<Db> {
   if (!USE_BLOBS) return readDb();
-  if (blobCache && Date.now() - lastLocalWrite < 1000) return blobCache;
   try {
         const remote = (await blobGetRawWithRetry()) as Db | null;
     if (!remote) {
