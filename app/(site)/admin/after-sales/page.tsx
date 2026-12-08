@@ -2,7 +2,7 @@ import Link from "next/link";
 import { AdminHeader, AdminStats } from "@/components/AdminHeader";
 import AdminAfterSales, { type AfterSalesItem } from "@/components/AdminAfterSales";
 import { isAdminSub } from "@/lib/admin";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import type { Metadata } from "next";
 import StatusPanel from "@/components/StatusPanel";
@@ -15,6 +15,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminAfterSalesPage() {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return (

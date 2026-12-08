@@ -3,7 +3,7 @@ import ProvincePanel from "@/components/ProvincePanel";
 import Link from "next/link";
 import { catalogTree, toFarmData } from "@/lib/catalog";
 import { effectiveCaseCount } from "@/lib/cases";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { canEco, farmsForMarket, productsForMarket, resolveMarket } from "@/lib/market";
 import { currentUser } from "@/lib/session";
 import { PROVINCES, PROVINCE_CITIES } from "@/seed/content";
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ market?: string }> }) {
+  await ensureFresh();
   const sp = await searchParams;
   const market = await resolveMarket(sp);
   const db = readDb();

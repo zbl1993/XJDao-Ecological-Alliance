@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import FarmBannerArt from "@/components/FarmBannerArt";
 import ProductArt from "@/components/ProductArt";
 import ProductCard from "@/components/ProductCard";
@@ -33,6 +34,7 @@ export default async function CategoryPage({
   params: Promise<{ cat3: string }>;
   searchParams: Promise<{ market?: string; sort?: string; order?: string }>;
 }) {
+  await ensureFresh();
   const { cat3 } = await params;
   const sp = await searchParams;
   const market = await resolveMarket(sp);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import CertPanel, { type CertFarmData } from "@/components/CertPanel";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { canEco, ensureFarmOverrides } from "@/lib/market";
 import { toFarmData } from "@/lib/catalog";
 import { currentUser } from "@/lib/session";
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function MeCertPage() {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return (

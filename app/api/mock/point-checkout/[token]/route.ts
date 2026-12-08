@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { randomToken } from "@/lib/util";
 import { requestBase } from "@/lib/base";
@@ -7,6 +7,7 @@ import { requestBase } from "@/lib/base";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ token: string }> }) {
+  await ensureFresh();
   const { token } = await ctx.params;
   const origin = requestBase(req);
   const returnUrl = process.env.RICE_RETURN_URL || origin + "/rice/return";

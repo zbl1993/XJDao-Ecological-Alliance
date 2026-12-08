@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { listLegalDocuments } from "@/lib/legal-content";
@@ -16,12 +16,14 @@ async function adminUser() {
 }
 
 export async function GET() {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   return NextResponse.json({ ok: true, data: { documents: listLegalDocuments() } });
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   const body = (await req.json().catch(() => null)) as

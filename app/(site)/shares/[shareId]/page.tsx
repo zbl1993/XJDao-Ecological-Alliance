@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import DeliveryCalendar from "@/components/DeliveryCalendar";
 import FarmBannerArt from "@/components/FarmBannerArt";
 import SharePurchasePanel from "@/components/SharePurchasePanel";
@@ -28,6 +29,7 @@ export default async function ShareDetailPage({
   params: Promise<{ shareId: string }>;
   searchParams: Promise<{ market?: string }>;
 }) {
+  await ensureFresh();
   const market = await resolveMarket(await searchParams);
   const { shareId } = await params;
   const share = getShare(shareId);

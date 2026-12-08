@@ -38,3 +38,6 @@ coverage/
 .next-real/
 
 .qa/log/
+
+# Local Netlify folder
+.netlify

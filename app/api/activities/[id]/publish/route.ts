@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "node:crypto";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { publishActivity } from "@/lib/posts";
 import { currentSession, safeNextPath } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });

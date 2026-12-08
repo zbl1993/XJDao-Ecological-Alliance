@@ -35,6 +35,9 @@ export function platformBase(): string {
   const clean = (s: string) => s.trim().replace(/\/+$/, "");
   const explicit = clean(process.env.APP_BASE_URL || "");
   if (explicit.startsWith("https://") && !isLoopbackUrl(explicit)) return explicit;
+  // Netlify 自动注入 URL / DEPLOY_PRIME_URL（https）
+  const netlifyUrl = clean(process.env.URL || process.env.DEPLOY_PRIME_URL || "");
+  if (netlifyUrl.startsWith("https://")) return netlifyUrl;
   const render = clean(process.env.RENDER_EXTERNAL_URL || "");
   if (render) return render;
   const railway = clean(process.env.RAILWAY_PUBLIC_DOMAIN || "");

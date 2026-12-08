@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureFresh } from "@/lib/db";
 import { productsByCat3, productsOfFarm, shareAsProduct, sortProductsSeasonalFirst, withFarm } from "@/lib/catalog";
 import { marketFromRequest, productsForMarket } from "@/lib/market";
 import { withQuota } from "@/lib/quota";
@@ -7,6 +8,7 @@ import { SHARES } from "@/seed/content";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const sp = req.nextUrl.searchParams;
   const market = marketFromRequest(req);
   const cat3 = sp.get("cat3");

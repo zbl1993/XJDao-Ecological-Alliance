@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const auth = req.headers.get("authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   if (!token) return NextResponse.json({ error: "invalid_token" }, { status: 401 });

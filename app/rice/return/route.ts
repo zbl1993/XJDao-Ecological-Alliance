@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { reconcileOrder } from "@/lib/fulfill";
 import { requestBase } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const riceOrderId = req.nextUrl.searchParams.get("rice_order_id");
   const origin = requestBase(req);
   if (!riceOrderId) {

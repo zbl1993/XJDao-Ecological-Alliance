@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { canEco, effectiveMarket, ensureFarmOverrides, updateFarmOverride } from "@/lib/market";
 import { currentSession } from "@/lib/session";
 import { FARMS } from "@/seed/content";
@@ -9,6 +9,7 @@ import { appendCertificationHistory } from "@/lib/certifications";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ farmId: string }> }) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) return NextResponse.json({ ok: false, error: { code: "unauthorized" } }, { status: 401 });
   const { farmId } = await ctx.params;

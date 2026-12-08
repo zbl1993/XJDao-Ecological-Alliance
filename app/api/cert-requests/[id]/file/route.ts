@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { FARMS } from "@/seed/content";
@@ -13,6 +13,7 @@ const UPLOAD_DIR = path.join(process.cwd(), "data", "uploads");
 const MIME: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp" };
 
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  await ensureFresh();
   const { id } = await ctx.params;
   const db = readDb();
   const record = db.certRequests.find((r) => r.id === id);

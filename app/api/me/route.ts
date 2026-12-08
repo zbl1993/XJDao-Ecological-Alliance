@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { mode } from "@/lib/xjdao";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  await ensureFresh();
   const session = await currentSession();
   const db = readDb();
   const user = session?.userId ? db.users.find((u) => u.id === session.userId) : null;

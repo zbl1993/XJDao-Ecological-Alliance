@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { currentUser } from "@/lib/session";
 import { createTicket, listMyTickets } from "@/lib/feedback";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import type { FeedbackType } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -9,12 +9,14 @@ export const dynamic = "force-dynamic";
 const TYPES: FeedbackType[] = ["product", "logistics", "aftersales", "feature", "other"];
 
 export async function GET() {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) return NextResponse.json({ ok: false, error: { code: "unauthorized" } }, { status: 401 });
   return NextResponse.json({ ok: true, data: { tickets: listMyTickets(auth.user.id) } });
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const auth = await currentUser();
   const body = (await req.json().catch(() => null)) as { type?: string; content?: string; orderId?: string; contact?: string } | null;
   const type = (body?.type ?? "other") as FeedbackType;

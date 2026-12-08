@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { randomToken } from "@/lib/util";
 import { platformBase } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const form = await req.formData().catch(() => null);
   if (!form) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
   const clientId = String(form.get("client_id") || "");

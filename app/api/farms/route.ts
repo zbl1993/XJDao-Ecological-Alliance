@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureFresh } from "@/lib/db";
 import { nearbyFarms, toFarmData } from "@/lib/catalog";
 import { farmsForMarket, marketFromRequest } from "@/lib/market";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const sp = req.nextUrl.searchParams;
   const market = marketFromRequest(req);
   const scope = sp.get("scope") || "all";

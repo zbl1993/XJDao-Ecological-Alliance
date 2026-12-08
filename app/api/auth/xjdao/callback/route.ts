@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { currentSession, PENDING_TTL_MS, safeNextPath, setSessionCookie } from "@/lib/session";
 import { requestBase } from "@/lib/base";
 import { exchangeCode, userinfo } from "@/lib/xjdao";
@@ -15,6 +15,7 @@ function fail(req: NextRequest, code: string) {
 }
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const sp = req.nextUrl.searchParams;
   const error = sp.get("error");
   const code = sp.get("code");

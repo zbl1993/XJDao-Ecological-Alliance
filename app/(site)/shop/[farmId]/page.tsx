@@ -4,7 +4,7 @@ import ShopHeader from "@/components/ShopHeader";
 import type { ShopNotice } from "@/components/ShopNoticeCarousel";
 import { getFarm, productsOfFarm, sharesOfFarm, shopCatalogTree, sortProductsShopScore } from "@/lib/catalog";
 import { effectiveMarket } from "@/lib/market";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { withQuota } from "@/lib/quota";
 import { REVIEWS } from "@/seed/reviews";
 import type { ActivityData, ProductData } from "@/components/types";
@@ -39,6 +39,7 @@ export default async function ShopPage({
   params: Promise<{ farmId: string }>;
   searchParams: Promise<{ q?: string }>;
 }) {
+  await ensureFresh();
   const { farmId } = await params;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";

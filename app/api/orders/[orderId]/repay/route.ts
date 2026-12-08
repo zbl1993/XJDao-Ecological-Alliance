@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { amountRiceFor } from "@/lib/orders";
 import { assertCheckoutUrl, createIntent } from "@/lib/rice";
 import { currentSession } from "@/lib/session";
@@ -9,6 +9,7 @@ export const dynamic = "force-dynamic";
 
 /** 过期/未支付订单重新发起支付：生成新的 externalOrderId + 新支付单，沿用同一订单 */
 export async function POST(req: NextRequest, ctx: { params: Promise<{ orderId: string }> }) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });

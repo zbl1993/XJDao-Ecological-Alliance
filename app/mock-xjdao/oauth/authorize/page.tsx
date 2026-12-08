@@ -1,4 +1,4 @@
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import BrandMark from "@/components/BrandMark";
 import type { Metadata } from "next";
 
@@ -26,6 +26,7 @@ export default async function AuthorizePage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  await ensureFresh();
   const sp = await searchParams;
   const get = (key: string, fallback = ""): string => {
     const v = sp[key];

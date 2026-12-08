@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { ensureFresh } from "@/lib/db";
 import type { Metadata } from "next";
 import LegalDocView from "@/components/LegalDoc";
 import { getLegalDoc } from "@/lib/legal-content";
@@ -16,6 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ doc: stri
 }
 
 export default async function LegalPage({ params }: { params: Promise<{ doc: string }> }) {
+  await ensureFresh();
   const { doc } = await params;
   const data = getLegalDoc(doc);
   if (!data) notFound();

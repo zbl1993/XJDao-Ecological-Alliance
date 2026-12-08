@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { effectivePreferences, listNotifications } from "@/lib/notifications";
 import NotificationPreferencesForm from "@/components/NotificationPreferencesForm";
@@ -31,6 +32,7 @@ const FILTERS: { key: string; label: string }[] = [
 ];
 
 export default async function MessagesPage({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return (

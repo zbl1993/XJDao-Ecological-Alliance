@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { ensureFarmOverrides } from "@/lib/market";
 import { currentSession } from "@/lib/session";
 import { newId } from "@/lib/util";
@@ -16,6 +16,7 @@ const MAX_SIZE = 5 * 1024 * 1024;
 const ALLOWED = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
 
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ farmId: string }> }) {
+  await ensureFresh();
   const { farmId } = await ctx.params;
   const session = await currentSession();
   if (!session?.userId) return NextResponse.json({ ok: false, error: { code: "unauthorized" } }, { status: 401 });
@@ -31,6 +32,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ farmId: st
 }
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ farmId: string }> }) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });
   const { farmId } = await ctx.params;

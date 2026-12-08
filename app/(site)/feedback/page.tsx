@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import FeedbackForm from "@/components/FeedbackForm";
 import { currentUser } from "@/lib/session";
 import { FEEDBACK_STATUS_LABEL, FEEDBACK_TYPE_LABEL, listMyTickets } from "@/lib/feedback";
@@ -19,6 +20,7 @@ const STEPS = [
 ];
 
 export default async function FeedbackPage() {
+  await ensureFresh();
   const auth = await currentUser();
   const tickets = auth ? listMyTickets(auth.user.id) : [];
   return (

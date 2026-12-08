@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { quotaOverview } from "@/lib/quota";
@@ -7,6 +7,7 @@ import { quotaOverview } from "@/lib/quota";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });

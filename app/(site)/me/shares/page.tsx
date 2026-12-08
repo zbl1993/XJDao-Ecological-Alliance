@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { shareDeliveryPeriods, sharesOfFarm, getFarm } from "@/lib/catalog";
 import { SHARES } from "@/seed/content";
@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 const OWNER_SHARES: Record<string, string[]> = { aaron: ["s1"], lisi: ["s3"] };
 
 export default async function MySharesPage() {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return (

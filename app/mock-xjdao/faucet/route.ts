@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { requestBase } from "@/lib/base";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const form = await req.formData().catch(() => null);
   const sub = String(form?.get("sub") || "aaron");
   const redirectTo = String(form?.get("redirect") || "/mock-xjdao/feed");

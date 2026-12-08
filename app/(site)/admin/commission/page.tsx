@@ -3,7 +3,7 @@ import { AdminEmpty, AdminHeader } from "@/components/AdminHeader";
 import { isAdminSub } from "@/lib/admin";
 import { commissionRows, commissionTotals, currentMonthKey, findSettlement, listSettlements } from "@/lib/commission";
 import CommissionSnapshotButton from "@/components/CommissionSnapshotButton";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import type { Metadata } from "next";
 import StatusPanel from "@/components/StatusPanel";
@@ -24,6 +24,7 @@ export default async function AdminCommissionPage({
 }: {
   searchParams: Promise<{ month?: string }>;
 }) {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return (

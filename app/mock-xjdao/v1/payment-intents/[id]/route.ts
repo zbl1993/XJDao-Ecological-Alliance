@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 const KEY = process.env.RICE_PAYMENT_KEY || "mock-rice-key";
 
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  await ensureFresh();
   const auth = req.headers.get("authorization") || "";
   if (auth !== "Bearer " + KEY) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });

@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureFresh } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { listNotifications, markAllRead, unreadCount } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });
@@ -17,6 +19,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });

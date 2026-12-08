@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { listAllTickets } from "@/lib/feedback";
@@ -15,6 +15,7 @@ async function adminUser() {
 }
 
 export async function GET() {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   return NextResponse.json({ ok: true, data: { tickets: listAllTickets() } });

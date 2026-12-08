@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import FarmCard from "@/components/FarmCard";
 import ProductCard from "@/components/ProductCard";
 import { marketLabel, resolveMarket } from "@/lib/market";
@@ -20,6 +21,7 @@ export default async function SearchPage({
 }: {
   searchParams: Promise<{ q?: string; market?: string }>;
 }) {
+  await ensureFresh();
   const sp = await searchParams;
   const market = await resolveMarket(sp);
   const q = (sp.q ?? "").trim();

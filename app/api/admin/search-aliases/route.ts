@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { listSearchAliases, upsertSearchAlias } from "@/lib/aliases";
@@ -15,12 +15,14 @@ async function adminUser() {
 }
 
 export async function GET() {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   return NextResponse.json({ ok: true, data: { aliases: listSearchAliases() } });
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   const body = (await req.json().catch(() => null)) as { alias?: string; targets?: string[]; enabled?: boolean; weight?: number } | null;

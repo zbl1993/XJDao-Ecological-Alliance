@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
 import { appendNotification } from "@/lib/notifications";
@@ -8,6 +8,7 @@ import { appendOrderEvent } from "@/lib/order-events";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) return NextResponse.json({ ok: false, error: { code: "unauthorized" } }, { status: 401 });
   const db = readDb();

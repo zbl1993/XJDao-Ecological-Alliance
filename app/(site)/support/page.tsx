@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -21,7 +22,8 @@ const CHANNELS = [
   { icon: "📞", title: "联盟服务热线", desc: "400-000-0000（演示）", note: "仅工作时间接听" },
 ];
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  await ensureFresh();
   return (
     <div className="mx-auto max-w-[1000px] px-6 py-6">
       <div className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-br from-[#2F7D4F] to-[#6f9a5f] px-7 py-8 text-white shadow-[0_14px_36px_rgba(35,60,40,0.18)]">

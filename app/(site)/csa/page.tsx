@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ensureFresh } from "@/lib/db";
 import CsaFarmCard from "@/components/CsaFarmCard";
 import FarmBannerArt from "@/components/FarmBannerArt";
 import SortBar from "@/components/SortBar";
@@ -20,6 +21,7 @@ export default async function CsaPage({
 }: {
   searchParams: Promise<{ market?: string; sort?: string; order?: string }>;
 }) {
+  await ensureFresh();
   const sp = await searchParams;
   const market = await resolveMarket(sp);
   const sortKey = (["default", "power", "distance", "price"].includes(sp.sort ?? "") ? sp.sort : "default") as SortKey;

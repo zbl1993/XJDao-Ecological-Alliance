@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import type { Metadata } from "next";
 
@@ -17,6 +17,7 @@ export default async function PointCheckoutPage({
   params: Promise<{ token: string }>;
   searchParams: Promise<{ error?: string }>;
 }) {
+  await ensureFresh();
   const { token } = await params;
   const { error } = await searchParams;
   const db = readDb();

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { b64url } from "@/lib/util";
 import crypto from "node:crypto";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { randomToken } from "@/lib/util";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const expectedClient = process.env.XJDAO_CLIENT_ID || "mock-client";
   const expectedSecret = process.env.XJDAO_CLIENT_SECRET || "mock-secret";
   const form = await req.formData().catch(() => null);

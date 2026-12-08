@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { createCase, listCases } from "@/lib/cases";
@@ -19,6 +19,7 @@ async function adminUser() {
 }
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   const farmId = req.nextUrl.searchParams.get("farmId") || undefined;
@@ -26,6 +27,7 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const user = await adminUser();
   if (!user) return NextResponse.json({ ok: false, error: { code: "forbidden" } }, { status: 403 });
   const body = (await req.json().catch(() => null)) as

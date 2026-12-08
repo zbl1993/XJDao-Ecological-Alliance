@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate } from "@/lib/db";
+import { mutate, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { amountRiceFor, buildOrderItems } from "@/lib/orders";
 import { quoteOrderItems } from "@/lib/shipping";
@@ -17,6 +17,7 @@ import crypto from "node:crypto";
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) {
     return NextResponse.json({ ok: false, error: { code: "unauthorized", message: "请先登录" } }, { status: 401 });

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { newId, randomToken } from "@/lib/util";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +14,7 @@ function checkoutUrlFor(origin: string, token: string): string {
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const auth = req.headers.get("authorization") || "";
   if (auth !== "Bearer " + KEY) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });

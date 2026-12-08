@@ -1,4 +1,5 @@
 import LegalDocView from "@/components/LegalDoc";
+import { ensureFresh } from "@/lib/db";
 import { getLegalDoc } from "@/lib/legal-content";
 import type { Metadata } from "next";
 
@@ -9,7 +10,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  await ensureFresh();
   const doc = getLegalDoc("about");
   if (!doc) return null;
   return <LegalDocView doc={doc} />;

@@ -1,12 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { commissionRows, commissionTotals, currentMonthKey } from "@/lib/commission";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { isAdminSub } from "@/lib/admin";
 import { currentSession } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) return NextResponse.json({ ok: false, error: { code: "unauthorized" } }, { status: 401 });
   const db = readDb();

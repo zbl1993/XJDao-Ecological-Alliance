@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate } from "@/lib/db";
+import { mutate, ensureFresh } from "@/lib/db";
 import { currentSession, setSessionCookie, safeNextPath } from "@/lib/session";
 import { authorizeUrl, configIssues, envScopes, newPkce } from "@/lib/xjdao";
 import { newId } from "@/lib/util";
@@ -20,6 +20,7 @@ function configError() {
 }
 
 export async function GET(req: NextRequest) {
+  await ensureFresh();
   if (configIssues().length) return configError();
 
   const next = safeNextPath(req.nextUrl.searchParams.get("next"));

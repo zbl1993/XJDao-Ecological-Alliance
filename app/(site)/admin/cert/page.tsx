@@ -3,7 +3,7 @@ import { AdminHeader, AdminStats } from "@/components/AdminHeader";
 import AdminReviewList, { type AdminRequestData } from "@/components/AdminReviewList";
 import { CERT_ACTION_LABEL, listCertificationHistory } from "@/lib/certifications";
 import { isAdminSub } from "@/lib/admin";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentUser } from "@/lib/session";
 import { FARMS } from "@/seed/content";
 import type { Metadata } from "next";
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AdminCertPage() {
+  await ensureFresh();
   const auth = await currentUser();
   if (!auth) {
     return (

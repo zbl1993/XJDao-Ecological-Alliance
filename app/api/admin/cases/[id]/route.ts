@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import { currentSession } from "@/lib/session";
 import { isAdminSub } from "@/lib/admin";
 import { advanceCase } from "@/lib/cases";
@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const STATUSES: CaseStatus[] = ["triggered", "notified", "appealing", "effective", "archived", "dismissed"];
 
 export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  await ensureFresh();
   const session = await currentSession();
   if (!session?.userId) return NextResponse.json({ ok: false, error: { code: "unauthorized" } }, { status: 401 });
   const db = readDb();

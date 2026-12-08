@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { mutate, readDb } from "@/lib/db";
+import { mutate, readDb, ensureFresh } from "@/lib/db";
 import { truncateGraphemes } from "@/lib/util";
 import { appBase } from "@/lib/base";
 
@@ -10,6 +10,7 @@ function originFor(_req: NextRequest): string {
 }
 
 export async function POST(req: NextRequest) {
+  await ensureFresh();
   const auth = req.headers.get("authorization") || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
   const db = readDb();

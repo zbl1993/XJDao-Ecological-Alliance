@@ -368,7 +368,58 @@ export function ensureDataDir(): void {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
+// ---------- 存储后端：本地文件 / Netlify Blobs ----------
+const USE_BLOBS = Boolean(process.env.NETLIFY) || process.env.DB_BACKEND === "blobs";
+const BLOB_STORE = process.env.DB_BLOB_STORE || "eco-alliance-db";
+const BLOB_KEY = process.env.DB_FILE || "db.json";
+
+let blobCache: Db | null = null;
+let blobChain: Promise<unknown> = Promise.resolve();
+
+async function blobStore() {
+  const { getStore } = await import("@netlify/blobs");
+  return getStore({ name: BLOB_STORE, consistency: "strong" });
+}
+
+async function writeBlob(db: Db): Promise<void> {
+  const store = await blobStore();
+  await store.setJSON(BLOB_KEY, db);
+}
+
+/**
+ * 请求入口必须先 await 它：把 Blobs 里的最新数据同步到实例缓存。
+ * 本地文件模式下等价于 readDb()。
+ */
+export async function ensureFresh(): Promise<Db> {
+  if (!USE_BLOBS) return readDb();
+  try {
+    const store = await blobStore();
+    const remote = (await store.get(BLOB_KEY, { type: "json" })) as Db | null;
+    if (!remote) {
+      const fresh = initialDb();
+      migrate(fresh);
+      await store.setJSON(BLOB_KEY, fresh);
+      blobCache = fresh;
+      return fresh;
+    }
+    if (migrate(remote)) await store.setJSON(BLOB_KEY, remote);
+    blobCache = remote;
+    return remote;
+  } catch {
+    if (blobCache) return blobCache;
+    const fallback = initialDb();
+    migrate(fallback);
+    blobCache = fallback;
+    return fallback;
+  }
+}
+
 export function writeDb(db: Db): void {
+  if (USE_BLOBS) {
+    blobCache = db;
+    void writeBlob(db).catch(() => undefined);
+    return;
+  }
   ensureDataDir();
   const tmp = DB_PATH + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(db, null, 2), "utf8");

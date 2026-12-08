@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { readDb } from "@/lib/db";
+import { readDb, ensureFresh } from "@/lib/db";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -16,6 +16,7 @@ function fmt(ts: number): string {
 }
 
 export default async function FeedPage({ searchParams }: { searchParams: Promise<{ post?: string }> }) {
+  await ensureFresh();
   const { post } = await searchParams;
   const db = readDb();
   const posts = [...db.mock.posts].sort((a, b) => b.createdAt - a.createdAt);
