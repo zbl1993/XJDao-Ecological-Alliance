@@ -365,7 +365,11 @@ function migrate(db: Db): boolean {
 }
 
 export function ensureDataDir(): void {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  } catch {
+    // 只读文件系统（Netlify 函数）下忽略，走 Blobs / 内存兜底
+  }
 }
 
 // ---------- 存储后端：本地文件 / Netlify Blobs ----------
@@ -458,6 +462,13 @@ export function writeDb(db: Db): void {
 
 /** 同步读取数据库；不存在时创建并播种。 */
 export function readDb(): Db {
+  if (USE_BLOBS) {
+    if (blobCache) return blobCache;
+    const fallback = initialDb();
+    migrate(fallback);
+    blobCache = fallback;
+    return fallback;
+  }
   ensureDataDir();
   if (!fs.existsSync(DB_PATH)) {
     const db = initialDb();
@@ -486,6 +497,23 @@ let queue: Promise<unknown> = Promise.resolve();
 
 /** 串行化读改写，避免并发请求互相覆盖。 */
 export function mutate<T>(fn: (db: Db) => T): Promise<T> {
+  if (USE_BLOBS) {
+    const run = blobChain.then(async () => {
+      const db = await ensureFresh();
+      const result = fn(db);
+      blobCache = db;
+      lastLocalWrite = Date.now();
+      await writeBlob(db).catch(() => {
+        blobBroken = true;
+      });
+      return result;
+    });
+    blobChain = run.then(
+      () => undefined,
+      () => undefined,
+    );
+    return run as Promise<T>;
+  }
   const run = queue.then(() => {
     const db = readDb();
     const result = fn(db);
