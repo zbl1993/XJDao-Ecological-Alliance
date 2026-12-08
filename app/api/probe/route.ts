@@ -12,11 +12,11 @@ function keyOk(req: Request): boolean {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  if (!keyOk(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const act = url.searchParams.get("act") ?? "read";
   const out: Record<string, unknown> = { act };
 
   if (act === "state" || act === "faucet" || act === "tamper") {
-    if (!keyOk(req)) return NextResponse.json({ error: "forbidden" }, { status: 403 });
     try {
       if (act === "tamper") {
         const attemptId = url.searchParams.get("attemptId") || "";
